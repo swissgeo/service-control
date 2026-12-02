@@ -213,7 +213,7 @@ class Command(CustomBaseCommand):
             key = f"{KEY_PREFIX}/{style_file_name}"
             self.print(
                 f" - {'[DRY RUN]: ' if options['dry_run'] else ''}"
-                f"Uploading style for {distribution.distribution_id} to {key}"
+                f"Uploading style for {distribution} to {key}"
             )
             if not options["dry_run"]:
                 style_dir = Path(apps.get_app_config("distribution").path) / "styles"

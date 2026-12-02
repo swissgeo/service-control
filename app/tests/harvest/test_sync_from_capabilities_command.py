@@ -85,7 +85,6 @@ def test_command_creates_stac_distributions_in_orphaned(stac, db):
     assert dist
     assert dist.sgid.startswith("dst_orphanage-")
     assert dist.protocol == "ogcapi:stac"
-    assert dist.distribution_id == "ch.bafu.moose:stac"
     assert dist.stac_collection_id == "ch.bafu.moose"
     assert dist.data_source == Distribution.DataSource.SERVICE_CAPABILITIES
     assert dist.title_de == "STAC Download Collection"
@@ -136,7 +135,6 @@ def test_command_creates_stac_distributions(stac, db):
         {"source": Distribution.DataSource.SERVICE_CAPABILITIES, "id": "ch.bafu.moose"}
     ]
     assert dist.protocol == "ogcapi:stac"
-    assert dist.distribution_id == "ch.bafu.moose:stac"
     assert dist.stac_collection_id == "ch.bafu.moose"
     assert dist.data_source == Distribution.DataSource.SERVICE_CAPABILITIES
     assert dist.title_de == "STAC Download Collection"
@@ -212,23 +210,17 @@ def test_command_cleans_obsolete_stac_distributions(stac, db):
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     )
     dataset.save()
     ExternalGeoJSONDistribution(
         sgid="dst_luftfahrthindernis-123",
-        distribution_id="ch.bazl.luftfahrthindernis:geojson",
         dataset=dataset,
     ).save()
     ExternalStacDistribution(
         sgid="dst_luftfahrthindernis-234",
-        distribution_id="ch.bazl.luftfahrthindernis:stac",
         dataset=dataset,
         data_source=Distribution.DataSource.SERVICE_CAPABILITIES,
     ).save()
@@ -240,7 +232,7 @@ def test_command_cleans_obsolete_stac_distributions(stac, db):
     call_command("sync_from_capabilities", stac=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Obsolete distribution found: ch.bazl.luftfahrthindernis:stac" in out
+    assert "Obsolete distribution found: dst_luftfahrthindernis-234" in out
     assert Distribution.objects.count() == 3
 
     # Clean
@@ -248,12 +240,13 @@ def test_command_cleans_obsolete_stac_distributions(stac, db):
     call_command("sync_from_capabilities", stac=True, clean=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Removing obsolete distribution ch.bazl.luftfahrthindernis:stac" in out
+    assert "Removing obsolete distribution dst_luftfahrthindernis-234" in out
+    assert Distribution.objects.count() == 2
 
-    assert {d.distribution_id for d in Distribution.objects.all()} == {
-        "ch.bazl.luftfahrthindernis:geojson",
-        "ch.bafu.moose:stac",
-    }
+    sgids = {d.sgid for d in Distribution.objects.all()}
+    assert len(sgids) == 2
+    assert "dst_luftfahrthindernis-123" in sgids
+    assert "dst_luftfahrthindernis-234" not in sgids
 
 
 def test_command_uses_dataset_mapping_for_distribution(stac, db):

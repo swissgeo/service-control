@@ -3165,16 +3165,17 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     assert "srv_wms-geodienste-fixpunkte does not exist yet" in out
     assert "srv_wms-geodienste-fixpunkte-availability does not" in out
-    assert "ch.kgk.fixpunkte:wms does not exist yet" in out
-    assert "ch.kgk.fixpunkte:wms-fr does not exist yet" in out
-    assert "ch.kgk.fixpunkte:wms-it does not exist yet" in out
-    assert "ch.kgk.fixpunkte:wms-en does not exist yet" in out
-    assert "ch.kgk.fixpunkte-availability:wms does not" in out
-    assert "fixpunkte:wms as preferred de distribution for dataset ch.kgk.fixpunkte" in out
-    assert "fixpunkte:wms-fr as preferred fr distribution for dataset ch.kgk.fixpunkte" in out
-    assert "fixpunkte:wms-it as preferred it distribution for dataset ch.kgk.fixpunkte" in out
-    assert "fixpunkte:wms-en as preferred en distribution for dataset ch.kgk.fixpunkte" in out
     assert "srv_stac-geodienste not found, created" in out
+    assert "WMS distribution with external ID daten" in out
+    assert "WMS distribution with external ID donnees" in out
+    assert "WMS distribution with external ID dati" in out
+    assert "WMS distribution with external ID data" in out
+    assert "WMS distribution with external ID availability" in out
+    assert "STAC distribution with external ID fixpunkte" in out
+    assert "as preferred de distribution for dataset ch.kgk.fixpunkte" in out
+    assert "as preferred fr distribution for dataset ch.kgk.fixpunkte" in out
+    assert "as preferred it distribution for dataset ch.kgk.fixpunkte" in out
+    assert "as preferred en distribution for dataset ch.kgk.fixpunkte" in out
 
     # Dataservice: Data
     dataservice_data = Dataservice.objects.get(sgid="srv_wms-geodienste-fixpunkte")
@@ -3208,7 +3209,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: Data DE
     distribution_data_de = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte:wms"
+        external_ids__contains=[{"id": "daten"}]
     )
     assert distribution_data_de.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_data_de.external_ids == [
@@ -3230,7 +3231,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: Data FR
     distribution_data_fr = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte:wms-fr"
+        external_ids__contains=[{"id": "donnees"}]
     )
     assert distribution_data_fr.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_data_fr.external_ids == [
@@ -3252,7 +3253,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: Data IT
     distribution_data_it = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte:wms-it"
+        external_ids__contains=[{"id": "dati"}]
     )
     assert distribution_data_it.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_data_it.external_ids == [
@@ -3274,7 +3275,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: Data EN
     distribution_data_en = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte:wms-en"
+        external_ids__contains=[{"id": "data"}]
     )
     assert distribution_data_en.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_data_en.external_ids == [
@@ -3296,7 +3297,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: Availability
     distribution_availability = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte-availability:wms"
+        external_ids__contains=[{"id": "availability"}]
     )
     assert distribution_availability.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_availability.external_ids == [
@@ -3330,7 +3331,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 
     # Distribution: STAC
     distribution_stac = ExternalStacDistribution.objects.get(
-        distribution_id="ch.kgk.fixpunkte:stac"
+        external_ids__contains=[{"id": "fixpunkte"}]
     )
     assert distribution_stac.data_source == Distribution.DataSource.GEODIENSTE
     assert distribution_stac.external_ids == [
@@ -3382,14 +3383,14 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert "srv_wms-geodienste-fixpunkte already exists" in out
     assert "srv_wms-geodienste-fixpunkte changed" in out
     assert "srv_wms-geodienste-fixpunkte-availability already exists" in out
-    assert "ch.kgk.fixpunkte:wms already exists" in out
-    assert "ch.kgk.fixpunkte:wms changed" in out
-    assert "ch.kgk.fixpunkte:wms-fr already exists" in out
-    assert "ch.kgk.fixpunkte:wms-it already exists" in out
-    assert "ch.kgk.fixpunkte:wms-en already exists" in out
-    assert "distribution_id ch.kgk.fixpunkte-availability:wms already exists" in out
-    assert "distribution_id ch.kgk.fixpunkte:stac already exists" in out
-    assert "distribution_id ch.kgk.fixpunkte:stac changed" in out
+    assert "daten for dataset ch.kgk.fixpunkte already exists" in out
+    assert "donnees for dataset ch.kgk.fixpunkte already exists" in out
+    assert "dati for dataset ch.kgk.fixpunkte already exists" in out
+    assert "data for dataset ch.kgk.fixpunkte already exists" in out
+    assert "availability for dataset ch.kgk.fixpunkte already exists" in out
+    assert "fixpunkte for dataset ch.kgk.fixpunkte already exists" in out
+    assert f"{distribution_data_de} changed" in out
+    assert f"{distribution_stac} changed" in out
 
     dataservice_data.refresh_from_db()
     assert dataservice_data.default_language == "de"
@@ -3409,8 +3410,7 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     call_command("import_geodienste", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "srv_wms-geodienste-fixpunkte changed" not in out
-    assert "ch.kgk.fixpunkte:wms changed" not in out
+    assert "changed" not in out
 
 
 @patch("organization.models.Client")
@@ -3492,16 +3492,17 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert "srv_wms-geodienste-thermische-netze does not exist yet" in out
     assert "srv_wms-geodienste-thermische-netze-availability does not exist yet" in out
     assert "srv_stac-geodienste not found, created" in out
-    assert "ch.bfe.thermische_netze:wms does not exist yet" in out
-    assert "ch.bfe.thermische_netze:wms-fr does not exist yet" in out
-    assert "ch.bfe.thermische_netze:wms-it does not exist yet" in out
-    assert "ch.bfe.thermische_netze:wms-en does not exist yet" in out
-    assert "ch.bfe.thermische_netze-availability:wms does not exist yet" in out
-    assert "ch.bfe.thermische_netze:stac does not exist yet" in out
-    assert "thermische_netze:wms as preferred de distribution for dataset" in out
-    assert "thermische_netze:wms-fr as preferred fr distribution for dataset" in out
-    assert "thermische_netze:wms-it as preferred it distribution for dataset" in out
-    assert "thermische_netze:wms-en as preferred en distribution for dataset" in out
+    assert "WMS distribution with external ID availability" in out
+    assert "WMS distribution with external ID data" in out
+    assert "WMS distribution with external ID daten" in out
+    assert "WMS distribution with external ID dati" in out
+    assert "WMS distribution with external ID donnees" in out
+    assert "STAC distribution with external ID thermische_netze" in out
+    assert "fr distribution for dataset ch.bfe.thermische_netze" in out
+    assert "en distribution for dataset ch.bfe.thermische_netze" in out
+    assert "de distribution for dataset ch.bfe.thermische_netze" in out
+    assert "rm distribution for dataset ch.bfe.thermische_netze" in out
+    assert "it distribution for dataset ch.bfe.thermische_netze" in out
 
     # Dataservice: Data
     dataservice_data = Dataservice.objects.get(sgid="srv_wms-geodienste-thermische-netze")
@@ -3535,7 +3536,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: Data DE
     distribution_data_de = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze:wms"
+        external_ids__contains=[{"id": "daten"}]
     )
     assert distribution_data_de.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_data_de.external_ids == [
@@ -3557,7 +3558,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: Data FR
     distribution_data_fr = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze:wms-fr"
+        external_ids__contains=[{"id": "donnees"}]
     )
     assert distribution_data_fr.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_data_fr.external_ids == [
@@ -3579,7 +3580,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: Data IT
     distribution_data_it = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze:wms-it"
+        external_ids__contains=[{"id": "dati"}]
     )
     assert distribution_data_it.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_data_it.external_ids == [
@@ -3601,7 +3602,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: Data EN
     distribution_data_en = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze:wms-en"
+        external_ids__contains=[{"id": "data"}]
     )
     assert distribution_data_en.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_data_en.external_ids == [
@@ -3623,7 +3624,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: Availability
     distribution_availability = ExternalWMSDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze-availability:wms"
+        external_ids__contains=[{"id": "availability"}]
     )
     assert distribution_availability.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_availability.external_ids == [
@@ -3656,7 +3657,7 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
 
     # Distribution: STAC
     distribution_stac = ExternalStacDistribution.objects.get(
-        distribution_id="ch.bfe.thermische_netze:stac"
+        external_ids__contains=[{"id": "thermische_netze"}]
     )
     assert distribution_stac.data_source == Dataservice.DataSource.GEODIENSTE
     assert distribution_stac.external_ids == [
@@ -3807,19 +3808,25 @@ def test_command_creates_distributions_title_from_wms(mock, client, db):
     call_command("import_geodienste", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Distribution with distribution_id ch.kgk.fixpunkte:wms does not exist " in out
+    assert "fixpunkte for dataset ch.kgk.fixpunkte" in out
+    assert "points_fixes for dataset ch.kgk.fixpunkte" in out
+    assert "punti_fissi for dataset ch.kgk.fixpunkte" in out
+    assert "control_points for dataset ch.kgk.fixpunkte" in out
 
-    distribution_data = ExternalWMSDistribution.objects.get(distribution_id="ch.kgk.fixpunkte:wms")
-    assert distribution_data.title_de == "Title DE"
-    assert distribution_data.title_en == "Title EN"
-    assert distribution_data.title_fr == "Title FR"
-    assert distribution_data.title_it == "Title IT"
-    assert distribution_data.title_rm is None
-    assert distribution_data.description_de == "Abstract DE"
-    assert distribution_data.description_en == "Abstract EN"
-    assert distribution_data.description_fr == "Abstract FR"
-    assert distribution_data.description_it == "Abstract IT"
-    assert distribution_data.description_rm is None
+    for external_id in ("fixpunkte", "points_fixes", "punti_fissi", "control_points"):
+        distribution = ExternalWMSDistribution.objects.get(
+            external_ids__contains=[{"id": external_id}]
+        )
+        assert distribution.title_de == "Title DE"
+        assert distribution.title_en == "Title EN"
+        assert distribution.title_fr == "Title FR"
+        assert distribution.title_it == "Title IT"
+        assert distribution.title_rm is None
+        assert distribution.description_de == "Abstract DE"
+        assert distribution.description_en == "Abstract EN"
+        assert distribution.description_fr == "Abstract FR"
+        assert distribution.description_it == "Abstract IT"
+        assert distribution.description_rm is None
 
 
 @patch("organization.models.Client")
@@ -3853,7 +3860,6 @@ def test_command_cleans_distributions(mock, client, db):
 
     ExternalWMSDistribution(
         sgid="dst_obsolete-123",
-        distribution_id="obsolete",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[],
         wms_layer_name="daten",
@@ -3862,7 +3868,6 @@ def test_command_cleans_distributions(mock, client, db):
     ).save()
     ExternalStacDistribution(
         sgid="dst_obsolete-456",
-        distribution_id="obsolete-stac",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[],
         stac_collection_id="daten",
@@ -3870,16 +3875,14 @@ def test_command_cleans_distributions(mock, client, db):
     ).save()
     ExternalWMSDistribution(
         sgid="dst_removed-123",
-        distribution_id="removed",
         data_source=Distribution.DataSource.GEODIENSTE,
-        external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": "daten"}],
+        external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": "removed"}],
         wms_layer_name="daten",
         dataset=dataset,
         dataservice=dataservice_removed,
     ).save()
     ExternalStacDistribution(
         sgid="dst_removed-456",
-        distribution_id="removed-stac",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": "removed"}],
         stac_collection_id="daten",
@@ -3953,7 +3956,8 @@ def test_command_cleans_distributions(mock, client, db):
     assert "Dataservices with removed external IDs found: removed" in out
     assert "Obsolete dataservices found: srv_obsolete" in out
     assert "Externalstacdistributions with removed external IDs found: removed" in out
-    assert "Obsolete externalstacdistributions found: obsolete-stac" in out
+    assert "Obsolete externalwmsdistributions found: dst_obsolete-123" in out
+    assert "Obsolete externalstacdistributions found: dst_obsolete-456" in out
 
     assert Dataservice.objects.count() == 5
     assert Distribution.objects.count() == 10
@@ -3969,10 +3973,10 @@ def test_command_cleans_distributions(mock, client, db):
     assert "Removing obsolete dataservice srv_obsolete" in out
     assert "Removing obsolete dataservice srv_removed" in out
     assert "Removing obsolete external ID removed from externalstacdistributions" in out
-    assert "Removing obsolete externalwmsdistribution obsolete" in out
-    assert "Removing obsolete externalwmsdistribution removed" in out
-    assert "Removing obsolete externalstacdistribution obsolete-stac" in out
-    assert "Removing obsolete externalstacdistribution removed-stac" in out
+    assert "Removing obsolete externalwmsdistribution dst_obsolete-123" in out
+    assert "Removing obsolete externalwmsdistribution dst_removed-123" in out
+    assert "Removing obsolete externalstacdistribution dst_obsolete-456" in out
+    assert "Removing obsolete externalstacdistribution dst_removed-456" in out
 
     assert Dataservice.objects.count() == 3
     assert Distribution.objects.count() == 6
@@ -4067,7 +4071,15 @@ def test_command_uses_dataset_mapping_for_distributions(mock, client, db):
     out = out.getvalue()
 
     assert "Dataset mapping found for dataset_id ch.kgk.av: ch.kgk-cgc.av" in out
-    assert "Setting ch.kgk.av:wms as preferred de distribution for dataset ch.kgk-cgc.av" in out
+    assert "preferred de distribution for dataset ch.kgk-cgc.av" in out
+    assert "preferred rm distribution for dataset ch.kgk-cgc.av" in out
+    assert "preferred fr distribution for dataset ch.kgk-cgc.av" in out
+    assert "preferred it distribution for dataset ch.kgk-cgc.av" in out
+    assert "preferred en distribution for dataset ch.kgk-cgc.av" in out
 
     dataset.refresh_from_db()
-    assert dataset.preferred_distribution_de.distribution_id == "ch.kgk.av:wms"
+    assert dataset.preferred_distribution_de
+    assert dataset.preferred_distribution_fr
+    assert dataset.preferred_distribution_en
+    assert dataset.preferred_distribution_it
+    assert dataset.preferred_distribution_rm

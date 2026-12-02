@@ -8,7 +8,6 @@
         "externalgeojsondistribution"
       ],
       "sgid": "dst_from-fixture-messwerte-1111",
-      "distribution_id": "from_fixture.ch.meteoschweiz.messwerte-pollen-erle-1h:geojson",
       "dataset": 1,
       "title_de": "from_fixture Messwerte Erle, mittlere stündliche Pollenkonzentration",
       "title_fr": "from_fixture Valeurs mesurées Aune, concentration pollinique moyenne horaire",
@@ -47,7 +46,6 @@
         "externalgeojsondistribution"
       ],
       "sgid": "dst_from-fixture-hydroweb-1111",
-      "distribution_id": "from_fixture.ch.bafu.hydroweb-messstationen_temperatur:geojson",
       "dataset": 2,
       "title_de": "from_fixture Wassertemperatur der Flüsse",
       "title_fr": "from_fixture Température des cours d'eau",
@@ -86,7 +84,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-hauptstrassennetz-1111",
-      "distribution_id": "from_fixture.ch.astra.hauptstrassennetz:wmts",
       "dataset": 3,
       "title_de": "from_fixture Hauptstrassennetz der Schweiz (MinVV)",
       "title_fr": "from_fixture Réseau des routes principales suisses (OUMin)",
@@ -124,7 +121,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-hauptstrassennetz-2222",
-      "distribution_id": "from_fixture.ch.astra.hauptstrassennetz:wms",
       "dataset": 3,
       "title_de": "from_fixture Hauptstrassennetz der Schweiz (MinVV)",
       "title_fr": "from_fixture Réseau des routes principales suisses (OUMin)",
@@ -164,7 +160,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-hauptstrassennetz-3333",
-      "distribution_id": "from_fixture.ch.astra.hauptstrassennetz:api3features",
       "dataset": 3,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -203,7 +198,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-swissnames3d-1111",
-      "distribution_id": "from_fixture.ch.swisstopo.swissnames3d:api3features",
       "dataset": 4,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -242,7 +236,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-alpenkonvention-1111",
-      "distribution_id": "from_fixture.ch.are.alpenkonvention:wmts",
       "dataset": 5,
       "title_de": "from_fixture Alpenkonvention",
       "title_fr": "from_fixture Convention des Alpes",
@@ -280,7 +273,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-alpenkonvention-2222",
-      "distribution_id": "from_fixture.ch.are.alpenkonvention:wms",
       "dataset": 5,
       "title_de": "from_fixture Alpenkonvention",
       "title_fr": "from_fixture Convention des Alpes",
@@ -320,7 +312,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-alpenkonvention-3333",
-      "distribution_id": "from_fixture.ch.are.alpenkonvention:api3features",
       "dataset": 5,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -359,7 +350,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-agglomerationsverkehr-1111",
-      "distribution_id": "from_fixture.ch.are.agglomerationsverkehr:wmts",
       "dataset": 6,
       "title_de": "from_fixture Beitragsberechtigte Städte und Agglomerationen",
       "title_fr": "from_fixture Villes et agglomérations ayant droit aux contributions",
@@ -397,7 +387,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-agglomerationsverkehr-2222",
-      "distribution_id": "from_fixture.ch.are.agglomerationsverkehr:wms",
       "dataset": 6,
       "title_de": "from_fixture Beitragsberechtigte Städte und Agglomerationen",
       "title_fr": "from_fixture Villes et agglomérations ayant droit aux contributions",
@@ -437,7 +426,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-agglomerationsverkehr-3333",
-      "distribution_id": "from_fixture.ch.are.agglomerationsverkehr:api3features",
       "dataset": 6,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -476,7 +464,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-1111",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-dosisleistung-terrestrisch:wmts",
       "dataset": 7,
       "title_de": "from_fixture Terrestrische Strahlung",
       "title_fr": "from_fixture Radiation terrestre",
@@ -514,7 +501,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-2222",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-dosisleistung-terrestrisch:wms",
       "dataset": 7,
       "title_de": "from_fixture Terrestrische Strahlung",
       "title_fr": "from_fixture Radiation terrestre",
@@ -554,7 +540,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-3333",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-dosisleistung-terrestrisch:api3features",
       "dataset": 7,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -593,7 +578,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-4444",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-hartsteinvorkommen:wmts",
       "dataset": 8,
       "title_de": "from_fixture Hartstein: Mächtigkeit und Qualität der geologischen Vorkommen",
       "title_fr": "from_fixture Roches dures: Épaisseur et qualité des gisements géologiques",
@@ -631,7 +615,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-5555",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-hartsteinvorkommen:wms",
       "dataset": 8,
       "title_de": "from_fixture Hartstein: Mächtigkeit und Qualität der geologischen Vorkommen",
       "title_fr": "from_fixture Roches dures: Épaisseur et qualité des gisements géologiques",
@@ -671,7 +654,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-geologie-6666",
-      "distribution_id": "from_fixture.ch.swisstopo.geologie-hartsteinvorkommen:api3features",
       "dataset": 8,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -710,7 +692,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-bodeneignung-1111",
-      "distribution_id": "from_fixture.ch.blw.bodeneignung-wasserdurchlaessigkeit:wmts",
       "dataset": 9,
       "title_de": "from_fixture Digitale Bodeneignungskarte der Schweiz - Wasserdurchlässigkeit",
       "title_fr": "from_fixture Carte digitale des aptitudes des sols de la Suisse - Perméabilité",
@@ -748,7 +729,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-bodeneignung-2222",
-      "distribution_id": "from_fixture.ch.blw.bodeneignung-wasserdurchlaessigkeit:wms",
       "dataset": 9,
       "title_de": "from_fixture Digitale Bodeneignungskarte der Schweiz - Wasserdurchlässigkeit",
       "title_fr": "from_fixture Carte digitale des aptitudes des sols de la Suisse - Perméabilité",
@@ -788,7 +768,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-bodeneignung-3333",
-      "distribution_id": "from_fixture.ch.blw.bodeneignung-wasserdurchlaessigkeit:api3features",
       "dataset": 9,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -827,7 +806,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-vec25-1111",
-      "distribution_id": "from_fixture.ch.swisstopo.vec25-einzelobjekte:wmts",
       "dataset": 10,
       "title_de": "from_fixture VECTOR25 Einzelobjekte",
       "title_fr": "from_fixture VECTOR25 Objets isolés",
@@ -865,7 +843,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-vec25-2222",
-      "distribution_id": "from_fixture.ch.swisstopo.vec25-einzelobjekte:wms",
       "dataset": 10,
       "title_de": "from_fixture VECTOR25 Einzelobjekte",
       "title_fr": "from_fixture VECTOR25 Objets isolés",
@@ -905,7 +882,6 @@
         "externalgeoadminfeaturesdistribution"
       ],
       "sgid": "dst_from-fixture-vec25-3333",
-      "distribution_id": "from_fixture.ch.swisstopo.vec25-einzelobjekte:api3features",
       "dataset": 10,
       "title_de": "from_fixture Geoadmin Features",
       "title_fr": "from_fixture Geoadmin Features",
@@ -944,7 +920,6 @@
         "externalwmtsdistribution"
       ],
       "sgid": "dst_from-fixture-swissnames3d-2222",
-      "distribution_id": "from_fixture.ch.swisstopo.swissnames3d:wmts",
       "dataset": 4,
       "title_de": "from_fixture swissNAMES3D Geografische Namen der Landesvermessung",
       "title_fr": "from_fixture swissNAMES3D Noms géographiques de la mensuration nationale",
@@ -982,7 +957,6 @@
         "externalwmsdistribution"
       ],
       "sgid": "dst_from-fixture-swissnames3d-3333",
-      "distribution_id": "from_fixture.ch.swisstopo.swissnames3d:wms",
       "dataset": 4,
       "title_de": "from_fixture swissNAMES3D Geografische Namen der Landesvermessung",
       "title_fr": "from_fixture swissNAMES3D Noms géographiques de la mensuration nationale",
@@ -1022,7 +996,6 @@
         "externalstacdistribution"
       ],
       "sgid": "dst_from-fixture-agglomerationsverkehr-4444",
-      "distribution_id": "from_fixture.ch.are.agglomerationsverkehr:stac",
       "dataset": 6,
       "title_de": "from_fixture STAC Download Collection",
       "title_fr": null,
@@ -1059,7 +1032,6 @@
         "externalstacdistribution"
       ],
       "sgid": "dst_from-fixture-alpenkonvention-4444",
-      "distribution_id": "from_fixture.ch.are.alpenkonvention:stac",
       "dataset": 5,
       "title_de": "from_fixture STAC Download Collection",
       "title_fr": null,
@@ -1096,7 +1068,6 @@
         "externalstacdistribution"
       ],
       "sgid": "dst_from-fixture-hauptstrassennetz-4444",
-      "distribution_id": "from_fixture.ch.astra.hauptstrassennetz:stac",
       "dataset": 3,
       "title_de": "from_fixture STAC Download Collection",
       "title_fr": null,
@@ -1133,7 +1104,6 @@
         "externalstacdistribution"
       ],
       "sgid": "dst_from-fixture-swissnames3d-4444",
-      "distribution_id": "from_fixture.ch.swisstopo.swissnames3d:stac",
       "dataset": 4,
       "title_de": "from_fixture STAC Download Collection",
       "title_fr": null,
