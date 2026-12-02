@@ -108,7 +108,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.astra.hauptstrassennetz",
+      "external_ids": [{"source": "user-input", "id": "ch.astra.hauptstrassennetz"}],
       "opacity": "0.75"
     }
   },
@@ -145,7 +145,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.astra.hauptstrassennetz",
+      "external_ids": [{"source": "user-input", "id": "ch.astra.hauptstrassennetz"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.75",
       "gutter": 0
@@ -184,7 +184,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.astra.hauptstrassennetz",
+      "external_ids": [{"source": "user-input", "id": "ch.astra.hauptstrassennetz"}],
       "queryable": false,
       "renderable": true
     }
@@ -222,7 +222,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.swisstopo.swissnames3d",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.swissnames3d"}],
       "queryable": false,
       "renderable": true
     }
@@ -260,7 +260,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.are.alpenkonvention",
+      "external_ids": [{"source": "user-input", "id": "ch.are.alpenkonvention"}],
       "opacity": "0.75"
     }
   },
@@ -297,7 +297,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.are.alpenkonvention",
+      "external_ids": [{"source": "user-input", "id": "ch.are.alpenkonvention"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.75",
       "gutter": 0
@@ -336,7 +336,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.are.alpenkonvention",
+      "external_ids": [{"source": "user-input", "id": "ch.are.alpenkonvention"}],
       "queryable": false,
       "renderable": true
     }
@@ -374,7 +374,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.are.agglomerationsverkehr",
+      "external_ids": [{"source": "user-input", "id": "ch.are.agglomerationsverkehr"}],
       "opacity": "0.50"
     }
   },
@@ -411,7 +411,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.are.agglomerationsverkehr",
+      "external_ids": [{"source": "user-input", "id": "ch.are.agglomerationsverkehr"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.50",
       "gutter": 0
@@ -450,7 +450,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.are.agglomerationsverkehr",
+      "external_ids": [{"source": "user-input", "id": "ch.are.agglomerationsverkehr"}],
       "queryable": false,
       "renderable": true
     }
@@ -488,7 +488,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.swisstopo.geologie-dosisleistung-terrestrisch",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-dosisleistung-terrestrisch"}],
       "opacity": "0.75"
     }
   },
@@ -525,7 +525,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.swisstopo.geologie-dosisleistung-terrestrisch",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-dosisleistung-terrestrisch"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.75",
       "gutter": 0
@@ -564,7 +564,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.swisstopo.geologie-dosisleistung-terrestrisch",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-dosisleistung-terrestrisch"}],
       "queryable": false,
       "renderable": true
     }
@@ -602,7 +602,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.swisstopo.geologie-hartsteinvorkommen",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-hartsteinvorkommen"}],
       "opacity": "0.75"
     }
   },
@@ -639,7 +639,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.swisstopo.geologie-hartsteinvorkommen",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-hartsteinvorkommen"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.75",
       "gutter": 0
@@ -678,7 +678,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.swisstopo.geologie-hartsteinvorkommen",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.geologie-hartsteinvorkommen"}],
       "queryable": false,
       "renderable": true
     }
@@ -716,7 +716,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.blw.bodeneignung-wasserdurchlaessigkeit",
+      "external_ids": [{"source": "user-input", "id": "ch.blw.bodeneignung-wasserdurchlaessigkeit"}],
       "opacity": "0.75"
     }
   },
@@ -753,7 +753,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.blw.bodeneignung-wasserdurchlaessigkeit",
+      "external_ids": [{"source": "user-input", "id": "ch.blw.bodeneignung-wasserdurchlaessigkeit"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "0.75",
       "gutter": 0
@@ -792,7 +792,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.blw.bodeneignung-wasserdurchlaessigkeit",
+      "external_ids": [{"source": "user-input", "id": "ch.blw.bodeneignung-wasserdurchlaessigkeit"}],
       "queryable": true,
       "renderable": true
     }
@@ -830,7 +830,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.swisstopo.vec25-einzelobjekte",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.vec25-einzelobjekte"}],
       "opacity": "1.00"
     }
   },
@@ -867,7 +867,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.swisstopo.vec25-einzelobjekte",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.vec25-einzelobjekte"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "1.00",
       "gutter": 0
@@ -906,7 +906,7 @@
       "dataservice": [
         "srv_api3features-geoadminch"
       ],
-      "layer_id": "ch.swisstopo.vec25-einzelobjekte",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.vec25-einzelobjekte"}],
       "queryable": false,
       "renderable": true
     }
@@ -944,7 +944,7 @@
       "dataservice": [
         "srv_wmts-geoadminch"
       ],
-      "wmts_layer_name": "ch.swisstopo.swissnames3d",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.swissnames3d"}],
       "opacity": "1.00"
     }
   },
@@ -981,7 +981,7 @@
       "dataservice": [
         "srv_wms-geoadminch"
       ],
-      "wms_layer_name": "ch.swisstopo.swissnames3d",
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.swissnames3d"}],
       "supported_languages": ["de", "fr", "en", "it", "rm"],
       "opacity": "1.00",
       "gutter": 0
@@ -1020,7 +1020,7 @@
       "dataservice": [
         "srv_stac-api-landingpage"
       ],
-      "stac_collection_id": "ch.are.agglomerationsverkehr"
+      "external_ids": [{"source": "user-input", "id": "ch.are.agglomerationsverkehr"}]
     }
   },
   {
@@ -1056,7 +1056,7 @@
       "dataservice": [
         "srv_stac-api-landingpage"
       ],
-      "stac_collection_id": "ch.are.alpenkonvention"
+      "external_ids": [{"source": "user-input", "id": "ch.are.alpenkonvention"}]
     }
   },
   {
@@ -1092,7 +1092,7 @@
       "dataservice": [
         "srv_stac-api-landingpage"
       ],
-      "stac_collection_id": "ch.astra.hauptstrassennetz"
+      "external_ids": [{"source": "user-input", "id": "ch.astra.hauptstrassennetz"}]
     }
   },
   {
@@ -1128,7 +1128,7 @@
       "dataservice": [
         "srv_stac-api-landingpage"
       ],
-      "stac_collection_id": "ch.swisstopo.swissnames3d"
+      "external_ids": [{"source": "user-input", "id": "ch.swisstopo.swissnames3d"}]
     }
   }
 ]

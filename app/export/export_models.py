@@ -378,7 +378,7 @@ class OARDistribution(OARRecord):
                     rel="dataservice",
                 )
             )
-            record.properties["externalIds"] = [dist.external_record_id(lang)]
+            record.properties["externalIds"] = [entry["id"] for entry in dist.external_ids]
 
         info_dist = featureinfo_distribution(dist.dataset, dist)
         if info_dist:
@@ -402,14 +402,15 @@ class OARDistribution(OARRecord):
             )
 
         if isinstance(dist, ExternalGeoadminFeaturesDistribution):
-            if dist.renderable:
+            external_id = dist.external_ids[0]["id"] if dist.external_ids else None
+            if dist.renderable and external_id:
                 # We use the relation `preview` here, as the HTML popup can be seen as a preview
                 # or human-readable representation of the data behind the distribution.
                 # htmlpopup_url = getattr(dist, f"htmlpopup_url_{lang}", None)
                 htmlpopup_url_base = "https://api3.geo.admin.ch/rest/services/ech/MapServer/"
                 record.link_templates.append(
                     LinkTemplate(
-                        uri_template=f"{htmlpopup_url_base}{dist.external_record_id(lang)}/{{featureId}}/htmlPopup?lang={{lang}}",
+                        uri_template=f"{htmlpopup_url_base}{external_id}/{{featureId}}/htmlPopup?lang={{lang}}",
                         rel="preview",
                         typ="application/html",
                         title="HTML popup for a feature of this distribution",

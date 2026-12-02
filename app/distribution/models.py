@@ -126,14 +126,6 @@ class Distribution(ExternalIdsModelMixin, PolymorphicModel):
             "The 'protocol' property must be implemented in concrete Distribution subclasses."
         )
 
-    @abstractmethod
-    def external_record_id(self, lang: str) -> str:
-        """The identifier of the distribution, as used in the data service."""
-        raise NotImplementedError(
-            "The 'external_record_id' property must be implemented in concrete Distribution "
-            "subclasses."
-        )
-
 
 class ExternalDistribution(Distribution):
     """Distribution model for external distributions."""
@@ -154,7 +146,6 @@ class ExternalWMSDistribution(ExternalDistribution):
     dataservice = models.ForeignKey(
         "dataservice.WMSDataservice", on_delete=models.SET_NULL, null=True
     )
-    wms_layer_name = models.CharField(_(_context, "WMS Layer Name"), max_length=255)
     opacity = models.DecimalField(
         _(_context, "Opacity"),
         default=1.0,
@@ -171,12 +162,6 @@ class ExternalWMSDistribution(ExternalDistribution):
     )
 
     class Meta:
-        constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.UniqueConstraint(
-                fields=["dataservice", "wms_layer_name"],
-                name="unique_wms_layer_name_per_dataservice",
-            ),
-        ]
         verbose_name = _(_context, "External WMS Distributions")
         verbose_name_plural = _(_context, "External WMS Distributions")
 
@@ -193,9 +178,6 @@ class ExternalWMSDistribution(ExternalDistribution):
         return form_style_url(self.sgid)
         # return None
 
-    def external_record_id(self, lang: str) -> str:
-        return self.wms_layer_name
-
 
 class ExternalWMTSDistribution(ExternalDistribution):
     """Distribution model for external WMTS distributions."""
@@ -204,7 +186,6 @@ class ExternalWMTSDistribution(ExternalDistribution):
         "dataservice.WMTSDataservice", on_delete=models.SET_NULL, null=True
     )
 
-    wmts_layer_name = models.CharField(_(_context, "WMTS Layer Name"), max_length=255)
     opacity = models.DecimalField(
         _(_context, "Opacity"),
         default=1.0,
@@ -215,12 +196,6 @@ class ExternalWMTSDistribution(ExternalDistribution):
     )
 
     class Meta:
-        constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.UniqueConstraint(
-                fields=["dataservice", "wmts_layer_name"],
-                name="unique_wmts_layer_name_per_dataservice",
-            ),
-        ]
         verbose_name = _(_context, "External WMTS Distributions")
         verbose_name_plural = _(_context, "External WMTS Distributions")
 
@@ -237,9 +212,6 @@ class ExternalWMTSDistribution(ExternalDistribution):
         return form_style_url(self.sgid)
         # return None
 
-    def external_record_id(self, lang: str) -> str:
-        return self.wmts_layer_name
-
 
 class ExternalStacDistribution(ExternalDistribution):
     """Distribution model for external STAC distributions."""
@@ -247,24 +219,14 @@ class ExternalStacDistribution(ExternalDistribution):
     dataservice = models.ForeignKey(
         "dataservice.OGCAPIStacDataservice", on_delete=models.SET_NULL, null=True
     )
-    stac_collection_id = models.CharField(_(_context, "STAC Collection ID"), max_length=255)
 
     class Meta:
-        constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.UniqueConstraint(
-                fields=["dataservice", "stac_collection_id"],
-                name="unique_stac_collection_id_per_dataservice",
-            ),
-        ]
         verbose_name = _(_context, "External STAC Distributions")
         verbose_name_plural = _(_context, "External STAC Distributions")
 
     @property
     def protocol(self) -> str:
         return "ogcapi:stac"
-
-    def external_record_id(self, lang: str) -> str:
-        return self.stac_collection_id
 
 
 class ExternalGeoJSONDistribution(ExternalDistribution):
@@ -280,9 +242,6 @@ class ExternalGeoJSONDistribution(ExternalDistribution):
     types.
     """
 
-    layer_id = models.CharField(
-        _(_context, "GeoJSON Layer ID"), null=True, blank=True, max_length=255
-    )
     geojson_url_de = models.URLField(_(_context, "GeoJSON URL (DE)"), max_length=2048)
     geojson_url_fr = models.URLField(
         _(_context, "GeoJSON URL (FR)"), max_length=2048, null=True, blank=True
@@ -327,9 +286,6 @@ class ExternalGeoJSONDistribution(ExternalDistribution):
     def protocol(self) -> str:
         return "geojson"
 
-    def external_record_id(self, lang: str) -> str:
-        return self.layer_id
-
 
 class ExternalGeoadminFeaturesDistribution(ExternalDistribution):
     """Distribution model for geoadmin features (aka api3/identify) distributions."""
@@ -337,7 +293,6 @@ class ExternalGeoadminFeaturesDistribution(ExternalDistribution):
     dataservice = models.ForeignKey(
         "dataservice.GeoadminFeaturesDataservice", on_delete=models.SET_NULL, null=True
     )
-    layer_id = models.CharField(_(_context, "Geoadmin Features Layer ID"), max_length=255)
     queryable = models.BooleanField(
         _(_context, "Queryable"),
         default=True,
@@ -352,18 +307,9 @@ class ExternalGeoadminFeaturesDistribution(ExternalDistribution):
     )
 
     class Meta:
-        constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.UniqueConstraint(
-                fields=["dataservice", "layer_id"],
-                name="unique_layer_id_per_dataservice",
-            ),
-        ]
         verbose_name = _(_context, "External Geoadmin Features Distributions")
         verbose_name_plural = _(_context, "External Geoadmin Features Distributions")
 
     @property
     def protocol(self) -> str:
         return "geoadmin:features"
-
-    def external_record_id(self, lang: str) -> str:
-        return self.layer_id

@@ -1486,7 +1486,6 @@ class Command(CustomBaseCommand):
                 external_id=layer_name,
                 dataset=dataset,
                 dataservice=dataservice,
-                wms_layer_name=layer_name,
                 supported_languages=supported_languages,
                 opacity=Decimal(str(config_de["layers"][0]["opacity"])),
                 **titles_and_descriptions,
@@ -1529,7 +1528,6 @@ class Command(CustomBaseCommand):
             description_fr="Disponibilité des données au niveau cantonal.",
             description_it="Disponibilità dei dati a livello cantonale.",
             description_rm="Disponibladad da datas sin plaun chantunal.",
-            wms_layer_name="availability",
             supported_languages=["de", "fr", "en", "it", "rm"],
             meta_information=True,
         )
@@ -1541,7 +1539,6 @@ class Command(CustomBaseCommand):
             external_id=base_topic,
             dataset=dataset,
             wms_url=capabilities_url,
-            stac_collection_id=base_topic,
             supported_languages=["de", "fr", "en", "it", "rm"],
             title_de="STAC Download Collection",
             title_fr="STAC Download Collection",

@@ -1667,7 +1667,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_1.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
     ]
-    assert dist_1.wmts_layer_name == "ch.bafu.moose"
 
     dist_2 = ExternalWMSDistribution.objects.filter(dataset=ds_wmts).get()
     assert dist_2.supported_languages == ["de", "fr", "en", "it", "rm"]
@@ -1690,7 +1689,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_2.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
     ]
-    assert dist_2.wms_layer_name == "ch.bafu.moose"
 
     dist_3 = ExternalGeoadminFeaturesDistribution.objects.filter(dataset=ds_wmts).get()
     assert dist_3.supported_languages == ["de", "fr", "en", "it", "rm"]
@@ -1708,7 +1706,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_3.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
     ]
-    assert dist_3.layer_id == "ch.bafu.moose"
 
     ds_wms.refresh_from_db()
     assert ds_wms.distribution_set.count() == 2
@@ -1739,7 +1736,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_4.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bazl.luftfahrthindernis"}
     ]
-    assert dist_4.wms_layer_name == "ch.bazl.luftfahrthindernis"
 
     dist_5 = ExternalGeoadminFeaturesDistribution.objects.filter(dataset=ds_wms).get()
     assert dist_5.supported_languages == ["de", "fr", "en", "it", "rm"]
@@ -1757,7 +1753,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_5.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bazl.luftfahrthindernis"}
     ]
-    assert dist_5.layer_id == "ch.bazl.luftfahrthindernis"
 
     ds_geojson.refresh_from_db()
     assert ds_geojson.distribution_set.count() == 1
@@ -1791,7 +1786,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_6.external_ids == [
         {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bfe.shared-mobility"}
     ]
-    assert dist_6.layer_id == "ch.bfe.shared-mobility"
 
     # =========================
     # Update
@@ -1993,7 +1987,7 @@ def test_command_cleans_obsolete_distributions_of_same_type(dynamodb, db):
     assert "Removing obsolete distribution" in out
     assert ExternalWMSDistribution.objects.filter(dataset=dataset).count() == 1
     assert ExternalWMSDistribution.objects.filter(
-        dataset=dataset, wms_layer_name="ch.bazl.luftfahrthindernis-a"
+        dataset=dataset, external_ids__contains=[{"id": "ch.bazl.luftfahrthindernis-a"}]
     ).exists()
 
 

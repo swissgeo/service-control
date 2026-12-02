@@ -85,7 +85,12 @@ def test_command_creates_stac_distributions_in_orphaned(stac, db):
     assert dist
     assert dist.sgid.startswith("dst_orphanage-")
     assert dist.protocol == "ogcapi:stac"
-    assert dist.stac_collection_id == "ch.bafu.moose"
+    assert dist.external_ids == [
+        {
+            "source": Distribution.DataSource.SERVICE_CAPABILITIES,
+            "id": "ch.bafu.moose",
+        }
+    ]
     assert dist.data_source == Distribution.DataSource.SERVICE_CAPABILITIES
     assert dist.title_de == "STAC Download Collection"
     assert dist.title_fr == "STAC Download Collection"
@@ -135,7 +140,12 @@ def test_command_creates_stac_distributions(stac, db):
         {"source": Distribution.DataSource.SERVICE_CAPABILITIES, "id": "ch.bafu.moose"}
     ]
     assert dist.protocol == "ogcapi:stac"
-    assert dist.stac_collection_id == "ch.bafu.moose"
+    assert dist.external_ids == [
+        {
+            "source": Distribution.DataSource.SERVICE_CAPABILITIES,
+            "id": "ch.bafu.moose",
+        }
+    ]
     assert dist.data_source == Distribution.DataSource.SERVICE_CAPABILITIES
     assert dist.title_de == "STAC Download Collection"
     assert dist.title_fr == "STAC Download Collection"
