@@ -132,6 +132,9 @@ def test_command_creates_stac_distributions(stac, db):
     dist = dataset.distribution_set.first()
     assert dist
     assert dist.sgid.startswith("dst_moose-")
+    assert dist.external_ids == [
+        {"source": Distribution.DataSource.SERVICE_CAPABILITIES, "id": "ch.bafu.moose"}
+    ]
     assert dist.protocol == "ogcapi:stac"
     assert dist.distribution_id == "ch.bafu.moose:stac"
     assert dist.stac_collection_id == "ch.bafu.moose"
