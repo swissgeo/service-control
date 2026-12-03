@@ -81,7 +81,6 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
     list_display = ("sgid", "dataset_id", "title_de", "owner", "data_source", "status")
     list_filter = ("data_source", PublishedNonPublished, OwnerOrganizationFilter)
     readonly_fields = (
-        "sgid",
         "owner_organization",
         "created_at",
         "updated_at",
