@@ -6,6 +6,7 @@ from pystac_client import Client
 
 from django.conf import settings
 from django.core.management.base import CommandParser
+from django.db.models import Q
 
 from dataservice.models import OGCAPIStacDataservice
 from dataset.models import Dataset
@@ -171,7 +172,7 @@ class Command(CustomBaseCommand):
             # check if distribution with this collection_id already exists
             try:
                 distribution = ExternalStacDistribution.objects.get(
-                    stac_collection_id=collection_id,
+                    external_ids__contains=[{"id": collection_id}],
                     dataservice=dataservice,
                 )
                 self.print(
@@ -197,7 +198,6 @@ class Command(CustomBaseCommand):
                 # create new distribution
                 ExternalStacDistribution.objects.create(
                     sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-                    distribution_id=f"{collection_id}:stac",
                     dataset=dataset,
                     title_de="STAC Download Collection",
                     title_fr="STAC Download Collection",
@@ -206,7 +206,13 @@ class Command(CustomBaseCommand):
                     title_rm="STAC Download Collection",
                     data_source=Distribution.DataSource.SERVICE_CAPABILITIES,
                     dataservice=dataservice,
-                    stac_collection_id=collection_id,
+                    supported_languages=["de", "fr", "en", "it", "rm"],
+                    external_ids=[
+                        {
+                            "source": Distribution.DataSource.SERVICE_CAPABILITIES,
+                            "id": collection_id,
+                        }
+                    ],
                 )
                 added += 1
                 self.print(
@@ -243,7 +249,12 @@ class Command(CustomBaseCommand):
             ExternalStacDistribution.objects.filter(
                 data_source=Distribution.DataSource.SERVICE_CAPABILITIES
             )
-            .exclude(stac_collection_id__in=processed)
+            .exclude(
+                Q.create(
+                    children=[Q(external_ids__contains=[{"id": i}]) for i in processed],
+                    connector=Q.OR,
+                )
+            )
             .all()
         )
         if obsolete:

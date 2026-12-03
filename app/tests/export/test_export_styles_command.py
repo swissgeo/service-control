@@ -48,7 +48,6 @@ def test_command_exports_wms_styles(session, db):
 
     ExternalWMSDistribution(
         sgid="dst_moose-123",
-        distribution_id="ch.bafu.moose:wms",
         dataset=dataset,
         opacity=0.5,
         gutter=1,
@@ -96,7 +95,6 @@ def test_command_exports_wmts_styles(session, db):
 
     ExternalWMTSDistribution(
         sgid="dst_moose-123",
-        distribution_id="dst_moose-123",
         dataset=dataset,
         opacity=0.5,
     ).save()
@@ -151,7 +149,6 @@ def test_command_exports_geojson_styles(session, db):
 
     ExternalGeoJSONDistribution(
         sgid="dst_moose-123",
-        distribution_id="ch.bafu.moose:geojson",
         dataset=dataset,
         style_url="/api/oas/v0/styles/ch.bfe.shared-mobility.maplibre.json",
     ).save()
@@ -189,7 +186,6 @@ def test_command_exports_styles_dry(session, db):
 
     ExternalWMSDistribution(
         sgid="dst_moose-123",
-        distribution_id="ch.bafu.moose:wms",
         dataset=dataset,
         opacity=0.5,
         gutter=1,
@@ -222,7 +218,6 @@ def test_command_cleans_styles(session, db):
 
     ExternalWMSDistribution(
         sgid="dst_moose-123",
-        distribution_id="ch.bafu.moose:wms",
         dataset=dataset,
         opacity=0.5,
         gutter=1,
@@ -259,18 +254,17 @@ def test_command_cleans_styles(session, db):
     [
         (
             ExternalWMSDistribution,
-            {"distribution_id": "ch.bafu.moose:wms", "opacity": 0.5, "gutter": 1},
+            {"opacity": 0.5, "gutter": 1},
             "wms",
         ),
         (
             ExternalWMTSDistribution,
-            {"distribution_id": "ch.bafu.moose:wmts", "opacity": 0.5},
+            {"opacity": 0.5},
             "wmts",
         ),
         (
             ExternalGeoJSONDistribution,
             {
-                "distribution_id": "ch.bafu.moose:geojson",
                 "geojson_url_de": "https://data.geo.admin.ch/ch.bafu.moose.geojson",
                 "style_url": "/api/oas/v0/styles/ch.bfe.shared-mobility.maplibre.json",
             },

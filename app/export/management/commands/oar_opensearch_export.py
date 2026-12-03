@@ -366,7 +366,7 @@ class Command(CustomBaseCommand):
                 documents.append(self.build_dataset_doc(dataset))
         elif document_type == "distributions":
             for distribution in Distribution.objects.select_related("dataset").all():
-                self.print(f" - {distribution.distribution_id}")
+                self.print(f" - {distribution}")
                 documents.append(self.build_distribution_doc(distribution))
         elif document_type == "organizations":
             # exclude organizations imported from geodienste except the aggregate organization
