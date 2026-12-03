@@ -61,13 +61,13 @@ def fixture_admin_objects(organization, unit):
     return {
         "dataset_dataset": dataset,
         "distribution_externalwmsdistribution": ExternalWMSDistribution.objects.create(
-            sgid="dst_wms", wms_layer_name="wms", **common
+            sgid="dst_wms", **common
         ),
         "distribution_externalwmtsdistribution": ExternalWMTSDistribution.objects.create(
-            sgid="dst_wmts", wmts_layer_name="wmts", **common
+            sgid="dst_wmts", **common
         ),
         "distribution_externalstacdistribution": ExternalStacDistribution.objects.create(
-            sgid="dst_stac", stac_collection_id="stac", **common
+            sgid="dst_stac", **common
         ),
         "distribution_externalgeojsondistribution": ExternalGeoJSONDistribution.objects.create(
             sgid="dst_geojson",
@@ -75,9 +75,7 @@ def fixture_admin_objects(organization, unit):
             **common,
         ),
         "distribution_externalgeoadminfeaturesdistribution": (
-            ExternalGeoadminFeaturesDistribution.objects.create(
-                sgid="dst_features", layer_id="layer", **common
-            )
+            ExternalGeoadminFeaturesDistribution.objects.create(sgid="dst_features", **common)
         ),
         "organization_organization": organization,
         "organization_unit": unit,

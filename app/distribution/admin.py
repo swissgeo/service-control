@@ -163,7 +163,7 @@ class ExternalWMTSDistributionAdmin(DistributionChildAdmin):
     fieldsets = distribution_fieldsets(
         (
             "dataservice",
-            ("wmts_layer_name", "supported_languages"),
+            "supported_languages",
             "opacity",
         )
     )
@@ -176,7 +176,7 @@ class ExternalWMSDistributionAdmin(DistributionChildAdmin):
     fieldsets = distribution_fieldsets(
         (
             "dataservice",
-            ("wms_layer_name", "supported_languages"),
+            "supported_languages",
             ("opacity", "gutter"),
         )
     )
@@ -186,7 +186,7 @@ class ExternalWMSDistributionAdmin(DistributionChildAdmin):
 class ExternalStacDistributionAdmin(DistributionChildAdmin):
     """Admin View for ExternalStacDistribution"""
 
-    fieldsets = distribution_fieldsets(("dataservice", "stac_collection_id"))
+    fieldsets = distribution_fieldsets(("dataservice",))
     search_fields = (
         "sgid",
         "dataset__dataset_id",
@@ -236,4 +236,4 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
 class ExternalGeoadminFeaturesDistributionAdmin(DistributionChildAdmin):
     """Admin View for ExternalGeoadminFeaturesDistribution"""
 
-    fieldsets = distribution_fieldsets(("dataservice", "layer_id", ("queryable", "renderable")))
+    fieldsets = distribution_fieldsets(("dataservice", ("queryable", "renderable")))

@@ -826,7 +826,7 @@ class Command(CustomBaseCommand):
 
         dist, created = ExternalWMTSDistribution.objects.get_or_create(
             dataset=dataset,
-            wmts_layer_name=ljs.layer_id,
+            external_ids__contains=[{"id": ljs.layer_id}],
             defaults={
                 "sgid": distribution_sgid_from_dataset_sgid(dataset.sgid),
                 "data_source": Distribution.DataSource.BOD_LAYERS_JS,
@@ -876,7 +876,7 @@ class Command(CustomBaseCommand):
 
         dist, created = ExternalWMSDistribution.objects.get_or_create(
             dataset=dataset,
-            wms_layer_name=ljs.layer_id,
+            external_ids__contains=[{"id": ljs.layer_id}],
             defaults={
                 "sgid": distribution_sgid_from_dataset_sgid(dataset.sgid),
                 "data_source": Distribution.DataSource.BOD_LAYERS_JS,
@@ -929,6 +929,7 @@ class Command(CustomBaseCommand):
 
         dist, created = ExternalGeoJSONDistribution.objects.get_or_create(
             dataset=dataset,
+            external_ids__contains=[{"id": ljs.layer_id}],
             defaults={
                 "sgid": distribution_sgid_from_dataset_sgid(dataset.sgid),
                 "data_source": Distribution.DataSource.BOD_LAYERS_JS,
@@ -944,7 +945,6 @@ class Command(CustomBaseCommand):
         )
 
         values = {
-            "layer_id": ljs.layer_id,
             "title_de": dataset.title_de,
             "title_fr": dataset.title_fr,
             "title_it": dataset.title_it,
@@ -1011,7 +1011,7 @@ class Command(CustomBaseCommand):
 
         dist, created = ExternalGeoadminFeaturesDistribution.objects.get_or_create(
             dataset=dataset,
-            layer_id=ljs.layer_id,
+            external_ids__contains=[{"id": ljs.layer_id}],
             defaults={
                 "sgid": distribution_sgid_from_dataset_sgid(dataset.sgid),
                 "data_source": Distribution.DataSource.BOD_LAYERS_JS,

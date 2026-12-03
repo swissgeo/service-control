@@ -3221,7 +3221,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert distribution_data_de.description_de == "Abstract DE"
     assert distribution_data_de.description_en == "Abstract EN"
     assert distribution_data_de.description_fr == "Abstract FR"
-    assert distribution_data_de.wms_layer_name == "daten"
     assert distribution_data_de.supported_languages == ["de", "rm"]
     assert distribution_data_de.opacity == Decimal("0.90")
     assert distribution_data_de.meta_information is False
@@ -3243,7 +3242,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert distribution_data_fr.description_de == "Abstract DE"
     assert distribution_data_fr.description_en == "Abstract EN"
     assert distribution_data_fr.description_fr == "Abstract FR"
-    assert distribution_data_fr.wms_layer_name == "donnees"
     assert distribution_data_fr.supported_languages == ["fr"]
     assert distribution_data_fr.opacity == Decimal("0.90")
     assert distribution_data_fr.meta_information is False
@@ -3265,7 +3263,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert distribution_data_it.description_de == "Abstract DE"
     assert distribution_data_it.description_en == "Abstract EN"
     assert distribution_data_it.description_fr == "Abstract FR"
-    assert distribution_data_it.wms_layer_name == "dati"
     assert distribution_data_it.supported_languages == ["it"]
     assert distribution_data_it.opacity == Decimal("0.90")
     assert distribution_data_it.meta_information is False
@@ -3287,7 +3284,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert distribution_data_en.description_de == "Abstract DE"
     assert distribution_data_en.description_en == "Abstract EN"
     assert distribution_data_en.description_fr == "Abstract FR"
-    assert distribution_data_en.wms_layer_name == "data"
     assert distribution_data_en.supported_languages == ["en"]
     assert distribution_data_en.opacity == Decimal("0.90")
     assert distribution_data_en.meta_information is False
@@ -3313,7 +3309,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
         distribution_availability.description_fr == "Disponibilité des données au niveau cantonal."
     )
     assert distribution_availability.description_it == "Disponibilità dei dati a livello cantonale."
-    assert distribution_availability.wms_layer_name == "availability"
     assert distribution_availability.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert distribution_availability.meta_information is True
     assert distribution_availability.dataservice == dataservice_availability
@@ -3347,7 +3342,6 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert distribution_stac.description_fr is None
     assert distribution_stac.description_it is None
     assert distribution_stac.description_rm is None
-    assert distribution_stac.stac_collection_id == "fixpunkte"
     assert distribution_stac.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert distribution_stac.meta_information is False
     assert distribution_stac.dataservice.sgid == settings.STAC_DATASERVICE_SGID_GEODIENSTE
@@ -3370,10 +3364,10 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     dataservice_data.capabilities_url = "fixme"
     dataservice_data.save()
 
-    distribution_data_de.wms_layer_name = "fixme"
+    distribution_data_de.title_de = "fixme"
     distribution_data_de.save()
 
-    distribution_stac.stac_collection_id = "fixme"
+    distribution_stac.title_de = "fixme"
     distribution_stac.save()
 
     out = StringIO()
@@ -3401,10 +3395,10 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     )
 
     distribution_data_de.refresh_from_db()
-    assert distribution_data_de.wms_layer_name == "daten"
+    assert distribution_data_de.title_de == "Title DE"
 
     distribution_stac.refresh_from_db()
-    assert distribution_stac.stac_collection_id == "fixpunkte"
+    assert distribution_stac.title_de == "STAC Download Collection"
 
     out = StringIO()
     call_command("import_geodienste", distributions=True, verbosity=2, stdout=out)
@@ -3548,7 +3542,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert distribution_data_de.description_de == "Abstract DE"
     assert distribution_data_de.description_en == "Abstract EN"
     assert distribution_data_de.description_fr == "Abstract FR"
-    assert distribution_data_de.wms_layer_name == "daten"
     assert distribution_data_de.supported_languages == ["de", "rm"]
     assert distribution_data_de.opacity == Decimal("0.90")
     assert distribution_data_de.meta_information is False
@@ -3570,7 +3563,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert distribution_data_fr.description_de == "Abstract DE"
     assert distribution_data_fr.description_en == "Abstract EN"
     assert distribution_data_fr.description_fr == "Abstract FR"
-    assert distribution_data_fr.wms_layer_name == "donnees"
     assert distribution_data_fr.supported_languages == ["fr"]
     assert distribution_data_fr.opacity == Decimal("0.90")
     assert distribution_data_fr.meta_information is False
@@ -3592,7 +3584,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert distribution_data_it.description_de == "Abstract DE"
     assert distribution_data_it.description_en == "Abstract EN"
     assert distribution_data_it.description_fr == "Abstract FR"
-    assert distribution_data_it.wms_layer_name == "dati"
     assert distribution_data_it.supported_languages == ["it"]
     assert distribution_data_it.opacity == Decimal("0.90")
     assert distribution_data_it.meta_information is False
@@ -3614,7 +3605,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert distribution_data_en.description_de == "Abstract DE"
     assert distribution_data_en.description_en == "Abstract EN"
     assert distribution_data_en.description_fr == "Abstract FR"
-    assert distribution_data_en.wms_layer_name == "data"
     assert distribution_data_en.supported_languages == ["en"]
     assert distribution_data_en.opacity == Decimal("0.90")
     assert distribution_data_en.meta_information is False
@@ -3640,7 +3630,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
         distribution_availability.description_fr == "Disponibilité des données au niveau cantonal."
     )
     assert distribution_availability.description_it == "Disponibilità dei dati a livello cantonale."
-    assert distribution_availability.wms_layer_name == "availability"
     assert distribution_availability.meta_information is True
     assert distribution_availability.dataservice == dataservice_availability
     assert distribution_availability.dataset == dataset
@@ -3673,7 +3662,6 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert distribution_stac.description_fr is None
     assert distribution_stac.description_it is None
     assert distribution_stac.description_rm is None
-    assert distribution_stac.stac_collection_id == "thermische_netze"
     assert distribution_stac.meta_information is False
     assert distribution_stac.dataservice.sgid == settings.STAC_DATASERVICE_SGID_GEODIENSTE
     assert distribution_stac.dataset == dataset
@@ -3862,7 +3850,6 @@ def test_command_cleans_distributions(mock, client, db):
         sgid="dst_obsolete-123",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[],
-        wms_layer_name="daten",
         dataset=dataset,
         dataservice=dataservice_obsolete,
     ).save()
@@ -3870,14 +3857,12 @@ def test_command_cleans_distributions(mock, client, db):
         sgid="dst_obsolete-456",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[],
-        stac_collection_id="daten",
         dataset=dataset,
     ).save()
     ExternalWMSDistribution(
         sgid="dst_removed-123",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": "removed"}],
-        wms_layer_name="daten",
         dataset=dataset,
         dataservice=dataservice_removed,
     ).save()
@@ -3885,7 +3870,6 @@ def test_command_cleans_distributions(mock, client, db):
         sgid="dst_removed-456",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": "removed"}],
-        stac_collection_id="daten",
         dataset=dataset,
     ).save()
 
