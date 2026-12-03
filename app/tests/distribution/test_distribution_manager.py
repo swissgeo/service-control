@@ -18,7 +18,6 @@ def test_external_ids(db):
 
     Distribution(
         sgid="dst_a",
-        distribution_id="a",
         data_source=Distribution.DataSource.BOD_LAYERS_JS,
         external_ids=[
             {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "1"},
@@ -28,7 +27,6 @@ def test_external_ids(db):
     ).save()
     Distribution(
         sgid="dst_b",
-        distribution_id="b",
         data_source=Distribution.DataSource.BOD_LAYERS_JS,
         external_ids=[
             {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "2"},
@@ -38,7 +36,6 @@ def test_external_ids(db):
     ).save()
     Distribution(
         sgid="dst_c",
-        distribution_id="c",
         data_source=Distribution.DataSource.GEODIENSTE,
         external_ids=[
             {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "5"},

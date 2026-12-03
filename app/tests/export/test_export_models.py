@@ -238,7 +238,6 @@ def _geojson_distribution(**legends) -> ExternalGeoJSONDistribution:
     dataset.save()
     distribution = ExternalGeoJSONDistribution(
         sgid="dst_shared-mobility-123",
-        distribution_id="ch.bfe.shared-mobility:geojson",
         dataset=dataset,
         title_de="GeoJSON DE",
         geojson_url_de="https://data.geo.admin.ch/ch.bfe.shared-mobility/shared-mobility_de.json",

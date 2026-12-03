@@ -718,7 +718,7 @@ class Command(CustomBaseCommand):
                         self.print_warning(f"No Dataset found for layer_id {layer_id}")
                         continue
 
-                processed.setdefault(dataset.dataset_id, set())
+                processed.setdefault(dataset.dataset_id, {})
 
                 # If the layertype is WMTS we create a WMTS and WMS distribution,
                 # if it's WMS only a WMS distribution
@@ -726,7 +726,9 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_wmts_distribution(
                         ljs, dataset, wmts_dataservice
                     )
-                    processed[dataset.dataset_id].add(dist.distribution_id)
+                    processed[dataset.dataset_id].setdefault(ExternalWMTSDistribution, set()).add(
+                        ljs.layer_id
+                    )
                     if created:
                         log_metrics["distributions.created.wmts"] += 1
                     if updated:
@@ -740,7 +742,9 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_wms_distribution(
                         ljs, dataset, wms_dataservice
                     )
-                    processed[dataset.dataset_id].add(dist.distribution_id)
+                    processed[dataset.dataset_id].setdefault(ExternalWMSDistribution, set()).add(
+                        ljs.layer_id
+                    )
                     if created:
                         log_metrics["distributions.created.wms"] += 1
                     if updated:
@@ -755,7 +759,9 @@ class Command(CustomBaseCommand):
 
                 if ljs.layertype == "geojson":
                     dist, created, updated = self.import_geojson_distribution(ljs, dataset)
-                    processed[dataset.dataset_id].add(dist.distribution_id)
+                    processed[dataset.dataset_id].setdefault(
+                        ExternalGeoJSONDistribution, set()
+                    ).add(ljs.layer_id)
                     if created:
                         log_metrics["distributions.created.geojson"] += 1
                     if updated:
@@ -774,18 +780,33 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_api3features_distribution(
                         ljs, dataset, geoadminfeature_dataservice
                     )
-                    processed[dataset.dataset_id].add(dist.distribution_id)
+                    processed[dataset.dataset_id].setdefault(
+                        ExternalGeoadminFeaturesDistribution, set()
+                    ).add(ljs.layer_id)
                     if created:
                         log_metrics["distributions.created.api3feature"] += 1
                     if updated:
                         log_metrics["distributions.updated.api3feature"] += 1
 
-        for dataset_id, distribution_ids in processed.items():
+        for dataset_id, types in processed.items():
             dataset = Dataset.objects.get(dataset_id=dataset_id)
-            obsolete = dataset.distribution_set.filter(
+
+            obsolete_types = dataset.distribution_set.not_instance_of(*types).filter(
                 data_source=Distribution.DataSource.BOD_LAYERS_JS
-            ).exclude(distribution_id__in=distribution_ids)
-            if obsolete:
+            )
+            obsolete_ids = [
+                dist
+                for dist_cls, layer_ids in types.items()
+                for dist in dataset.distribution_set.instance_of(dist_cls)
+                .filter(data_source=Distribution.DataSource.BOD_LAYERS_JS)
+                .exclude(
+                    Q.create(
+                        children=[Q(external_ids__contains=[{"id": i}]) for i in layer_ids],
+                        connector=Q.OR,
+                    )
+                )
+            ]
+            if obsolete := [*obsolete_types, *obsolete_ids]:
                 if options["clean"]:
                     for distribution in obsolete:
                         self.print_warning(f"Removing obsolete distribution {distribution}")
@@ -801,12 +822,9 @@ class Command(CustomBaseCommand):
     def import_wmts_distribution(
         self, ljs: LayersJSImport, dataset: Dataset, wmts_dataservice: WMTSDataservice
     ) -> tuple[Distribution, bool, bool]:
-
-        wmts_distribution_id = ljs.layer_id + ":wmts"
-        self.print(f"Importing WMTS Distribution {wmts_distribution_id}")
+        self.print(f"Importing WMTS Distribution for layer_id {ljs.layer_id}")
 
         dist, created = ExternalWMTSDistribution.objects.get_or_create(
-            distribution_id=wmts_distribution_id,
             dataset=dataset,
             wmts_layer_name=ljs.layer_id,
             defaults={
@@ -854,12 +872,9 @@ class Command(CustomBaseCommand):
     def import_wms_distribution(
         self, ljs: LayersJSImport, dataset: Dataset, wms_dataservice: WMSDataservice
     ) -> tuple[Distribution, bool, bool]:
-
-        wms_distribution_id = ljs.layer_id + ":wms"
-        self.print(f"Importing WMS Distribution {wms_distribution_id}")
+        self.print(f"Importing WMS Distribution for layer_id {ljs.layer_id}")
 
         dist, created = ExternalWMSDistribution.objects.get_or_create(
-            distribution_id=wms_distribution_id,
             dataset=dataset,
             wms_layer_name=ljs.layer_id,
             defaults={
@@ -910,12 +925,9 @@ class Command(CustomBaseCommand):
     def import_geojson_distribution(
         self, ljs: LayersJSImport, dataset: Dataset
     ) -> tuple[Distribution, bool, bool]:
-
-        geojson_distribution_id = ljs.layer_id + ":geojson"
-        self.print(f"Importing GeoJSON Distribution {geojson_distribution_id}")
+        self.print(f"Importing GeoJSON Distribution for layer_id {ljs.layer_id}")
 
         dist, created = ExternalGeoJSONDistribution.objects.get_or_create(
-            distribution_id=geojson_distribution_id,
             dataset=dataset,
             defaults={
                 "sgid": distribution_sgid_from_dataset_sgid(dataset.sgid),
@@ -995,12 +1007,9 @@ class Command(CustomBaseCommand):
         dataset: Dataset,
         geoadminfeature_dataservice: GeoadminFeaturesDataservice,
     ) -> tuple[Distribution, bool, bool]:
-
-        geoadminfeature_distribution_id = ljs.layer_id + ":api3features"
-        self.print(f"Importing Geoadmin Features Distribution {geoadminfeature_distribution_id}")
+        self.print(f"Importing Geoadmin Features Distribution for layer_id {ljs.layer_id}")
 
         dist, created = ExternalGeoadminFeaturesDistribution.objects.get_or_create(
-            distribution_id=geoadminfeature_distribution_id,
             dataset=dataset,
             layer_id=ljs.layer_id,
             defaults={

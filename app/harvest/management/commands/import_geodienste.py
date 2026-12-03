@@ -1393,7 +1393,6 @@ class Command(CustomBaseCommand):
                 self.import_dataservices_and_distributions(
                     dataset=dataset,
                     dataservice_name=base_topic,
-                    distribution_id=f"{dataset_id}:wms",
                     base_topic=base_topic,
                     languages=languages,  # ty:ignore[invalid-argument-type]
                     config_de=configs["de"][base_topic]["default"],
@@ -1423,7 +1422,6 @@ class Command(CustomBaseCommand):
         self,
         dataset: Dataset,
         dataservice_name: str,
-        distribution_id: str,
         base_topic: str,
         languages: list[ISO639_1],
         config_de: dict,
@@ -1484,10 +1482,7 @@ class Command(CustomBaseCommand):
                 )
                 supported_languages.append("rm")
 
-            distribution_id_postfix = "" if language == "de" else f"-{language}"
             distribution, created, updated = self.import_wms_distribution(
-                distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-                distribution_id=f"{distribution_id}{distribution_id_postfix}",
                 external_id=layer_name,
                 dataset=dataset,
                 dataservice=dataservice,
@@ -1521,8 +1516,6 @@ class Command(CustomBaseCommand):
         ds_updated += updated
 
         _, created, updated = self.import_wms_distribution(
-            distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-            distribution_id=distribution_id.replace(":wms", "-availability:wms"),
             external_id="availability",
             dataset=dataset,
             dataservice=dataservice_availability,
@@ -1545,11 +1538,9 @@ class Command(CustomBaseCommand):
 
         # STAC distribution
         created, updated = self.import_stac_distribution(
-            distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-            distribution_id=distribution_id.replace(":wms", ":stac"),
             external_id=base_topic,
-            wms_url=capabilities_url,
             dataset=dataset,
+            wms_url=capabilities_url,
             stac_collection_id=base_topic,
             supported_languages=["de", "fr", "en", "it", "rm"],
             title_de="STAC Download Collection",
@@ -1599,7 +1590,7 @@ class Command(CustomBaseCommand):
         return dataservice, 0, 0
 
     def import_wms_distribution(
-        self, distribution_sgid: str, distribution_id: str, external_id: str, **kwargs
+        self, external_id: str, dataset: Dataset, **kwargs
     ) -> tuple[ExternalWMSDistribution, int, int]:
         """Ensures that the external WMS distribution with the given ID exists and that it has the
         given attributes.
@@ -1607,24 +1598,28 @@ class Command(CustomBaseCommand):
         Returns a tuple with the distribution and the number of created and updated distributions.
 
         """
+
         distribution = ExternalWMSDistribution.objects.filter(
-            distribution_id=distribution_id
+            dataset=dataset, external_ids__contains=[{"id": external_id}]
         ).first()
         if distribution:
-            self.print(f"Distribution with distribution_id {distribution_id} already exists")
-        else:
             self.print(
-                f"Distribution with distribution_id {distribution_id} does not exist yet, "
-                "creating a new one"
+                f"WMS distribution with external ID {external_id} for dataset {dataset} "
+                "already exists"
             )
+        else:
             distribution = ExternalWMSDistribution(
-                sgid=distribution_sgid,
-                distribution_id=distribution_id,
+                sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
                 data_source=Distribution.DataSource.GEODIENSTE,
                 external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": external_id}],
+                dataset=dataset,
                 **kwargs,
             )
             distribution.save()
+            self.print(
+                f"WMS distribution with external ID {external_id} for dataset {dataset} does not "
+                f"exist yet, created {distribution}"
+            )
             return distribution, 1, 0
 
         updated = False
@@ -1633,7 +1628,7 @@ class Command(CustomBaseCommand):
                 updated = True
                 setattr(distribution, key, value)
         if updated:
-            self.print(f"Distribution with distribution_id {distribution_id} changed")
+            self.print(f"Distribution {distribution} changed")
             distribution.save()
             return distribution, 0, 1
 
@@ -1715,12 +1710,7 @@ class Command(CustomBaseCommand):
         return re.sub(r"_\d/", "/", result)
 
     def import_stac_distribution(
-        self,
-        distribution_sgid: str,
-        distribution_id: str,
-        external_id: str,
-        wms_url: str,
-        **kwargs,
+        self, external_id: str, dataset: Dataset, wms_url: str, **kwargs
     ) -> tuple[int, int]:
         """Ensures that the external STAC dataservice and distribution with the given ID exists and
         that it has the given attributes.
@@ -1745,24 +1735,27 @@ class Command(CustomBaseCommand):
             self.print(f"Dataservice {dataservice} not found, created")
 
         distribution = ExternalStacDistribution.objects.filter(
-            distribution_id=distribution_id
+            dataset=dataset, external_ids__contains=[{"id": external_id}]
         ).first()
         if distribution:
-            self.print(f"Distribution with distribution_id {distribution_id} already exists")
-        else:
             self.print(
-                f"Distribution with distribution_id {distribution_id} does not exist yet, "
-                "creating a new one"
+                f"STAC distribution with external ID {external_id} for dataset {dataset} "
+                "already exists"
             )
+        else:
             distribution = ExternalStacDistribution(
-                sgid=distribution_sgid,
-                distribution_id=distribution_id,
+                sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
                 data_source=Distribution.DataSource.GEODIENSTE,
                 external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": external_id}],
+                dataset=dataset,
                 dataservice=dataservice,
                 **kwargs,
             )
             distribution.save()
+            self.print(
+                f"STAC distribution with external ID {external_id} for dataset {dataset} does not "
+                f"exist yet, created {distribution}"
+            )
             return 1, 0
 
         updated = False
@@ -1771,7 +1764,7 @@ class Command(CustomBaseCommand):
                 updated = True
                 setattr(distribution, key, value)
         if updated:
-            self.print(f"Distribution with distribution_id {distribution_id} changed")
+            self.print(f"Distribution {distribution} changed")
             distribution.save()
             return 0, 1
 

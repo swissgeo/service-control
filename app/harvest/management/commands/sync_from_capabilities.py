@@ -197,7 +197,6 @@ class Command(CustomBaseCommand):
                 # create new distribution
                 ExternalStacDistribution.objects.create(
                     sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-                    distribution_id=f"{collection_id}:stac",
                     dataset=dataset,
                     title_de="STAC Download Collection",
                     title_fr="STAC Download Collection",

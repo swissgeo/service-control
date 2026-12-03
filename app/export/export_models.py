@@ -146,17 +146,6 @@ class OARRecordLink(RelativeLink):
         return cls(collection_id=collection_id, record_id=record_id, href=href, **kwargs)
 
 
-class OASStyleLink(RelativeLink):
-    """Link to a Maplibre style file."""
-
-    distribution_id: str = Field(exclude=True)
-
-    @classmethod
-    def from_distribution_id(cls, distribution_id: str, **kwargs) -> OASStyleLink:
-        href = f"{settings.OAS_PATH_PREFIX}/{distribution_id}:style"
-        return cls(distribution_id=distribution_id, href=href, **kwargs)
-
-
 class LinkTemplate(BaseModel):
     uri_template: str = Field(serialization_alias="uriTemplate")
     rel: str

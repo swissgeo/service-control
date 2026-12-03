@@ -43,7 +43,6 @@ class DistributionAdmin(PolymorphicParentModelAdmin):
     )
     list_display = (
         "sgid",
-        "distribution_id",
         "proto",
         "title_de",
         "supported_languages",
@@ -54,7 +53,6 @@ class DistributionAdmin(PolymorphicParentModelAdmin):
 
     search_fields = (
         "sgid",
-        "distribution_id",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",
@@ -95,7 +93,7 @@ def distribution_fieldsets(service_fields: tuple[Any, ...]) -> tuple[Any, ...]:
             "Identification",
             {
                 "fields": (
-                    ("sgid", "distribution_id"),
+                    "sgid",
                     "dataset",
                     ("data_source", "external_ids"),
                 ),
@@ -190,7 +188,7 @@ class ExternalStacDistributionAdmin(DistributionChildAdmin):
 
     fieldsets = distribution_fieldsets(("dataservice", "stac_collection_id"))
     search_fields = (
-        "distribution_id",
+        "sgid",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",
@@ -222,7 +220,7 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
         )
     )
     search_fields = (
-        "distribution_id",
+        "sgid",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",

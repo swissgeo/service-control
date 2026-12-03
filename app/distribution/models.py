@@ -11,7 +11,6 @@ from django.core.validators import MaxValueValidator, MinValueValidator, RegexVa
 from django.db import models
 from django.utils.translation import pgettext_lazy as _
 
-from utils.fields import CustomSlugField
 from utils.model import ExternalIdsManagerMixin, ExternalIdsModelMixin
 
 logger = logging.getLogger(__name__)
@@ -34,8 +33,6 @@ class Distribution(ExternalIdsModelMixin, PolymorphicModel):
         unique=True,
         validators=[RegexValidator(DISTRIBUTION_SGID_REGEX)],
     )
-
-    distribution_id = CustomSlugField(_(_context, "External ID"), unique=True, max_length=100)
 
     supported_languages = ArrayField(
         models.CharField(max_length=2),
@@ -119,7 +116,7 @@ class Distribution(ExternalIdsModelMixin, PolymorphicModel):
         )
 
     def __str__(self) -> str:
-        return self.distribution_id
+        return self.sgid
 
     @property
     @abstractmethod
