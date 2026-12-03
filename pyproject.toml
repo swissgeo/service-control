@@ -48,7 +48,7 @@ dev = [
     "ruff",
     "ty",
     "types-gevent~=26.4",
-    "types-gunicorn~=26.0",
+    "types-gunicorn~=27.0",
     "types-requests~=2.32",
 ]
 
@@ -175,7 +175,7 @@ addopts = [
 #==============================================================================
 # Coverage configuration
 [tool.coverage.run]
-omit = ["*/tests/*"]
+omit = ["*/tests/*", "*/migrations/*"]
 
 [tool.coverage.report]
 # ``exclude_also`` adds to coverage.py's built-in defaults (which include ``pragma: no cover``)
