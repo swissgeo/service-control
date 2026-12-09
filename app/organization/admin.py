@@ -153,7 +153,7 @@ class UnitAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )
 
@@ -239,7 +239,7 @@ class ContactAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )
 
@@ -307,6 +307,6 @@ class AttributionAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Model
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.attribution_datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.attribution_datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )

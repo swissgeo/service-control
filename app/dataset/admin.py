@@ -78,7 +78,7 @@ class OwnerOrganizationFilter(admin.SimpleListFilter):
 class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmin):
     """Admin View for Dataset"""
 
-    list_display = ("sgid", "dataset_id", "title_de", "owner", "data_source", "status")
+    list_display = ("sgid", "title_de", "owner", "data_source", "status")
     list_filter = ("data_source", PublishedNonPublished, OwnerOrganizationFilter)
     readonly_fields = (
         "owner_organization",
@@ -87,7 +87,7 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
         "dataset_list",
         "oar_preview",
     )
-    search_fields = ("sgid", "dataset_id", "title_de", "title_short_de")
+    search_fields = ("sgid", "title_de", "title_short_de")
     filter_horizontal = ("concepts",)
     inlines = (
         DatasetToDatasetInline,
@@ -102,7 +102,7 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
             "Identification",
             {
                 "fields": (
-                    ("sgid", "dataset_id"),
+                    "sgid",
                     "owner_organization",
                     "status",
                     ("data_source", "external_ids"),
@@ -291,5 +291,5 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
             # Dataset id cannot be updated
             # TODO: depending on how we handle identifiers, we might want implement auto-generation
             # for identifiers (probably preferrable than making it readonly in edit)
-            return ("sgid", "dataset_id", *self.readonly_fields)
+            return ("sgid", *self.readonly_fields)
         return tuple(self.readonly_fields)

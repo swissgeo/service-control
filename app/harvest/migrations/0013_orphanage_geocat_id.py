@@ -14,6 +14,7 @@ def remove_geocat_id_from_orphanage_dataset(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("harvest", "0012_remove_datasettounitmapping_unique_datasettounitmapping_and_more"),
+        ("dataset", "0025_dataset_localized_preferred_distribution"),
     ]
 
     operations = [

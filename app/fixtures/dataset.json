@@ -4,7 +4,6 @@
     "pk": 1,
     "fields": {
       "sgid": "dat_from-fixture-messwerte-pollen-erle-1h",
-      "dataset_id": "from_fixture.ch.meteoschweiz.messwerte-pollen-erle-1h",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.meteoschweiz.messwerte-pollen-erle-1h"}
@@ -85,7 +84,6 @@
     "pk": 2,
     "fields": {
       "sgid": "dat_from-fixture-messstationen-temperatur",
-      "dataset_id": "from_fixture.ch.bafu.hydroweb-messstationen_temperatur",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.bafu.hydroweb-messstationen_temperatur"}
@@ -166,7 +164,6 @@
     "pk": 3,
     "fields": {
       "sgid": "dat_from-fixture-hauptstrassennetz",
-      "dataset_id": "from_fixture.ch.astra.hauptstrassennetz",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.astra.hauptstrassennetz"}
@@ -247,7 +244,6 @@
     "pk": 4,
     "fields": {
       "sgid": "dat_from-fixture-swissnames3d",
-      "dataset_id": "from_fixture.ch.swisstopo.swissnames3d",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.swisstopo.swissnames3d"}
@@ -381,7 +377,6 @@
     "pk": 5,
     "fields": {
       "sgid": "dat_from-fixture-alpenkonvention",
-      "dataset_id": "from_fixture.ch.are.alpenkonvention",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.are.alpenkonvention"}
@@ -494,7 +489,6 @@
     "pk": 6,
     "fields": {
       "sgid": "dat_from-fixture-agglomerationsverkehr",
-      "dataset_id": "from_fixture.ch.are.agglomerationsverkehr",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.are.agglomerationsverkehr"}
@@ -575,7 +569,6 @@
     "pk": 7,
     "fields": {
       "sgid": "dat_from-fixture-geologie-dosisleistung-terrestrisch",
-      "dataset_id": "from_fixture.ch.swisstopo.geologie-dosisleistung-terrestrisch",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.swisstopo.geologie-dosisleistung-terrestrisch"}
@@ -688,7 +681,6 @@
     "pk": 8,
     "fields": {
       "sgid": "dat_from-fixture-hartsteinvorkommen",
-      "dataset_id": "from_fixture.ch.swisstopo.geologie-hartsteinvorkommen",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.swisstopo.geologie-hartsteinvorkommen"}
@@ -822,7 +814,6 @@
     "pk": 9,
     "fields": {
       "sgid": "dat_from-fixture-wasserdurchlaessigkeit",
-      "dataset_id": "from_fixture.ch.blw.bodeneignung-wasserdurchlaessigkeit",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.blw.bodeneignung-wasserdurchlaessigkeit"}
@@ -956,7 +947,6 @@
     "pk": 10,
     "fields": {
       "sgid": "dat_from-fixture-vec25-einzelobjekte",
-      "dataset_id": "from_fixture.ch.swisstopo.vec25-einzelobjekte",
       "data_source": "bod-dataset",
       "external_ids": [
         {"source": "bod-dataset", "id": "ch.swisstopo.vec25-einzelobjekte"}

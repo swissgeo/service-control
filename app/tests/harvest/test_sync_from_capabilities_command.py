@@ -42,23 +42,21 @@ def test_command_creates_default_orphaned_dataset(db):
     call_command("sync_from_capabilities", verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Added orphanage dataset 'ORPHANAGE'" in out
-    dataset = Dataset.objects.filter(dataset_id="ORPHANAGE").first()
+    assert "Added orphanage dataset 'dat_orphanage'" in out
+    dataset = Dataset.objects.filter(sgid="dat_orphanage").first()
     assert dataset
     assert dataset.sgid == "dat_orphanage"
-    assert dataset.geocat_id is None
 
 
 def test_command_creates_orphaned_dataset(db):
     out = StringIO()
-    call_command("sync_from_capabilities", orphanage_dataset="ods", verbosity=2, stdout=out)
+    call_command("sync_from_capabilities", orphanage_dataset="dat_ods", verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Added orphanage dataset 'ods'" in out
-    dataset = Dataset.objects.filter(dataset_id="ods").first()
+    assert "Added orphanage dataset 'dat_ods'" in out
+    dataset = Dataset.objects.filter(sgid="dat_ods").first()
     assert dataset
     assert dataset.sgid == "dat_ods"
-    assert dataset.geocat_id is None
 
 
 def test_command_creates_stac_distributions_in_orphaned(stac, db):
@@ -74,11 +72,11 @@ def test_command_creates_stac_distributions_in_orphaned(stac, db):
     out = out.getvalue()
 
     assert (
-        "Added distribution for collection_id ch.bafu.moose to dataset ORPHANAGE from "
+        "Added distribution for collection_id ch.bafu.moose to dataset dat_orphanage from "
         "dataservice srv_stac-api-landingpage." in out
     )
 
-    dataset = Dataset.objects.filter(dataset_id="ORPHANAGE").first()
+    dataset = Dataset.objects.filter(sgid="dat_orphanage").first()
     assert dataset
 
     dist = dataset.distribution_set.first()
@@ -102,18 +100,15 @@ def test_command_creates_stac_distributions_in_orphaned(stac, db):
 def test_command_creates_stac_distributions(stac, db):
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
-        geocat_id="abcd",
+        external_ids=[
+            {"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}
+        ],
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     )
     dataset.save()
 
@@ -129,7 +124,7 @@ def test_command_creates_stac_distributions(stac, db):
     out = out.getvalue()
 
     assert (
-        "Added distribution for collection_id ch.bafu.moose to dataset ch.bafu.moose from "
+        "Added distribution for collection_id ch.bafu.moose to dataset dat_moose from "
         "dataservice srv_stac-api-landingpage." in out
     )
 
@@ -168,29 +163,26 @@ def test_command_updates_distribution_dataset(stac, db):
     out = out.getvalue()
 
     assert (
-        "Added distribution for collection_id ch.bafu.moose to dataset ORPHANAGE from "
+        "Added distribution for collection_id ch.bafu.moose to dataset dat_orphanage from "
         "dataservice srv_stac-api-landingpage." in out
     )
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ORPHANAGE"
+    assert dist.dataset.sgid == "dat_orphanage"
 
     # Change to existing dataset
     Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
-        geocat_id="abcd",
+        external_ids=[
+            {"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}
+        ],
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     ).save()
 
     out = StringIO()
@@ -199,12 +191,12 @@ def test_command_updates_distribution_dataset(stac, db):
 
     assert (
         "Updated distribution for collection_id ch.bafu.moose to dataset "
-        "ch.bafu.moose from dataservice srv_stac-api-landingpage." in out
+        "dat_moose from dataservice srv_stac-api-landingpage." in out
     )
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose"
+    assert dist.dataset.sgid == "dat_moose"
 
 
 def test_command_cleans_obsolete_stac_distributions(stac, db):
@@ -215,8 +207,9 @@ def test_command_cleans_obsolete_stac_distributions(stac, db):
 
     dataset = Dataset(
         sgid="dat_luftfahrthindernis",
-        dataset_id="ch.bazl.luftfahrthindernis",
-        geocat_id="abcd",
+        external_ids=[
+            {"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bazl.luftfahrthindernis"}
+        ],
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -262,21 +255,15 @@ def test_command_cleans_obsolete_stac_distributions(stac, db):
 def test_command_uses_dataset_mapping_for_distribution(stac, db):
     Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
-        geocat_id="abcd",
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     ).save()
 
-    DatasetMapping(dataset_id_prefix="ch.bafu.moose", dataset_id="ch.bafu.moose").save()
+    DatasetMapping(dataset_id_prefix="ch.bafu.moose", dataset_sgid="dat_moose").save()
 
     out = StringIO()
     call_command("loaddata", "app/fixtures/dataservice.json", stdout=out)
@@ -289,47 +276,38 @@ def test_command_uses_dataset_mapping_for_distribution(stac, db):
     call_command("sync_from_capabilities", stac=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for collection_id ch.bafu.moose-stac: ch.bafu.moose" in out
+    assert "Mapping found for collection_id ch.bafu.moose-stac: dat_moose" in out
     assert (
-        "Added distribution for collection_id ch.bafu.moose-stac to dataset ch.bafu.moose from "
+        "Added distribution for collection_id ch.bafu.moose-stac to dataset dat_moose from "
         "dataservice srv_stac-api-landingpage." in out
     )
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose"
+    assert dist.dataset.sgid == "dat_moose"
 
 
 def test_command_updates_distribution_dataset_from_mapping(stac, db):
     Dataset(
         sgid="dat_moose-stac",
-        dataset_id="ch.bafu.moose-stac",
-        geocat_id="abcd",
+        external_ids=[
+            {"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose-stac"}
+        ],
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     ).save()
     Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
-        geocat_id="efgh",
         title_de="x",
         title_fr="x",
         title_en="x",
-        title_it="x",
-        title_rm="x",
         description_de="x",
         description_fr="x",
         description_en="x",
-        description_it="x",
-        description_rm="x",
     ).save()
 
     out = StringIO()
@@ -338,7 +316,7 @@ def test_command_updates_distribution_dataset_from_mapping(stac, db):
     assert "Installed" in out
 
     # ------------------------------------------------
-    # Import to orphanage
+    # Import to ch.bafu.moose-stac
     # ------------------------------------------------
     stac.return_value = [Collection(id="ch.bafu.moose-stac", description="", extent="")]
 
@@ -347,20 +325,20 @@ def test_command_updates_distribution_dataset_from_mapping(stac, db):
     out = out.getvalue()
 
     assert (
-        "Added distribution for collection_id ch.bafu.moose-stac to dataset ch.bafu.moose-stac "
+        "Added distribution for collection_id ch.bafu.moose-stac to dataset dat_moose-stac "
         "from dataservice srv_stac-api-landingpage." in out
     )
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose-stac"
+    assert dist.dataset.sgid == "dat_moose-stac"
 
     # ------------------------------------------------
     # Don't use the mapping if not enabled
     # ------------------------------------------------
     mapping = DatasetMapping(
         dataset_id_prefix="ch.bafu.moose",
-        dataset_id="ch.bafu.moose",
+        dataset_sgid="dat_moose",
         enabled_for_stac_distribution=False,
     )
     mapping.save()
@@ -371,7 +349,7 @@ def test_command_updates_distribution_dataset_from_mapping(stac, db):
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose-stac"
+    assert dist.dataset.sgid == "dat_moose-stac"
 
     # ------------------------------------------------
     # Don't change to other dataset if flag not set
@@ -383,11 +361,11 @@ def test_command_updates_distribution_dataset_from_mapping(stac, db):
     call_command("sync_from_capabilities", stac=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for collection_id ch.bafu.moose-stac: ch.bafu.moose" in out
+    assert "Mapping found for collection_id ch.bafu.moose-stac: dat_moose" in out
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose-stac"
+    assert dist.dataset.sgid == "dat_moose-stac"
 
     # ------------------------------------------------
     # Change to other dataset if enabled and update flag set
@@ -399,12 +377,12 @@ def test_command_updates_distribution_dataset_from_mapping(stac, db):
     call_command("sync_from_capabilities", stac=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for collection_id ch.bafu.moose-stac: ch.bafu.moose" in out
+    assert "Mapping found for collection_id ch.bafu.moose-stac: dat_moose" in out
     assert (
         "Updated distribution for collection_id ch.bafu.moose-stac to dataset "
-        "ch.bafu.moose from dataservice srv_stac-api-landingpage." in out
+        "dat_moose from dataservice srv_stac-api-landingpage." in out
     )
 
     dist = ExternalStacDistribution.objects.first()
     assert dist
-    assert dist.dataset.dataset_id == "ch.bafu.moose"
+    assert dist.dataset.sgid == "dat_moose"

@@ -7,7 +7,6 @@ from django.db.models import QuerySet
 from django.utils.translation import pgettext_lazy as _
 
 from thesaurus.models import Concept
-from utils.fields import CustomSlugField
 from utils.model import ExternalIdsManagerMixin, ExternalIdsModelMixin
 
 logger = logging.getLogger(__name__)
@@ -30,8 +29,6 @@ class Dataset(ExternalIdsModelMixin, models.Model):
         unique=True,
         validators=[RegexValidator(DATASET_SGID_REGEX)],
     )
-
-    dataset_id = CustomSlugField(_(_context, "External ID"), unique=True, max_length=100)
 
     class DataSource(models.TextChoices):
         BOD_DATASET = "bod-dataset", _("Dataset DataSource", "BOD (dataset)")
@@ -228,7 +225,7 @@ class Dataset(ExternalIdsModelMixin, models.Model):
         )
 
     def __str__(self) -> str:
-        return self.dataset_id
+        return self.sgid
 
     def related_datasets(
         self, role: DatasetToDataset.Role, reverse: bool = False

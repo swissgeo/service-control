@@ -12,7 +12,6 @@ def test_external_ids(db):
     }
     Dataset(
         sgid="dat_a",
-        dataset_id="a",
         geocat_id="a",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -23,7 +22,6 @@ def test_external_ids(db):
     ).save()
     Dataset(
         sgid="dat_b",
-        dataset_id="b",
         geocat_id="b",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -34,7 +32,6 @@ def test_external_ids(db):
     ).save()
     Dataset(
         sgid="dat_c",
-        dataset_id="c",
         geocat_id="c",
         data_source=Dataset.DataSource.GEODIENSTE,
         external_ids=[

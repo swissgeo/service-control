@@ -135,7 +135,6 @@ def test_from_legacy_returns_none_without_organization():
 def test_from_dataset_exports_all_roles(db):
     dataset = Dataset(
         sgid="dat_test",
-        dataset_id="ch.swisstopo.test",
         title_de="Test",
         title_fr="Test",
         title_en="Test",
@@ -181,7 +180,6 @@ def test_from_dataset_exports_all_roles(db):
 def test_from_dataset_short_title_fallback(db, short_titles, lang, expected):
     dataset = Dataset(
         sgid="dat_test",
-        dataset_id="ch.swisstopo.test",
         title_de="Titel DE",
         title_fr="Titre FR",
         title_en="Title EN",
@@ -231,7 +229,6 @@ LEGEND_BASE_URL = "https://api3.geo.admin.ch/static/images/legends/ch.bfe.shared
 def _geojson_distribution(**legends) -> ExternalGeoJSONDistribution:
     dataset = Dataset(
         sgid="dat_shared-mobility",
-        dataset_id="ch.bfe.shared-mobility",
         title_de="Titel DE",
         geocat_id="abcd",
     )

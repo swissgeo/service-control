@@ -53,7 +53,7 @@ class DistributionAdmin(PolymorphicParentModelAdmin):
 
     search_fields = (
         "sgid",
-        "dataset__dataset_id",
+        "dataset__sgid",
         "dataset__title_de",
         "dataset__title_short_de",
     )
@@ -189,7 +189,7 @@ class ExternalStacDistributionAdmin(DistributionChildAdmin):
     fieldsets = distribution_fieldsets(("dataservice",))
     search_fields = (
         "sgid",
-        "dataset__dataset_id",
+        "dataset__sgid",
         "dataset__title_de",
         "dataset__title_short_de",
     )
@@ -221,7 +221,7 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
     )
     search_fields = (
         "sgid",
-        "dataset__dataset_id",
+        "dataset__sgid",
         "dataset__title_de",
         "dataset__title_short_de",
     )

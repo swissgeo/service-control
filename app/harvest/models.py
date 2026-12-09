@@ -101,10 +101,10 @@ class OrganizationMapping(models.Model):
 
 
 class DatasetMappingManager(models.Manager):
-    def get_by_natural_key(self, dataset_id_prefix: str, dataset_id: str) -> DatasetMapping:
+    def get_by_natural_key(self, dataset_id_prefix: str, dataset_sgid: str) -> DatasetMapping:
         return self.get(
             dataset_id_prefix=dataset_id_prefix,
-            dataset_id=dataset_id,
+            dataset_sgid=dataset_sgid,
         )
 
 
@@ -132,10 +132,10 @@ class DatasetMapping(models.Model):
             ),
         ),
     )
-    dataset_id = models.CharField(
-        _(_context, "Dataset ID"),
-        max_length=100,
-        help_text=_(_context, "The ID of the dataset in this database"),
+    dataset_sgid = models.CharField(
+        _(_context, "Dataset SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the dataset in this database"),
     )
     enabled_for_bod_dataset = models.BooleanField(
         _(_context, "Datasets"),
@@ -181,16 +181,16 @@ class DatasetMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["dataset_id_prefix", "dataset_id"],
+                fields=["dataset_id_prefix", "dataset_sgid"],
                 name="unique_datasetmapping_prefix_ds",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.dataset_id_prefix} -> {self.dataset_id}"
+        return f"{self.dataset_id_prefix} -> {self.dataset_sgid}"
 
     def natural_key(self) -> tuple[str, str]:
-        return (self.dataset_id_prefix, self.dataset_id)
+        return (self.dataset_id_prefix, self.dataset_sgid)
 
     @classmethod
     def table(cls) -> PrefixLookupTable[Dataset, DatasetMapping]:
@@ -204,7 +204,7 @@ class DatasetMapping(models.Model):
                 for mapping in DatasetMapping.objects.all()
                 if (
                     dataset := Dataset.objects.filter(
-                        dataset_id=mapping.dataset_id,
+                        sgid=mapping.dataset_sgid,
                     ).first()
                 )
             }

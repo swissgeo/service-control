@@ -19,7 +19,7 @@ class OrganizationMappingAdmin(admin.ModelAdmin):
 class DatasetMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetMapping"""
 
-    list_display = ("dataset_id_prefix", "dataset_id", "update")
+    list_display = ("dataset_id_prefix", "dataset_sgid", "update")
 
 
 @admin.register(DatasetToUnitMapping)

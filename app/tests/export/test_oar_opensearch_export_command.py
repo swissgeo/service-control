@@ -71,7 +71,6 @@ def _make_dataset() -> Dataset:
 
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         status=Dataset.Status.PUBLISHED,
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses (Menaces pesant sur les mousses en Suisse)",
@@ -141,7 +140,6 @@ def _make_dataset() -> Dataset:
 def _make_aggregate_part_datasets() -> tuple[Dataset, Dataset]:
     aggregate = Dataset(
         sgid="dat_av-kgk",
-        dataset_id="ch.kgk.av",
         title_de="Amtliche Vermessung",
         title_fr="Mensuration officielle",
         title_en="Amtliche Vermessung",
@@ -157,7 +155,6 @@ def _make_aggregate_part_datasets() -> tuple[Dataset, Dataset]:
 
     part = Dataset(
         sgid="dat_av-lu",
-        dataset_id="ch.geodienste-lu.av",
         title_de="Amtliche Vermessung",
         title_fr="Mensuration officielle",
         title_en="Amtliche Vermessung",
@@ -1498,12 +1495,8 @@ def test_export_does_not_dump_to_disk(get_client, bulk, db, tmp_path):
 
 
 def test_build_documents_dataset_with_depublished_dataset(db):
-    dataset_1 = Dataset(
-        sgid="dat_moose", dataset_id="ch.bafu.moose", status=Dataset.Status.DEPUBLISHED
-    )
-    dataset_2 = Dataset(
-        sgid="dat_karibu", dataset_id="ch.bafu.karibu", status=Dataset.Status.PUBLISHED
-    )
+    dataset_1 = Dataset(sgid="dat_moose", status=Dataset.Status.DEPUBLISHED)
+    dataset_2 = Dataset(sgid="dat_karibu", status=Dataset.Status.PUBLISHED)
     dataset_1.save()
     dataset_2.save()
 

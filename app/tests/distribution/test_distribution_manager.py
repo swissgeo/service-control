@@ -5,7 +5,6 @@ from distribution.models import Distribution
 def test_external_ids(db):
     dataset = Dataset.objects.create(
         sgid="dat_dataset",
-        dataset_id="dataset.id",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",

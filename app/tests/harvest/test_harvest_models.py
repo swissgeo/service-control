@@ -73,24 +73,28 @@ def test_dataset_mapping(db):
         "description_fr": "description_fr",
         "description_en": "description_en",
     }
-    Dataset(sgid="dat_a", dataset_id="ch.a", geocat_id="ch.a", **attributes).save()
-    Dataset(sgid="dat_b", dataset_id="ch.b", geocat_id="ch.b", **attributes).save()
+    Dataset(sgid="dat_a", **attributes).save()
+    Dataset(sgid="dat_b", **attributes).save()
 
-    DatasetMapping(dataset_id_prefix="ch.a.b", dataset_id="ch.b").save()
-    DatasetMapping(dataset_id_prefix="ch.a.c", dataset_id="ch.c").save()
-    DatasetMapping(dataset_id_prefix="ch.d", dataset_id="ch.a").save()
-    DatasetMapping(dataset_id_prefix="ch.e", dataset_id="ch.c").save()
+    DatasetMapping(dataset_id_prefix="ch.a.b", dataset_sgid="dat_b").save()
+    DatasetMapping(dataset_id_prefix="ch.a.c", dataset_sgid="dat_c").save()
+    DatasetMapping(dataset_id_prefix="ch.d", dataset_sgid="dat_a").save()
+    DatasetMapping(dataset_id_prefix="ch.e", dataset_sgid="dat_c").save()
 
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.a.b", dataset_id="ch.b")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.a.c", dataset_id="ch.c")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.d", dataset_id="ch.a")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.e", dataset_id="ch.c")
+    assert DatasetMapping.objects.get_by_natural_key(
+        dataset_id_prefix="ch.a.b", dataset_sgid="dat_b"
+    )
+    assert DatasetMapping.objects.get_by_natural_key(
+        dataset_id_prefix="ch.a.c", dataset_sgid="dat_c"
+    )
+    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.d", dataset_sgid="dat_a")
+    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.e", dataset_sgid="dat_c")
 
     table = DatasetMapping.table()
 
-    assert table.match("ch.a.b")[0].dataset_id == "ch.b"
+    assert table.match("ch.a.b")[0].sgid == "dat_b"
     assert table.match("ch.a.c")[0] is None
-    assert table.match("ch.d.e")[0].dataset_id == "ch.a"
+    assert table.match("ch.d.e")[0].sgid == "dat_a"
     assert table.match("ch.e.f")[0] is None
 
 
