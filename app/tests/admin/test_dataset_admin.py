@@ -14,10 +14,9 @@ ADMIN_HEADERS = {
 }
 
 
-def create_dataset(sgid: str, dataset_id: str, status: Dataset.Status) -> Dataset:
+def create_dataset(sgid: str, status: Dataset.Status) -> Dataset:
     return Dataset.objects.create(
         sgid=sgid,
-        dataset_id=dataset_id,
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",
@@ -38,8 +37,8 @@ def create_dataset(sgid: str, dataset_id: str, status: Dataset.Status) -> Datase
     ],
 )
 def test_dataset_admin_status_actions(client, db, action, initial_status, expected_status):
-    selected = create_dataset("dat_selected", "dataset.selected", initial_status)
-    not_selected = create_dataset("dat_not-selected", "dataset.not_selected", initial_status)
+    selected = create_dataset("dat_selected", initial_status)
+    not_selected = create_dataset("dat_not-selected", initial_status)
     updated_at = selected.updated_at
 
     response = client.post(
@@ -60,8 +59,8 @@ def test_dataset_admin_status_actions(client, db, action, initial_status, expect
 
 
 def test_dataset_admin_status_action_skips_datasets_already_in_status(client, db):
-    draft = create_dataset("dat_draft", "dataset.draft", Dataset.Status.DRAFT)
-    published = create_dataset("dat_published", "dataset.published", Dataset.Status.PUBLISHED)
+    draft = create_dataset("dat_draft", Dataset.Status.DRAFT)
+    published = create_dataset("dat_published", Dataset.Status.PUBLISHED)
     draft_updated_at = draft.updated_at
 
     response = client.post(
@@ -82,12 +81,9 @@ def test_dataset_admin_status_action_skips_datasets_already_in_status(client, db
 
 
 # Harvest warning banner tests
-def create_harvested_dataset(
-    sgid: str, dataset_id: str, data_source: Dataset.DataSource
-) -> Dataset:
+def create_harvested_dataset(sgid: str, data_source: Dataset.DataSource) -> Dataset:
     return Dataset.objects.create(
         sgid=sgid,
-        dataset_id=dataset_id,
         data_source=data_source,
         title_de="Title (DE)",
         title_fr="Title (FR)",
@@ -104,7 +100,7 @@ def create_harvested_dataset(
 )
 def test_harvest_warning_shown_for_harvested_dataset(client, db, data_source):
     """A warning banner is shown when editing a harvested dataset."""
-    dataset = create_harvested_dataset("dat_harvested", "dataset.harvested", data_source)
+    dataset = create_harvested_dataset("dat_harvested", data_source)
     response = client.get(
         reverse("admin:dataset_dataset_change", args=[dataset.pk]),
         follow=True,
@@ -116,7 +112,7 @@ def test_harvest_warning_shown_for_harvested_dataset(client, db, data_source):
 
 def test_harvest_warning_not_shown_for_user_input_dataset(client, db):
     """No warning banner is shown when editing a user-input dataset."""
-    dataset = create_harvested_dataset("dat_user", "dataset.user", Dataset.DataSource.USER_INPUT)
+    dataset = create_harvested_dataset("dat_user", Dataset.DataSource.USER_INPUT)
     response = client.get(
         reverse("admin:dataset_dataset_change", args=[dataset.pk]),
         follow=True,
@@ -128,10 +124,10 @@ def test_harvest_warning_not_shown_for_user_input_dataset(client, db):
 
 def test_dataset_admin_owner_organization_filter(client, organization, unit):
     default_unit = organization.unit_set.get(unit_id="default")
-    owned = create_dataset("dat_owned", "dataset.owned", Dataset.Status.PUBLISHED)
-    owned_twice = create_dataset("dat_owned-twice", "dataset.owned_twice", Dataset.Status.PUBLISHED)
-    maintained = create_dataset("dat_maintained", "dataset.maintained", Dataset.Status.PUBLISHED)
-    create_dataset("dat_unrelated", "dataset.unrelated", Dataset.Status.PUBLISHED)
+    owned = create_dataset("dat_owned", Dataset.Status.PUBLISHED)
+    owned_twice = create_dataset("dat_owned-twice", Dataset.Status.PUBLISHED)
+    maintained = create_dataset("dat_maintained", Dataset.Status.PUBLISHED)
+    create_dataset("dat_unrelated", Dataset.Status.PUBLISHED)
     DatasetToUnit.objects.create(dataset=owned, unit=unit, role=DatasetToUnit.Role.OWNER)
     DatasetToUnit.objects.create(dataset=owned_twice, unit=unit, role=DatasetToUnit.Role.OWNER)
     DatasetToUnit.objects.create(
@@ -146,13 +142,13 @@ def test_dataset_admin_owner_organization_filter(client, organization, unit):
     )
 
     assert response.status_code == 200
-    result = list(response.context["cl"].queryset.order_by("dataset_id"))
+    result = list(response.context["cl"].queryset.order_by("sgid"))
     assert result == [owned, owned_twice]
     assert organization.abbreviation_de in response.text
 
 
 def test_dataset_admin_shows_owner_organization(client, organization, unit):
-    dataset = create_dataset("dat_owned", "dataset.owned", Dataset.Status.PUBLISHED)
+    dataset = create_dataset("dat_owned", Dataset.Status.PUBLISHED)
     DatasetToUnit.objects.create(dataset=dataset, unit=unit, role=DatasetToUnit.Role.OWNER)
     organization_url = reverse("admin:organization_organization_change", args=[organization.pk])
 
@@ -165,7 +161,7 @@ def test_dataset_admin_shows_owner_organization(client, organization, unit):
 
 
 def test_dataset_admin_owner_organization_ignores_other_roles(client, unit):
-    dataset = create_dataset("dat_maintained", "dataset.maintained", Dataset.Status.PUBLISHED)
+    dataset = create_dataset("dat_maintained", Dataset.Status.PUBLISHED)
     DatasetToUnit.objects.create(dataset=dataset, unit=unit, role=DatasetToUnit.Role.MAINTAINER)
 
     response = client.get(
@@ -180,9 +176,9 @@ def test_dataset_admin_owner_organization_ignores_other_roles(client, unit):
 
 def test_dataset_admin_list_shows_owner_abbreviation(client, organization, unit):
     default_unit = organization.unit_set.get(unit_id="default")
-    owned = create_dataset("dat_owned", "dataset.owned", Dataset.Status.PUBLISHED)
-    maintained = create_dataset("dat_maintained", "dataset.maintained", Dataset.Status.PUBLISHED)
-    unowned = create_dataset("dat_unowned", "dataset.unowned", Dataset.Status.PUBLISHED)
+    owned = create_dataset("dat_owned", Dataset.Status.PUBLISHED)
+    maintained = create_dataset("dat_maintained", Dataset.Status.PUBLISHED)
+    unowned = create_dataset("dat_unowned", Dataset.Status.PUBLISHED)
     DatasetToUnit.objects.create(dataset=owned, unit=unit, role=DatasetToUnit.Role.OWNER)
     DatasetToUnit.objects.create(dataset=owned, unit=default_unit, role=DatasetToUnit.Role.OWNER)
     DatasetToUnit.objects.create(dataset=maintained, unit=unit, role=DatasetToUnit.Role.MAINTAINER)

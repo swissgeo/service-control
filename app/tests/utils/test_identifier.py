@@ -53,32 +53,21 @@ def test_nanoid():
 
 
 @pytest.mark.parametrize(
-    ("dataset_id", "data_source", "expected"),
+    ("dataset_id", "expected"),
     [
-        # Non-geodienste: strip ch.<provider>., normalise, no suffix
+        # strip ch.<provider>., normalise
         (
             "ch.bafu.neophyten-portulak_heusenkraut",
-            "bod-dataset",
             "dat_neophyten-portulak-heusenkraut",
         ),
-        ("ch.bafu.foo.bar", "bod-dataset", "dat_foo-bar"),  # dots in body
-        ("ch.bafu.Wärme_Übersicht", "bod-dataset", "dat_waerme-uebersicht"),  # umlauts, case
-        # geodienste aggregate / broker datasets: "-kgk" suffix
-        ("ch.bafu.some-dataset", "geodienste", "dat_some-dataset-kgk"),
-        ("ch.kgk.some_dataset", "geodienste", "dat_some-dataset"),
-        ("ch.kgk.waldreservate", "geodienste", "dat_waldreservate-kgk"),
-        # geodienste part datasets: canton suffix
-        ("ch.geodienste-zh.some-dataset", "geodienste", "dat_some-dataset-zh"),
-        ("ch.geodienste-be.some_dataset", "geodienste", "dat_some-dataset-be"),
-        ("ch.geodienste-ag.foo.bar", "geodienste", "dat_foo-bar-ag"),
-        # The geodienste- prefix is only special for the geodienste source
-        ("ch.geodienste-zh.some-dataset", "bod-dataset", "dat_some-dataset"),
+        ("ch.bafu.foo.bar", "dat_foo-bar"),  # dots in body
+        ("ch.bafu.Wärme_Übersicht", "dat_waerme-uebersicht"),  # umlauts, case
         # other
-        ("__missing__", "bod-dataset", "dat_missing"),
+        ("__missing__", "dat_missing"),
     ],
 )
-def test_dataset_sgid_from_dataset_id(dataset_id, data_source, expected):
-    sgid = dataset_sgid_from_dataset_id(dataset_id, data_source)
+def test_dataset_sgid_from_dataset_id(dataset_id, expected):
+    sgid = dataset_sgid_from_dataset_id(dataset_id)
 
     assert sgid == expected
 

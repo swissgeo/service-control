@@ -36,7 +36,6 @@ def extract_delete_objects(session):
 def test_command_exports_wms_styles(session, db):
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",
@@ -83,7 +82,6 @@ def test_command_exports_wms_styles(session, db):
 def test_command_exports_wmts_styles(session, db):
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",
@@ -137,7 +135,6 @@ def test_command_exports_geojson_styles(session, db):
 
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",
@@ -174,7 +171,6 @@ def test_command_exports_geojson_styles(session, db):
 def test_command_exports_styles_dry(session, db):
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",
@@ -206,7 +202,6 @@ def test_command_exports_styles_dry(session, db):
 def test_command_cleans_styles(session, db):
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",
@@ -281,7 +276,6 @@ def test_exported_style_key_matches_distribution_style_link(
     exported OAR distribution record."""
     dataset = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="Rote Liste Moose (Gefährdung der Moose in der Schweiz)",
         title_fr="Liste rouge mousses",
         title_en="Red list bryophytes",

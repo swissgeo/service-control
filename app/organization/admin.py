@@ -60,6 +60,7 @@ class OrganizationAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Mode
     readonly_fields = ("sgid", "created", "updated")
     search_fields = (
         "sgid",
+        "external_ids",
         "organization_id",
         "abbreviation_en",
         "name_en",
@@ -153,7 +154,7 @@ class UnitAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )
 
@@ -213,6 +214,7 @@ class ContactAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
     list_filter = ("organization",)
     readonly_fields = ("created", "updated", "dataset_list")
     search_fields = (
+        "external_ids",
         "name_en",
         "name_de",
         "organization__organization_id",
@@ -239,7 +241,7 @@ class ContactAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )
 
@@ -284,6 +286,7 @@ class AttributionAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Model
     readonly_fields = ("created", "updated", "dataset_list")
     search_fields = (
         "attribution_id",
+        "external_ids",
         "name_en",
         "name_de",
     )
@@ -307,6 +310,6 @@ class AttributionAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Model
                     reverse("admin:dataset_dataset_change", args=[dataset.pk]),
                     str(dataset),
                 )
-                for dataset in obj.attribution_datasets.order_by("dataset_id").all()  # ty: ignore[missing-attribute]
+                for dataset in obj.attribution_datasets.order_by("sgid").all()  # ty: ignore[missing-attribute]
             ),
         )

@@ -362,7 +362,7 @@ class Command(CustomBaseCommand):
             for dataset in Dataset.objects.filter(status=Dataset.Status.PUBLISHED).exclude(
                 dataset_relations_as_subject__role=DatasetToDataset.Role.PART
             ):
-                self.print(f" - {dataset.dataset_id}")
+                self.print(f" - {dataset}")
                 documents.append(self.build_dataset_doc(dataset))
         elif document_type == "distributions":
             for distribution in Distribution.objects.select_related("dataset").all():

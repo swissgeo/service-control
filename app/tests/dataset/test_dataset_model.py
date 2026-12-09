@@ -12,7 +12,6 @@ from thesaurus.models import Concept, Thesaurus
 def fixture_dataset(db):
     return Dataset.objects.create(
         sgid="dat_dataset",
-        dataset_id="dataset.id",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",
@@ -30,7 +29,7 @@ def test_dataset_all_required_fields(dataset):
 @pytest.mark.parametrize(
     "field",
     [
-        "dataset_id",
+        "sgid",
         "title_de",
         "title_fr",
         "title_en",
@@ -48,7 +47,7 @@ def test_dataset_required_field_empty(field, dataset):
 @pytest.mark.parametrize(
     "field",
     [
-        "dataset_id",
+        "sgid",
         "title_de",
         "title_fr",
         "title_en",
@@ -63,31 +62,9 @@ def test_dataset_required_field_null(field, dataset):
         dataset.full_clean()
 
 
-@pytest.mark.parametrize(
-    "field",
-    ["dataset_id"],
-)
-def test_dataset_unique_fields(field, dataset):
-    new_dataset = Dataset(
-        sgid="dat_xyz",
-        dataset_id="xyz",
-        title_de="xyz",
-        title_fr="xyz",
-        title_en="xyz",
-        description_de="xyz",
-        description_fr="xyz",
-        description_en="xyz",
-        geocat_id="xyz",
-    )
-    setattr(new_dataset, field, getattr(dataset, field))
-    with pytest.raises(ValidationError):
-        new_dataset.full_clean()
-
-
 def test_dataset_to_dataset(db):
     parent = Dataset.objects.create(
         sgid="dat_parent",
-        dataset_id="parent",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",
@@ -99,7 +76,6 @@ def test_dataset_to_dataset(db):
 
     child = Dataset.objects.create(
         sgid="dat_child",
-        dataset_id="child",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",
@@ -112,7 +88,7 @@ def test_dataset_to_dataset(db):
     relation = DatasetToDataset(subject=child, role=DatasetToDataset.Role.CHILD, object=parent)
     relation.save()
 
-    assert str(relation) == "child is a child of parent"
+    assert str(relation) == "dat_child is a child of dat_parent"
 
     assert parent.related_datasets(DatasetToDataset.Role.CHILD).first() == child
     assert parent.related_datasets(DatasetToDataset.Role.CHILD, reverse=True).first() is None

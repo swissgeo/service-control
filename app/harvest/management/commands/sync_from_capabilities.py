@@ -13,7 +13,7 @@ from dataset.models import Dataset
 from distribution.models import Distribution, ExternalStacDistribution
 from harvest.models import DatasetMapping
 from utils.command import CustomBaseCommand
-from utils.identifier import distribution_sgid_from_dataset_sgid, normalize
+from utils.identifier import distribution_sgid_from_dataset_sgid
 
 env = environ.Env()
 
@@ -41,9 +41,9 @@ class Command(CustomBaseCommand):
         parser.add_argument(
             "--orphanage-dataset",
             type=str,
-            default="ORPHANAGE",
+            default="dat_orphanage",
             help="Add distributions that cannot be automatically"
-            " matched to a dataset to this dataset",
+            " matched to a dataset to this dataset sgid",
         )
         parser.add_argument(
             "--clean",
@@ -67,20 +67,16 @@ class Command(CustomBaseCommand):
 
     # ##########################################################################
     def ensure_orphanage_dataset(self) -> None:
-        """Create the given default dataset if required and not yet available.
-
-        This will create a provider and attribution with the same ID as the dataset.
-        """
+        """Create the given default dataset if required and not yet available."""
 
         if (
             not self.options["orphanage_dataset"]
-            or Dataset.objects.filter(dataset_id=self.options["orphanage_dataset"]).first()
+            or Dataset.objects.filter(sgid=self.options["orphanage_dataset"]).first()
         ):
             return
 
-        Dataset.objects.create(
-            sgid="dat_{}".format(normalize(self.options["orphanage_dataset"])),
-            dataset_id=self.options["orphanage_dataset"],
+        dataset = Dataset.objects.create(
+            sgid=self.options["orphanage_dataset"],
             title_de="#Missing",
             title_fr="#Missing",
             title_en="#Missing",
@@ -88,7 +84,7 @@ class Command(CustomBaseCommand):
             description_fr="#Missing",
             description_en="#Missing",
         )
-        self.print_success(f"Added orphanage dataset '{self.options['orphanage_dataset']}'")
+        self.print_success(f"Added orphanage dataset '{dataset}'")
 
     # ##########################################################################
     def sync_stac(self, *args: Any, **options: Any) -> None:  # noqa: ARG002
@@ -147,7 +143,7 @@ class Command(CustomBaseCommand):
         updated = 0
 
         try:
-            orphanage_dataset = Dataset.objects.get(dataset_id=self.options["orphanage_dataset"])
+            orphanage_dataset = Dataset.objects.get(sgid=self.options["orphanage_dataset"])
         except Dataset.DoesNotExist:
             self.print_error(
                 "Default dataset with ID %s not found. Please create this dataset before "
@@ -183,8 +179,10 @@ class Command(CustomBaseCommand):
                 )
             except ExternalStacDistribution.DoesNotExist:
                 if not dataset:
-                    # try to find a dataset with the same dataset_id as the collection_id
-                    dataset = Dataset.objects.filter(dataset_id=collection_id).first()
+                    # try to find a dataset with the same external ID as the collection_id
+                    dataset = Dataset.objects.filter(
+                        external_ids__contains=[{"id": collection_id}]
+                    ).first()
 
                 if not dataset:
                     self.print_warning(
@@ -217,7 +215,7 @@ class Command(CustomBaseCommand):
                 added += 1
                 self.print(
                     f"Added distribution for collection_id {collection_id} to "
-                    f"dataset {dataset.dataset_id} from dataservice {dataservice}."
+                    f"dataset {dataset} from dataservice {dataservice}."
                 )
             else:
                 # Use the dataset from the mapping if available
@@ -227,21 +225,23 @@ class Command(CustomBaseCommand):
                     updated += 1
                     self.print(
                         f"Updated distribution for collection_id {collection_id} to "
-                        f"dataset {dataset.dataset_id} from "
+                        f"dataset {dataset} from "
                         f"dataservice {dataservice}."
                     )
 
                 # If the distribution is linked to the orphanage dataset, we check if there's
                 # a dataset now matching the collection_id and link it to this dataset if found
                 if distribution.dataset == orphanage_dataset:
-                    dataset = Dataset.objects.filter(dataset_id=collection_id).first()
+                    dataset = Dataset.objects.filter(
+                        external_ids__contains=[{"id": collection_id}]
+                    ).first()
                     if dataset:
                         distribution.dataset = dataset
                         distribution.save()
                         updated += 1
                         self.print(
                             f"Updated distribution for collection_id {collection_id} to "
-                            f"dataset {dataset.dataset_id} from "
+                            f"dataset {dataset} from "
                             f"dataservice {dataservice}."
                         )
 

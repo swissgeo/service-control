@@ -38,7 +38,6 @@ from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
 from thesaurus.utils import ThesaurusLookup
 from utils.command import CustomBaseCommand
 from utils.identifier import (
-    dataset_sgid_from_dataset_id,
     distribution_sgid_from_dataset_sgid,
     normalize,
     organization_sgid_from_abbreviation,
@@ -281,25 +280,6 @@ class Command(CustomBaseCommand):
 
         """
         return f"ch.{slugify(provider_id)}"
-
-    def dataset_id(
-        self, service: dict, aggregate: bool = False, provider_id: str | None = None
-    ) -> str:
-        """Returns the dataset ID for the given service entry. Returns the dataset ID for the
-        aggregate dataset of the given service entry if aggregate=True. Optionally uses the given
-        provider_id (and ignores aggregate flag). This follows the naming scheme used for the
-        service-control entities elsewhere.
-
-        The dataset ID is:
-        - for cantons: "ch.geodienste-lu.av", "ch.geodienste-be.av", etc.
-        - for brokers: "ch.elektrische_anlagen_ueber_36kv", etc.
-        - for aggregate organization: "ch.kgk.av", etc.
-
-        """
-        if provider_id is None:
-            provider_id = self.provider_id(None if aggregate else service)
-        organization_id = self.organization_id(provider_id)
-        return "{}.{}".format(organization_id, service["base_topic"].lower())
 
     def cleanup_objects(  # noqa: C901
         self,
@@ -814,7 +794,6 @@ class Command(CustomBaseCommand):
                 processed.add(external_id)
                 extra: dict = {**common, "legacy_contacts": legacy_aggregate_contacts}
                 broker, created, updated = self.import_dataset(
-                    self.dataset_id(service, aggregate=False),
                     external_id,
                     dataset_mappings,
                     geocat_id=service["meta_data"].get("dataset_url", "").split("/")[-1],
@@ -831,6 +810,7 @@ class Command(CustomBaseCommand):
                 # Unit: Owner of broker dataset
                 created, removed = self.import_dataset_unit(
                     broker,
+                    external_id,
                     provider_id,
                     DatasetToUnit.Role.OWNER,
                     unit_mappings,
@@ -842,6 +822,7 @@ class Command(CustomBaseCommand):
                 # Unit: Maintainer of Broker -> aggregate organization
                 created, removed = self.import_dataset_unit(
                     broker,
+                    external_id,
                     aggregate_provider_id,
                     DatasetToUnit.Role.MAINTAINER,
                     unit_mappings,
@@ -853,6 +834,7 @@ class Command(CustomBaseCommand):
                 # Contact: Point of Contact of Broker -> aggregate organization
                 created, removed = self.import_dataset_contact(
                     broker,
+                    external_id,
                     aggregate_provider_id,
                     DatasetToContact.Role.POINT_OF_CONTACT,
                     contact_mappings.get(DatasetToContact.Role.POINT_OF_CONTACT),
@@ -863,8 +845,7 @@ class Command(CustomBaseCommand):
                 continue
 
             # Dataset: Aggregate
-            aggregate_dataset_id = self.dataset_id(service, aggregate=True)
-            aggregate = aggregated.get(aggregate_dataset_id)
+            aggregate = aggregated.get(base_topic)
             if not aggregate:
                 external_id = f"{aggregate_provider_id}.{base_topic}"
                 processed.add(external_id)
@@ -876,13 +857,12 @@ class Command(CustomBaseCommand):
                     "legacy_part_info_url_it": f"{service['website']}?locale=it#info_cantons",
                 }
                 aggregate, created, updated = self.import_dataset(
-                    aggregate_dataset_id,
                     external_id,
                     dataset_mappings,
                     geocat_id=service["meta_data"].get("dataset_url", "").split("/")[-1],
                     **extra,
                 )
-                aggregated[aggregate_dataset_id] = aggregate
+                aggregated[base_topic] = aggregate
                 metrics["datasets.created"] += created
                 metrics["datasets.updated"] += updated
 
@@ -902,6 +882,7 @@ class Command(CustomBaseCommand):
                 # Unit: Owner of Aggregate
                 created, removed = self.import_dataset_unit(
                     aggregate,
+                    external_id,
                     aggregate_provider_id,
                     DatasetToUnit.Role.OWNER,
                     unit_mappings,
@@ -921,6 +902,7 @@ class Command(CustomBaseCommand):
                 # Contact: Point of Contact of Aggregate
                 created, removed = self.import_dataset_contact(
                     aggregate,
+                    external_id,
                     aggregate_provider_id,
                     DatasetToContact.Role.POINT_OF_CONTACT,
                     contact_mappings.get(DatasetToContact.Role.POINT_OF_CONTACT),
@@ -932,7 +914,6 @@ class Command(CustomBaseCommand):
             external_id = f"{provider_id}.{base_topic}"
             processed.add(external_id)
             part, created, updated = self.import_dataset(
-                self.dataset_id(service, aggregate=False),
                 external_id,
                 dataset_mappings,
                 **common,
@@ -952,6 +933,7 @@ class Command(CustomBaseCommand):
             # Unit: Maintainer of Part
             created, removed = self.import_dataset_unit(
                 part,
+                external_id,
                 provider_id,
                 DatasetToUnit.Role.MAINTAINER,
                 unit_mappings,
@@ -964,6 +946,7 @@ class Command(CustomBaseCommand):
             created, removed = self.import_dataset_contact(
                 part,
                 external_id,
+                external_id,
                 DatasetToContact.Role.OWNER,
                 contact_mappings.get(DatasetToContact.Role.OWNER),
             )
@@ -973,6 +956,7 @@ class Command(CustomBaseCommand):
             # Contact: Custodian of Part
             created, removed = self.import_dataset_contact(
                 part,
+                external_id,
                 provider_id,
                 DatasetToContact.Role.CUSTODIAN,
                 contact_mappings.get(DatasetToContact.Role.CUSTODIAN),
@@ -989,33 +973,46 @@ class Command(CustomBaseCommand):
 
     def import_dataset(
         self,
-        dataset_id: str,
         external_id: str,
         dataset_mappings: PrefixLookupTable,
         **kwargs: dict,
     ) -> tuple[Dataset, int, int]:
         """Create a dataset with the given values if not yet existing, or update if necessary.
 
+        Creates an sgid in the format "dat_{base_topic}" with an optional postfix for:
+        - cantonal datasets ("-lu", "-be", etc.)
+        - broker datasets ("-kgk")
+        - aggregate datasets that collide with existing datasets ("-kgk")
+
         Returns the dataset and number of created and updated datasets.
         """
 
-        dataset, mapping = dataset_mappings.match(dataset_id)
+        dataset, mapping = dataset_mappings.match(external_id)
         update = mapping.update if mapping else True
         if dataset:
-            self.print(f"Dataset mapping found for dataset_id {dataset_id}: {dataset}")
+            self.print(f"Dataset mapping found for external_id {external_id}: {dataset}")
         else:
-            dataset = Dataset.objects.filter(
-                dataset_id=dataset_id, data_source=Dataset.DataSource.GEODIENSTE
-            ).first()
+            dataset = Dataset.objects.filter(external_ids__contains=[{"id": external_id}]).first()
             if dataset:
-                self.print(f"Dataset with dataset_id {dataset_id} already exists")
+                self.print(f"Dataset with external_id {external_id} already exists")
             if not dataset:
+                provider_id, base_topic = external_id.split(".")
+                sgid = f"dat_{normalize(base_topic)}"
+                if provider_id in CANTONAL_PROVIDER_ORGANIZATIONS:
+                    sgid = f"{sgid}-{normalize(provider_id)}"
+                elif (
+                    provider_id != AGGREGATE_PROVIDER_ID
+                    or Dataset.objects.filter(sgid=sgid).first()
+                ):
+                    sgid = f"{sgid}-{normalize(AGGREGATE_PROVIDER_ID)}"
+
                 self.print(
-                    f"Dataset with dataset_id {dataset_id} does not exist yet, creating a new one"
+                    f"Dataset with external_id {external_id} does not exist yet, creating a new "
+                    f"one: {sgid}"
                 )
+
                 dataset = Dataset(
-                    sgid=dataset_sgid_from_dataset_id(dataset_id, Dataset.DataSource.GEODIENSTE),
-                    dataset_id=dataset_id,
+                    sgid=sgid,
                     external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": external_id}],
                     data_source=Dataset.DataSource.GEODIENSTE,
                     **kwargs,
@@ -1030,7 +1027,7 @@ class Command(CustomBaseCommand):
                     updated = True
                     setattr(dataset, key, value)
         if updated:
-            self.print(f"Dataset with dataset_id {dataset_id} changed, updating")
+            self.print(f"Dataset {dataset} changed, updating")
             dataset.save()
         return dataset, 0, 1 if updated else 0
 
@@ -1054,9 +1051,10 @@ class Command(CustomBaseCommand):
 
         return 0
 
-    def import_dataset_unit(
+    def import_dataset_unit(  # noqa: PLR0913, PLR0917
         self,
         dataset: Dataset,
+        external_id: str,
         provider_id: str,
         role: DatasetToUnit.Role,
         unit_mappings: dict[str, PrefixLookupTable[Unit, DatasetToUnitMapping]],
@@ -1068,13 +1066,13 @@ class Command(CustomBaseCommand):
         """
 
         organization_id = self.organization_id(provider_id)
-        dataset_id = dataset.dataset_id
+
         unit = None
         if role in unit_mappings:
-            unit, _ = unit_mappings[role].match(dataset_id)
+            unit, _ = unit_mappings[role].match(external_id)
         if unit:
             self.print(
-                f"Unit mapping found for dataset_id {dataset_id} and role {role}: "
+                f"Unit mapping found for external_id {external_id} and role {role}: "
                 f"{unit} of {unit.organization}"
             )
         else:
@@ -1118,7 +1116,8 @@ class Command(CustomBaseCommand):
     def import_dataset_contact(
         self,
         dataset: Dataset,
-        external_id: str,
+        external_id_dataset: str,
+        external_id_contact: str,
         role: DatasetToContact.Role,
         contact_mappings: PrefixLookupTable | None,
     ) -> tuple[int, int]:
@@ -1128,16 +1127,18 @@ class Command(CustomBaseCommand):
         Returns a tuple (number of created dataset contacts, number of removed dataset contacts).
         """
 
-        dataset_id = dataset.dataset_id
         contact = None
         if contact_mappings:
-            contact, _ = contact_mappings.match(dataset_id)
+            contact, _ = contact_mappings.match(external_id_dataset)
         if contact:
             self.print(
-                f"Contact mapping found for dataset_id {dataset_id} and role {role}: {contact}"
+                f"Contact mapping found for external_id {external_id_dataset} and role {role}: "
+                f"{contact}"
             )
         else:
-            contact = Contact.objects.filter(external_ids__contains=[{"id": external_id}]).first()
+            contact = Contact.objects.filter(
+                external_ids__contains=[{"id": external_id_contact}]
+            ).first()
             if not contact:
                 return 0, 0
 
@@ -1213,26 +1214,30 @@ class Command(CustomBaseCommand):
             update_aggregate = True
             if base_topic not in processed:
                 processed.add(base_topic)
-                dataset_id = self.dataset_id(service, aggregate=True)
-                aggregate, mapping = mappings.match(dataset_id)
+                provider_id = self.provider_id()
+                external_id = f"{provider_id}.{base_topic}"
+                aggregate, mapping = mappings.match(external_id)
                 update_aggregate = mapping.update if mapping else True
                 if aggregate:
-                    self.print(f"Dataset mapping found for dataset_id {dataset_id}: {aggregate}")
+                    self.print(f"Dataset mapping found for external_id {external_id}: {aggregate}")
                 else:
-                    aggregate = Dataset.objects.filter(dataset_id=dataset_id).first()
+                    aggregate = Dataset.objects.filter(
+                        external_ids__contains=[{"id": external_id}]
+                    ).first()
                 if not aggregate:
-                    self.print(f"Dataset with dataset_id {dataset_id} does not exist, skipping")
+                    self.print(f"Dataset with external_id {external_id} does not exist, skipping")
 
             # Get cantonal dataset
-            dataset_id = self.dataset_id(service, aggregate=False)
-            part, mapping = mappings.match(dataset_id)
+            provider_id = self.provider_id(service)
+            external_id = f"{provider_id}.{base_topic}"
+            part, mapping = mappings.match(external_id)
             update_part = mapping.update if mapping else True
             if part:
-                self.print(f"Dataset mapping found for dataset_id {dataset_id}: {part}")
+                self.print(f"Dataset mapping found for external_id {external_id}: {part}")
             else:
-                part = Dataset.objects.filter(dataset_id=dataset_id).first()
+                part = Dataset.objects.filter(external_ids__contains=[{"id": external_id}]).first()
             if not part:
-                self.print(f"Dataset with dataset_id {dataset_id} does not exist, skipping")
+                self.print(f"Dataset with external_id {external_id} does not exist, skipping")
 
             if not aggregate and not part:
                 continue
@@ -1374,16 +1379,16 @@ class Command(CustomBaseCommand):
             processed.add(base_topic)
 
             # Dataset
-            dataset_id = self.dataset_id(
-                {"base_topic": base_topic}, provider_id=provider_ids[base_topic]
-            )
-            dataset, _ = mappings.match(dataset_id)
+            external_id = f"{provider_ids[base_topic]}.{base_topic}"
+            dataset, _ = mappings.match(external_id)
             if dataset:
-                self.print(f"Dataset mapping found for dataset_id {dataset_id}: {dataset}")
+                self.print(f"Dataset mapping found for external_id {external_id}: {dataset}")
             else:
-                dataset = Dataset.objects.filter(dataset_id=dataset_id).first()
+                dataset = Dataset.objects.filter(
+                    external_ids__contains=[{"id": external_id}]
+                ).first()
                 if not dataset:
-                    self.print_warning(f"No dataset {dataset_id}")
+                    self.print_warning(f"No dataset {external_id}")
                     continue
 
             languages = [Lang(pt3=lang).pt1 for lang in configs["de"][base_topic]["languages"]]

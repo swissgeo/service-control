@@ -19,18 +19,18 @@ class OrganizationMappingAdmin(admin.ModelAdmin):
 class DatasetMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetMapping"""
 
-    list_display = ("dataset_id_prefix", "dataset_id", "update")
+    list_display = ("prefix", "sgid", "update")
 
 
 @admin.register(DatasetToUnitMapping)
 class DatasetToUnitMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetToUnitMapping"""
 
-    list_display = ("dataset_id_prefix", "organization_id", "unit_id")
+    list_display = ("prefix", "organization_id", "unit_id")
 
 
 @admin.register(DatasetToContactMapping)
 class DatasetToContactMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetToUnitMapping"""
 
-    list_display = ("dataset_id_prefix", "role", "organization_id", "contact_name_en")
+    list_display = ("prefix", "role", "organization_id", "contact_name_en")
