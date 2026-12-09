@@ -41,12 +41,18 @@ class DistributionAdmin(PolymorphicParentModelAdmin):
         "data_source",
         ("dataset", admin.RelatedOnlyFieldListFilter),
     )
-    list_display = ("sgid", "distribution_id", "proto", "title_de", "dataset", "data_source")
+    list_display = (
+        "sgid",
+        "proto",
+        "title_de",
+        "supported_languages",
+        "dataset",
+        "data_source",
+    )
     readonly_fields = ("sgid", "created_at", "updated_at", "oar_preview")
 
     search_fields = (
         "sgid",
-        "distribution_id",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",
@@ -87,7 +93,7 @@ def distribution_fieldsets(service_fields: tuple[Any, ...]) -> tuple[Any, ...]:
             "Identification",
             {
                 "fields": (
-                    ("sgid", "distribution_id"),
+                    "sgid",
                     "dataset",
                     ("data_source", "external_ids"),
                 ),
@@ -157,11 +163,7 @@ class ExternalWMTSDistributionAdmin(DistributionChildAdmin):
     fieldsets = distribution_fieldsets(
         (
             "dataservice",
-            "wmts_layer_name_de",
-            "wmts_layer_name_fr",
-            "wmts_layer_name_en",
-            "wmts_layer_name_it",
-            "wmts_layer_name_rm",
+            "supported_languages",
             "opacity",
         )
     )
@@ -174,11 +176,7 @@ class ExternalWMSDistributionAdmin(DistributionChildAdmin):
     fieldsets = distribution_fieldsets(
         (
             "dataservice",
-            "wms_layer_name_de",
-            "wms_layer_name_fr",
-            "wms_layer_name_en",
-            "wms_layer_name_it",
-            "wms_layer_name_rm",
+            "supported_languages",
             ("opacity", "gutter"),
         )
     )
@@ -188,9 +186,9 @@ class ExternalWMSDistributionAdmin(DistributionChildAdmin):
 class ExternalStacDistributionAdmin(DistributionChildAdmin):
     """Admin View for ExternalStacDistribution"""
 
-    fieldsets = distribution_fieldsets(("dataservice", "stac_collection_id"))
+    fieldsets = distribution_fieldsets(("dataservice",))
     search_fields = (
-        "distribution_id",
+        "sgid",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",
@@ -222,7 +220,7 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
         )
     )
     search_fields = (
-        "distribution_id",
+        "sgid",
         "dataset__dataset_id",
         "dataset__title_de",
         "dataset__title_short_de",
@@ -238,4 +236,4 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
 class ExternalGeoadminFeaturesDistributionAdmin(DistributionChildAdmin):
     """Admin View for ExternalGeoadminFeaturesDistribution"""
 
-    fieldsets = distribution_fieldsets(("dataservice", "layer_id", ("queryable", "renderable")))
+    fieldsets = distribution_fieldsets(("dataservice", ("queryable", "renderable")))

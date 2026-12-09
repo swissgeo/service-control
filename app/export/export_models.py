@@ -146,17 +146,6 @@ class OARRecordLink(RelativeLink):
         return cls(collection_id=collection_id, record_id=record_id, href=href, **kwargs)
 
 
-class OASStyleLink(RelativeLink):
-    """Link to a Maplibre style file."""
-
-    distribution_id: str = Field(exclude=True)
-
-    @classmethod
-    def from_distribution_id(cls, distribution_id: str, **kwargs) -> OASStyleLink:
-        href = f"{settings.OAS_PATH_PREFIX}/{distribution_id}:style"
-        return cls(distribution_id=distribution_id, href=href, **kwargs)
-
-
 class LinkTemplate(BaseModel):
     uri_template: str = Field(serialization_alias="uriTemplate")
     rel: str
@@ -200,14 +189,17 @@ class OARDataset(OARRecord):
             if (contact := Contact.from_legacy(legacy_contact, lang))
         ]
 
+        preferred_distribution = (
+            getattr(ds, f"preferred_distribution_{lang}") or ds.preferred_distribution_de
+        )
         properties = {
             "contacts": contacts,
             "description": getattr(ds, f"description_{lang}", None),
             "additionalSearchText": ", ".join(getattr(ds, f"additional_search_text_{lang}", [])),
             "language": LANGS[lang],
             "languages": list(LANGS.values()),
-            "preferredDistributionId": (  # TODO: needs further clarification
-                ds.preferred_distribution.sgid if ds.preferred_distribution else None
+            "preferredDistributionId": (
+                preferred_distribution.sgid if preferred_distribution else None
             ),
             "concepts": [
                 concept.concept_id
@@ -386,7 +378,7 @@ class OARDistribution(OARRecord):
                     rel="dataservice",
                 )
             )
-            record.properties["externalIds"] = [dist.external_record_id(lang)]
+            record.properties["externalIds"] = [entry["id"] for entry in dist.external_ids]
 
         info_dist = featureinfo_distribution(dist.dataset, dist)
         if info_dist:
@@ -410,14 +402,15 @@ class OARDistribution(OARRecord):
             )
 
         if isinstance(dist, ExternalGeoadminFeaturesDistribution):
-            if dist.renderable:
+            external_id = dist.external_ids[0]["id"] if dist.external_ids else None
+            if dist.renderable and external_id:
                 # We use the relation `preview` here, as the HTML popup can be seen as a preview
                 # or human-readable representation of the data behind the distribution.
                 # htmlpopup_url = getattr(dist, f"htmlpopup_url_{lang}", None)
                 htmlpopup_url_base = "https://api3.geo.admin.ch/rest/services/ech/MapServer/"
                 record.link_templates.append(
                     LinkTemplate(
-                        uri_template=f"{htmlpopup_url_base}{dist.external_record_id(lang)}/{{featureId}}/htmlPopup?lang={{lang}}",
+                        uri_template=f"{htmlpopup_url_base}{external_id}/{{featureId}}/htmlPopup?lang={{lang}}",
                         rel="preview",
                         typ="application/html",
                         title="HTML popup for a feature of this distribution",

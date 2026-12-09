@@ -81,7 +81,6 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
     list_display = ("sgid", "dataset_id", "title_de", "owner", "data_source", "status")
     list_filter = ("data_source", PublishedNonPublished, OwnerOrganizationFilter)
     readonly_fields = (
-        "sgid",
         "owner_organization",
         "created_at",
         "updated_at",
@@ -158,7 +157,17 @@ class DatasetAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.ModelAdmi
         ),
         (
             "Classification & attribution",
-            {"fields": ("concepts", "attribution", "preferred_distribution")},
+            {
+                "fields": (
+                    "concepts",
+                    "attribution",
+                    "preferred_distribution_de",
+                    "preferred_distribution_fr",
+                    "preferred_distribution_en",
+                    "preferred_distribution_it",
+                    "preferred_distribution_rm",
+                )
+            },
         ),
         (
             "Relations",

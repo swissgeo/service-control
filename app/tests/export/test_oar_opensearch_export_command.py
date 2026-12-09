@@ -28,7 +28,11 @@ import pytest
 
 from dataservice.models import WMSDataservice
 from dataset.models import Dataset, DatasetToDataset, DatasetToUnit
-from distribution.models import ExternalGeoadminFeaturesDistribution, ExternalWMSDistribution
+from distribution.models import (
+    Distribution,
+    ExternalGeoadminFeaturesDistribution,
+    ExternalWMSDistribution,
+)
 from export.export_models import LANGS
 from export.management.commands.oar_opensearch_export import (
     TYPE_TO_INDEX,
@@ -175,13 +179,10 @@ def _make_distribution(
     dataset: Dataset,
     dataservice: WMSDataservice,
     distribution_sgid="dst_moose-123",
-    distribution_id: str = "ch.bafu.moose:wms",
-    # The layer name is unique per dataservice, so a second distribution needs its own.
-    wms_layer_name: str = "ch.bafu.moose",
+    external_id: str = "ch.bafu.moose",
 ) -> ExternalWMSDistribution:
     distribution = ExternalWMSDistribution(
         sgid=distribution_sgid,
-        distribution_id=distribution_id,
         dataset=dataset,
         title_de="WMS Layer (DE)",
         title_fr="WMS Layer (FR)",
@@ -194,7 +195,8 @@ def _make_distribution(
         description_rm="Description (RM)",
         description_en="Description (EN)",
         dataservice=dataservice,
-        wms_layer_name_de=wms_layer_name,
+        external_ids=[{"source": Distribution.DataSource.BOD_LAYERS_JS, "id": external_id}],
+        supported_languages=["de", "fr", "en", "it", "rm"],
         opacity=1.0,
         gutter=0,
     )
@@ -292,8 +294,7 @@ def test_dump_writes_one_file_per_document(db, tmp_path):
         dataset,
         dataservice,
         distribution_sgid="dst_moose-234",
-        distribution_id="ch.bafu.moose:wmts",
-        wms_layer_name="ch.bafu.moose.wmts",
+        external_id="ch.bafu.moose2",
     )
 
     call_command("oar_opensearch_export", dump=str(tmp_path), verbosity=0)
@@ -1525,14 +1526,12 @@ def _make_documents_with_every_field(unit: Any, dump_dir: Path) -> dict[str, lis
     dataset.save()
     ExternalGeoadminFeaturesDistribution(
         sgid="dst_moose-features",
-        distribution_id="ch.bafu.moose:features",
         dataset=dataset,
         title_de="Features",
         title_fr="Features",
         title_it="Features",
         title_rm="Features",
         title_en="Features",
-        layer_id="ch.bafu.moose",
         queryable=True,
         renderable=True,
     ).save()

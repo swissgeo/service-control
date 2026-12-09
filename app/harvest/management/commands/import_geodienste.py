@@ -301,11 +301,12 @@ class Command(CustomBaseCommand):
         organization_id = self.organization_id(provider_id)
         return "{}.{}".format(organization_id, service["base_topic"].lower())
 
-    def cleanup_objects(
+    def cleanup_objects(  # noqa: C901
         self,
-        cls: type[Dataset | Dataservice | Distribution | Organization | Contact],
+        cls: type[Dataset | Dataservice | ExternalStacDistribution | Organization | Contact],
         processed: set[str],
         clean: bool,
+        related: str | None = None,
     ) -> tuple[int, int]:
         """Cleanup objects
 
@@ -313,8 +314,16 @@ class Command(CustomBaseCommand):
           geodienste.ch Services Information API; optionally clean them
         - Check for obsolete objects, i.e. objects created by this command but with no external ID
           reference; optionally delete them
-
+        - optionally accepts the name of a relation from which all objects are also removed
         """
+
+        def get_related(obj: Any, related: Any) -> list:
+            """Get all objects from the given relation name, filtered by data source."""
+            if related and (relationship := getattr(obj, f"{related}_set", None)):
+                return list(
+                    relationship.filter(data_source=relationship.model.DataSource.GEODIENSTE).all()
+                )
+            return []
 
         existing = cls.objects.existing_external_ids(cls.DataSource.GEODIENSTE)
         name = cls.__name__.lower()
@@ -337,11 +346,17 @@ class Command(CustomBaseCommand):
         if obsolete.count():
             if clean:
                 for obj in obsolete:
+                    for rel in get_related(obj, related):
+                        self.print_warning(f"Removing obsolete {related} {rel}")
+                        rel.delete()
                     self.print_warning(f"Removing obsolete {name} {obj}")
                     obj.delete()
             else:
                 ids = sorted(str(obj) for obj in obsolete)
                 self.print_warning(f"Obsolete {name}s found: {', '.join(ids)}")
+                ids = sorted(str(rel) for obj in obsolete for rel in get_related(obj, related))
+                if ids:
+                    self.print_warning(f"Obsolete {related}s found: {', '.join(ids)}")
 
         return len(removed), len(obsolete)
 
@@ -1317,10 +1332,21 @@ class Command(CustomBaseCommand):
         """Import the distributions and dataservices used by the aggregate/broker datasets.
 
         Ensures that per aggregate/broker dataset (base topic):
-        - one default and one availability WMS data service is created (or updated)
-        - one default and one availability external WMS distribution for the data is created
-          (or updated)
+        - one data WMS dataservice is created (or updated)
+        - one availability WMS dataservice is created (or updated)
+        - the (statically defined) STAC dataservice exists
+        - one data WMS distribution per language is created (or updated)
+        - one availability WMS distribution is created (or updated)
+        - one STAC distribution is created (or updated)
 
+        Cleanup:
+        - dataservice and STAC distributions are deleted based on the external IDs which correspond
+          to the base topic
+        - WMS distributions use layer names as external IDs. However, these names are not unique
+          across distributions (e.g., German layer names are often simply called "daten"), making
+          them unsuitable for identifying distributions during cleanup. Since WMS distributions and
+          WMS dataservices for a base topic should always be kept in sync, distributions are
+          instead deleted through their associated WMS dataservices.
         """
 
         self.print_success("Importing distributions")
@@ -1367,7 +1393,6 @@ class Command(CustomBaseCommand):
                 self.import_dataservices_and_distributions(
                     dataset=dataset,
                     dataservice_name=base_topic,
-                    distribution_id=f"{dataset_id}:wms",
                     base_topic=base_topic,
                     languages=languages,  # ty:ignore[invalid-argument-type]
                     config_de=configs["de"][base_topic]["default"],
@@ -1384,12 +1409,12 @@ class Command(CustomBaseCommand):
         (
             metrics["dataservices.removed"],
             metrics["dataservices.obsoleted"],
-        ) = self.cleanup_objects(Dataservice, processed, clean)
+        ) = self.cleanup_objects(Dataservice, processed, clean, related="externalwmsdistribution")
 
         (
             metrics["distributions.removed"],
             metrics["distributions.obsoleted"],
-        ) = self.cleanup_objects(Distribution, processed, clean)
+        ) = self.cleanup_objects(ExternalStacDistribution, processed, clean)
 
         self.print_success(f"Distribution import completed. Metrics: {metrics}")
 
@@ -1397,7 +1422,6 @@ class Command(CustomBaseCommand):
         self,
         dataset: Dataset,
         dataservice_name: str,
-        distribution_id: str,
         base_topic: str,
         languages: list[ISO639_1],
         config_de: dict,
@@ -1407,6 +1431,9 @@ class Command(CustomBaseCommand):
     ) -> tuple[int, int, int, int]:
         """Creates the dataservices and all necessary distributions for the given layer
         layer.
+
+        Creates one data distribution per unique WMS layer name. Collects all non-unique or missing
+        WMS layer names in the German distribution.
 
         Returns a tuple with the number of created dataservices, updated dataservices, created
         distributions and updated distributions.
@@ -1429,7 +1456,7 @@ class Command(CustomBaseCommand):
         ds_updated += updated
 
         # Data distribution
-        layer_names = {
+        layer_names: dict[str, str | None] = {
             "de": config_de["layers"][0]["name"],
             "fr": config_fr["layers"][0]["name"],
             "it": config_it["layers"][0]["name"] if "it" in languages else None,
@@ -1438,27 +1465,42 @@ class Command(CustomBaseCommand):
         titles_and_descriptions = self.get_wms_layer_title_and_description(
             capabilities_url, layer_names, dataset
         )
-        distribution, created, updated = self.import_wms_distribution(
-            distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-            distribution_id=distribution_id,
-            external_id=base_topic,
-            dataset=dataset,
-            dataservice=dataservice,
-            wms_layer_name_de=layer_names["de"],
-            wms_layer_name_fr=layer_names["fr"],
-            wms_layer_name_it=layer_names["it"],
-            wms_layer_name_en=layer_names["en"],
-            wms_layer_name_rm=None,
-            opacity=Decimal(str(config_de["layers"][0]["opacity"])),
-            **titles_and_descriptions,
-        )
-        dist_created += created
-        dist_updated += updated
+        for language in languages:
+            layer_name = layer_names[language]
+            if not layer_name:
+                continue
 
-        if dataset.preferred_distribution != distribution:
-            self.print(f"Setting {distribution} as preferred distribution for dataset {dataset}")
-            dataset.preferred_distribution = distribution
-            dataset.save()
+            if language != "de" and layer_name == layer_names["de"]:
+                continue
+
+            supported_languages = [language]
+            if language == "de":
+                supported_languages.extend(
+                    lang
+                    for lang in ("fr", "en", "it")
+                    if lang not in languages or layer_names[lang] == layer_names["de"]
+                )
+                supported_languages.append("rm")
+
+            distribution, created, updated = self.import_wms_distribution(
+                external_id=layer_name,
+                dataset=dataset,
+                dataservice=dataservice,
+                supported_languages=supported_languages,
+                opacity=Decimal(str(config_de["layers"][0]["opacity"])),
+                **titles_and_descriptions,
+            )
+            dist_created += created
+            dist_updated += updated
+
+            for lang in supported_languages:
+                if getattr(dataset, f"preferred_distribution_{lang}") != distribution:
+                    self.print(
+                        f"Setting {distribution} as preferred {lang} distribution for "
+                        f"dataset {dataset}"
+                    )
+                    setattr(dataset, f"preferred_distribution_{lang}", distribution)
+                    dataset.save()
 
         # Availability dataservice and distribution
         dataservice_availability, created, updated = self.import_wms_data_service(
@@ -1473,9 +1515,7 @@ class Command(CustomBaseCommand):
         ds_updated += updated
 
         _, created, updated = self.import_wms_distribution(
-            distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-            distribution_id=distribution_id.replace(":wms", "-availability:wms"),
-            external_id=base_topic,
+            external_id="availability",
             dataset=dataset,
             dataservice=dataservice_availability,
             title_de="Verfügbarkeit",
@@ -1488,11 +1528,7 @@ class Command(CustomBaseCommand):
             description_fr="Disponibilité des données au niveau cantonal.",
             description_it="Disponibilità dei dati a livello cantonale.",
             description_rm="Disponibladad da datas sin plaun chantunal.",
-            wms_layer_name_de="availability",
-            wms_layer_name_fr="availability",
-            wms_layer_name_it="availability",
-            wms_layer_name_en="availability",
-            wms_layer_name_rm=None,
+            supported_languages=["de", "fr", "en", "it", "rm"],
             meta_information=True,
         )
         dist_created += created
@@ -1500,12 +1536,10 @@ class Command(CustomBaseCommand):
 
         # STAC distribution
         created, updated = self.import_stac_distribution(
-            distribution_sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
-            distribution_id=distribution_id.replace(":wms", ":stac"),
             external_id=base_topic,
-            wms_url=capabilities_url,
             dataset=dataset,
-            stac_collection_id=base_topic,
+            wms_url=capabilities_url,
+            supported_languages=["de", "fr", "en", "it", "rm"],
             title_de="STAC Download Collection",
             title_fr="STAC Download Collection",
             title_it="STAC Download Collection",
@@ -1553,7 +1587,7 @@ class Command(CustomBaseCommand):
         return dataservice, 0, 0
 
     def import_wms_distribution(
-        self, distribution_sgid: str, distribution_id: str, external_id: str, **kwargs
+        self, external_id: str, dataset: Dataset, **kwargs
     ) -> tuple[ExternalWMSDistribution, int, int]:
         """Ensures that the external WMS distribution with the given ID exists and that it has the
         given attributes.
@@ -1561,24 +1595,28 @@ class Command(CustomBaseCommand):
         Returns a tuple with the distribution and the number of created and updated distributions.
 
         """
+
         distribution = ExternalWMSDistribution.objects.filter(
-            distribution_id=distribution_id
+            dataset=dataset, external_ids__contains=[{"id": external_id}]
         ).first()
         if distribution:
-            self.print(f"Distribution with distribution_id {distribution_id} already exists")
-        else:
             self.print(
-                f"Distribution with distribution_id {distribution_id} does not exist yet, "
-                "creating a new one"
+                f"WMS distribution with external ID {external_id} for dataset {dataset} "
+                "already exists"
             )
+        else:
             distribution = ExternalWMSDistribution(
-                sgid=distribution_sgid,
-                distribution_id=distribution_id,
+                sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
                 data_source=Distribution.DataSource.GEODIENSTE,
                 external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": external_id}],
+                dataset=dataset,
                 **kwargs,
             )
             distribution.save()
+            self.print(
+                f"WMS distribution with external ID {external_id} for dataset {dataset} does not "
+                f"exist yet, created {distribution}"
+            )
             return distribution, 1, 0
 
         updated = False
@@ -1587,7 +1625,7 @@ class Command(CustomBaseCommand):
                 updated = True
                 setattr(distribution, key, value)
         if updated:
-            self.print(f"Distribution with distribution_id {distribution_id} changed")
+            self.print(f"Distribution {distribution} changed")
             distribution.save()
             return distribution, 0, 1
 
@@ -1669,12 +1707,7 @@ class Command(CustomBaseCommand):
         return re.sub(r"_\d/", "/", result)
 
     def import_stac_distribution(
-        self,
-        distribution_sgid: str,
-        distribution_id: str,
-        external_id: str,
-        wms_url: str,
-        **kwargs,
+        self, external_id: str, dataset: Dataset, wms_url: str, **kwargs
     ) -> tuple[int, int]:
         """Ensures that the external STAC dataservice and distribution with the given ID exists and
         that it has the given attributes.
@@ -1699,24 +1732,27 @@ class Command(CustomBaseCommand):
             self.print(f"Dataservice {dataservice} not found, created")
 
         distribution = ExternalStacDistribution.objects.filter(
-            distribution_id=distribution_id
+            dataset=dataset, external_ids__contains=[{"id": external_id}]
         ).first()
         if distribution:
-            self.print(f"Distribution with distribution_id {distribution_id} already exists")
-        else:
             self.print(
-                f"Distribution with distribution_id {distribution_id} does not exist yet, "
-                "creating a new one"
+                f"STAC distribution with external ID {external_id} for dataset {dataset} "
+                "already exists"
             )
+        else:
             distribution = ExternalStacDistribution(
-                sgid=distribution_sgid,
-                distribution_id=distribution_id,
+                sgid=distribution_sgid_from_dataset_sgid(dataset.sgid),
                 data_source=Distribution.DataSource.GEODIENSTE,
                 external_ids=[{"source": Distribution.DataSource.GEODIENSTE, "id": external_id}],
+                dataset=dataset,
                 dataservice=dataservice,
                 **kwargs,
             )
             distribution.save()
+            self.print(
+                f"STAC distribution with external ID {external_id} for dataset {dataset} does not "
+                f"exist yet, created {distribution}"
+            )
             return 1, 0
 
         updated = False
@@ -1725,7 +1761,7 @@ class Command(CustomBaseCommand):
                 updated = True
                 setattr(distribution, key, value)
         if updated:
-            self.print(f"Distribution with distribution_id {distribution_id} changed")
+            self.print(f"Distribution {distribution} changed")
             distribution.save()
             return 0, 1
 

@@ -7,7 +7,14 @@ from django.core.management import call_command
 import pytest
 
 from dataset.models import Dataset, DatasetToContact, DatasetToUnit
-from distribution.models import Distribution, ExternalGeoJSONDistribution, ExternalStacDistribution
+from distribution.models import (
+    Distribution,
+    ExternalGeoadminFeaturesDistribution,
+    ExternalGeoJSONDistribution,
+    ExternalStacDistribution,
+    ExternalWMSDistribution,
+    ExternalWMTSDistribution,
+)
 from harvest.import_models import (
     AttributionImport,
     Contact,
@@ -1623,21 +1630,25 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Importing WMTS Distribution ch.bafu.moose:wmts" in out
-    assert "Importing WMS Distribution ch.bafu.moose:wms" in out
-    assert "Importing Geoadmin Features Distribution ch.bafu.moose:api3features" in out
-    assert "Importing WMS Distribution ch.bazl.luftfahrthindernis:wms" in out
-    assert "Importing Geoadmin Features Distribution ch.bazl.luftfahrthindernis:api3features" in out
-    assert "Importing GeoJSON Distribution ch.bfe.shared-mobility:geojson" in out
+    assert "Importing WMTS Distribution for layer_id ch.bafu.moose" in out
+    assert "Importing WMS Distribution for layer_id ch.bafu.moose" in out
+    assert "Importing Geoadmin Features Distribution for layer_id ch.bafu.moose" in out
+    assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis" in out
+    assert "Importing Geoadmin Features Distribution for layer_id ch.bazl.luftfahrthindernis" in out
+    assert "Importing GeoJSON Distribution for layer_id ch.bfe.shared-mobility" in out
 
     assert Distribution.objects.count() == 6
 
     ds_wmts.refresh_from_db()
     assert ds_wmts.distribution_set.count() == 3
-    assert ds_wmts.preferred_distribution.protocol == "ogc:wmts"
+    assert ds_wmts.preferred_distribution_de.protocol == "ogc:wmts"
+    assert ds_wmts.preferred_distribution_fr.protocol == "ogc:wmts"
+    assert ds_wmts.preferred_distribution_en.protocol == "ogc:wmts"
+    assert ds_wmts.preferred_distribution_it.protocol == "ogc:wmts"
+    assert ds_wmts.preferred_distribution_rm.protocol == "ogc:wmts"
 
-    dist_1 = ds_wmts.distribution_set.filter(distribution_id="ch.bafu.moose:wmts").first()
-    assert dist_1
+    dist_1 = ExternalWMTSDistribution.objects.filter(dataset=ds_wmts).get()
+    assert dist_1.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_1.dataservice.service_type == "ogc:wmts"
     assert dist_1.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_1.title_de == "T DE"
@@ -1653,9 +1664,12 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_1.meta_information is False
     assert dist_1.opacity == Decimal("0.5")
     assert dist_1.sgid.startswith("dst_moose-")
+    assert dist_1.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
+    ]
 
-    dist_2 = ds_wmts.distribution_set.filter(distribution_id="ch.bafu.moose:wms").first()
-    assert dist_2
+    dist_2 = ExternalWMSDistribution.objects.filter(dataset=ds_wmts).get()
+    assert dist_2.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_2.dataservice.service_type == "ogc:wms"
     assert dist_2.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_2.title_de == "T DE"
@@ -1672,9 +1686,12 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_2.opacity == Decimal("0.5")
     assert dist_2.gutter == 0
     assert dist_2.sgid.startswith("dst_moose-")
+    assert dist_2.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
+    ]
 
-    dist_3 = ds_wmts.distribution_set.filter(distribution_id="ch.bafu.moose:api3features").first()
-    assert dist_3
+    dist_3 = ExternalGeoadminFeaturesDistribution.objects.filter(dataset=ds_wmts).get()
+    assert dist_3.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_3.dataservice.service_type == "geoadmin:features"
     assert dist_3.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_3.title_de == "Geoadmin Features"
@@ -1686,15 +1703,20 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_3.renderable is True
     assert dist_3.queryable is False
     assert dist_3.sgid.startswith("dst_moose-")
+    assert dist_3.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bafu.moose"}
+    ]
 
     ds_wms.refresh_from_db()
     assert ds_wms.distribution_set.count() == 2
-    assert ds_wms.preferred_distribution.protocol == "ogc:wms"
+    assert ds_wms.preferred_distribution_de.protocol == "ogc:wms"
+    assert ds_wms.preferred_distribution_fr.protocol == "ogc:wms"
+    assert ds_wms.preferred_distribution_en.protocol == "ogc:wms"
+    assert ds_wms.preferred_distribution_it.protocol == "ogc:wms"
+    assert ds_wms.preferred_distribution_rm.protocol == "ogc:wms"
 
-    dist_4 = ds_wms.distribution_set.filter(
-        distribution_id="ch.bazl.luftfahrthindernis:wms"
-    ).first()
-    assert dist_4
+    dist_4 = ExternalWMSDistribution.objects.filter(dataset=ds_wms).get()
+    assert dist_4.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_4.dataservice.service_type == "ogc:wms"
     assert dist_4.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_4.title_de == "T DE"
@@ -1711,11 +1733,12 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_4.opacity == Decimal("0.6")
     assert dist_4.gutter == 1
     assert dist_4.sgid.startswith("dst_luftfahrthindernis-")
+    assert dist_4.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bazl.luftfahrthindernis"}
+    ]
 
-    dist_5 = ds_wms.distribution_set.filter(
-        distribution_id="ch.bazl.luftfahrthindernis:api3features"
-    ).first()
-    assert dist_5
+    dist_5 = ExternalGeoadminFeaturesDistribution.objects.filter(dataset=ds_wms).get()
+    assert dist_5.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_5.dataservice.service_type == "geoadmin:features"
     assert dist_5.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_5.title_de == "Geoadmin Features"
@@ -1727,15 +1750,20 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_5.renderable is False
     assert dist_5.queryable is True
     assert dist_5.sgid.startswith("dst_luftfahrthindernis-")
+    assert dist_5.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bazl.luftfahrthindernis"}
+    ]
 
     ds_geojson.refresh_from_db()
     assert ds_geojson.distribution_set.count() == 1
-    assert ds_geojson.preferred_distribution.protocol == "geojson"
+    assert ds_geojson.preferred_distribution_de.protocol == "geojson"
+    assert ds_geojson.preferred_distribution_fr.protocol == "geojson"
+    assert ds_geojson.preferred_distribution_en.protocol == "geojson"
+    assert ds_geojson.preferred_distribution_it.protocol == "geojson"
+    assert ds_geojson.preferred_distribution_rm.protocol == "geojson"
 
-    dist_6 = ds_geojson.distribution_set.filter(
-        distribution_id="ch.bfe.shared-mobility:geojson"
-    ).first()
-    assert dist_6
+    dist_6 = ExternalGeoJSONDistribution.objects.filter(dataset=ds_geojson).get()
+    assert dist_6.supported_languages == ["de", "fr", "en", "it", "rm"]
     assert dist_6.data_source == Distribution.DataSource.BOD_LAYERS_JS
     assert dist_6.title_de == "T DE"
     assert dist_6.title_fr == "T FR"
@@ -1755,6 +1783,9 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     assert dist_6.geojson_url_rm == "https://data.geo.admin.ch/ch.bafu.moose/ch.bafu.moose_rm.json"
     assert dist_6.style_url == "/api/oas/v0/styles/ch.bfe.shared-mobility.maplibre.json"
     assert dist_6.sgid.startswith("dst_shared-mobility-")
+    assert dist_6.external_ids == [
+        {"source": Distribution.DataSource.BOD_LAYERS_JS, "id": "ch.bfe.shared-mobility"}
+    ]
 
     # =========================
     # Update
@@ -1779,7 +1810,7 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Obsolete distribution found: ch.bazl.luftfahrthindernis:api3features" in out
+    assert f"Obsolete distribution found: {dist_5}" in out
 
     assert Distribution.objects.count() == 6
 
@@ -1830,7 +1861,7 @@ def test_command_imports_geojson_legends(dynamodb, db):
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    dist = ExternalGeoJSONDistribution.objects.get(distribution_id="ch.bfe.shared-mobility:geojson")
+    dist = ExternalGeoJSONDistribution.objects.get()
     assert dist.geojson_legend_de == legend_url.format("de")
     assert dist.geojson_legend_fr == legend_url.format("fr")
     assert dist.geojson_legend_it == legend_url.format("it")
@@ -1867,14 +1898,12 @@ def test_command_cleans_distributions(dynamodb, db):
 
     ExternalGeoJSONDistribution(
         sgid="dst_luftfahrthindernis-123",
-        distribution_id="ch.bazl.luftfahrthindernis:geojson",
         dataset=dataset,
         data_source=Distribution.DataSource.BOD_LAYERS_JS,
     ).save()
 
     ExternalStacDistribution(
         sgid="dst_luftfahrthindernis-234",
-        distribution_id="ch.bazl.luftfahrthindernis:stac",
         dataset=dataset,
         data_source=Distribution.DataSource.USER_INPUT,
     ).save()
@@ -1890,17 +1919,76 @@ def test_command_cleans_distributions(dynamodb, db):
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Importing WMTS Distribution ch.bazl.luftfahrthindernis:wmts" in out
-    assert "Importing WMS Distribution ch.bazl.luftfahrthindernis:wms" in out
-    assert "Obsolete distribution found: ch.bazl.luftfahrthindernis:geojson" in out
+    assert "Importing WMTS Distribution for layer_id ch.bazl.luftfahrthindernis" in out
+    assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis" in out
+    assert "Obsolete distribution found: dst_luftfahrthindernis-123" in out
     assert Distribution.objects.count() == 4
 
     out = StringIO()
     call_command("import_harvest_tables", distributions=True, clean=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Removing obsolete distribution ch.bazl.luftfahrthindernis:geojson" in out
+    assert "Removing obsolete distribution dst_luftfahrthindernis-123" in out
     assert Distribution.objects.count() == 3
+
+
+def test_command_cleans_obsolete_distributions_of_same_type(dynamodb, db):
+    """A removed WMS layer must be cleaned up even if another WMS layer of the same dataset
+    is still present (cleanup must not match by distribution type)."""
+    out = StringIO()
+    call_command("loaddata", "app/fixtures/dataservice.json", stdout=out)
+    assert "Installed" in out.getvalue()
+
+    dataset = Dataset(
+        sgid="dat_luftfahrthindernis",
+        dataset_id="ch.bazl.luftfahrthindernis",
+        geocat_id="c",
+        data_source=Dataset.DataSource.BOD_DATASET,
+        external_ids=[
+            {"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bazl.luftfahrthindernis"}
+        ],
+        title_de="x",
+        title_fr="x",
+        title_en="x",
+        title_it="x",
+        title_rm="x",
+        description_de="x",
+        description_fr="x",
+        description_en="x",
+        description_it="x",
+        description_rm="x",
+    )
+    dataset.save()
+
+    for prefix in ("ch.bazl.luftfahrthindernis-a", "ch.bazl.luftfahrthindernis-b"):
+        DatasetMapping(
+            dataset_id_prefix=prefix,
+            dataset_id="ch.bazl.luftfahrthindernis",
+            enabled_for_bod_distribution=True,
+            update=True,
+        ).save()
+
+    layer_a = LayersJSImport(layer_id="ch.bazl.luftfahrthindernis-a", layertype="wms")
+    layer_b = LayersJSImport(layer_id="ch.bazl.luftfahrthindernis-b", layertype="wms")
+
+    # First run: both WMS layers are present
+    dynamodb.get_paginator().paginate.return_value = [
+        {"Items": [layer_a.as_dynamodb_item(), layer_b.as_dynamodb_item()]}
+    ]
+    call_command("import_harvest_tables", distributions=True, stdout=StringIO())
+    assert ExternalWMSDistribution.objects.filter(dataset=dataset).count() == 2
+
+    # Second run: layer b was removed upstream, layer a is still present
+    dynamodb.get_paginator().paginate.return_value = [{"Items": [layer_a.as_dynamodb_item()]}]
+    out = StringIO()
+    call_command("import_harvest_tables", distributions=True, clean=True, verbosity=2, stdout=out)
+    out = out.getvalue()
+
+    assert "Removing obsolete distribution" in out
+    assert ExternalWMSDistribution.objects.filter(dataset=dataset).count() == 1
+    assert ExternalWMSDistribution.objects.filter(
+        dataset=dataset, external_ids__contains=[{"id": "ch.bazl.luftfahrthindernis-a"}]
+    ).exists()
 
 
 def test_command_uses_distribution_mapping(dynamodb, db):
@@ -1991,14 +2079,18 @@ def test_command_uses_distribution_mapping(dynamodb, db):
         "Mapping found for layer_id ch.bazl.luftfahrthindernis-2 : ch.bazl.luftfahrthindernis"
         in out
     )
-    assert "Importing WMS Distribution ch.bazl.luftfahrthindernis-1:wms" in out
-    assert "Importing WMS Distribution ch.bazl.luftfahrthindernis-2:wms" not in out
+    assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis-1" in out
+    assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis-2" not in out
 
     assert Distribution.objects.count() == 1
 
     dataset.refresh_from_db()
     assert dataset.distribution_set.count() == 1
-    assert dataset.preferred_distribution.protocol == "ogc:wms"
+    assert dataset.preferred_distribution_de.protocol == "ogc:wms"
+    assert dataset.preferred_distribution_fr.protocol == "ogc:wms"
+    assert dataset.preferred_distribution_en.protocol == "ogc:wms"
+    assert dataset.preferred_distribution_it.protocol == "ogc:wms"
+    assert dataset.preferred_distribution_rm.protocol == "ogc:wms"
 
 
 # --------------------------------------------------------------------------------------------------
