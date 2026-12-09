@@ -269,7 +269,8 @@ class MachineUser(CustomUser):
             logger.warning("cognito app client '%s' not found, not deleted", self.sub)
         remove_extra_audience(self.sub)
         vp_client = VPClient()
-        vp_client.delete_policy(self.vp_machine_user_policy_id)
+        if self.vp_machine_user_policy_id is not None:
+            vp_client.delete_policy(self.vp_machine_user_policy_id)
 
         return super().delete(using=using, keep_parents=keep_parents)
 
@@ -310,6 +311,7 @@ class HumanUser(CustomUser):
             self.unit_changed
             and self._original_unit_id is not None
             and self._original_organization_id is not None
+            and self.cognito_username is not None
         ):
             # Use apps to get model due to circular import
             Organization = apps.get_model("organization", "Organization")
@@ -320,7 +322,11 @@ class HumanUser(CustomUser):
                 UnitGroup(original_unit.unit_id, original_unit.organization.organization_id),
             )
 
-        if self.organization_changed and self._original_organization_id is not None:
+        if (
+            self.organization_changed
+            and self._original_organization_id is not None
+            and self.cognito_username is not None
+        ):
             # Use apps to get model due to circular import
             Organization = apps.get_model("organization", "Organization")
             original_org = Organization.objects.filter(pk=self._original_organization_id).get()
@@ -329,12 +335,12 @@ class HumanUser(CustomUser):
                 OrganizationGroup(original_org.organization_id),
             )
 
-        if self.organization_changed and self.organization:
+        if self.organization_changed and self.organization and self.cognito_username is not None:
             client.add_user_to_group(
                 self.cognito_username,
                 OrganizationGroup(self.organization.organization_id),
             )
-        if self.unit_changed and self.unit:
+        if self.unit_changed and self.unit and self.cognito_username is not None:
             client.add_user_to_group(
                 self.cognito_username,
                 UnitGroup(self.unit.unit_id, self.organization.organization_id),
