@@ -174,7 +174,8 @@ class Organization(ExternalIdsModelMixin, models.Model):
             logger.warning("cognito user group '%s' not found, not deleted", self.organization_id)
 
         vp_client = VPClient()
-        vp_client.delete_policy(self.vp_org_admin_policy_id)
+        if self.vp_org_admin_policy_id is not None:
+            vp_client.delete_policy(self.vp_org_admin_policy_id)
 
         return result
 
@@ -280,8 +281,10 @@ class Unit(models.Model):
             logger.warning("cognito user group '%s' not found, not deleted", self.unit_id)
 
         vp_client = VPClient()
-        vp_client.delete_policy(self.vp_dataset_admin_policy_id)
-        vp_client.delete_policy(self.vp_dataset_contributor_policy_id)
+        if self.vp_dataset_admin_policy_id is not None:
+            vp_client.delete_policy(self.vp_dataset_admin_policy_id)
+        if self.vp_dataset_contributor_policy_id is not None:
+            vp_client.delete_policy(self.vp_dataset_contributor_policy_id)
 
         return result
 

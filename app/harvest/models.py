@@ -366,7 +366,7 @@ class DatasetToContactMapping(models.Model):
             f"{self.organization_id}: {self.contact_name_en}"
         )
 
-    def natural_key(self) -> tuple[str, str, str, str]:
+    def natural_key(self) -> tuple[str, str, str, str | None]:
         return (self.dataset_id_prefix, self.role, self.organization_id, self.contact_name_en)
 
     @classmethod
