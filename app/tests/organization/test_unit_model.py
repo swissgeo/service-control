@@ -94,7 +94,7 @@ def test_form_valid_for_blank_optional_field(organization):
 
     data = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
+        "sgid": "unt_bafu-fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "Fauna",

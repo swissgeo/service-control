@@ -15,6 +15,10 @@ from config.authorization import VPRole
 from legal.models import GeopoliticalEntity
 from user.models import MachineUser
 from utils.fields import CustomSlugField
+from utils.identifier import (
+    default_unit_sgid_from_organization_sgid,
+    unit_sgid_from_organization_sgid,
+)
 from utils.model import ExternalIdsManagerMixin, ExternalIdsModelMixin
 from verified_permissions.utils.client import Client as VPClient
 
@@ -22,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 ORGANIZATION_SGID_REGEX = r"^org_[a-z0-9]+(-[a-z0-9]+)*$"
+UNIT_SGID_REGEX = r"^unt_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class OrganizationManager(ExternalIdsManagerMixin, models.Manager):
@@ -42,6 +47,8 @@ class Organization(ExternalIdsModelMixin, models.Model):
         max_length=100,
         unique=True,
         db_index=True,
+        null=True,
+        blank=True,
     )
 
     class DataSource(models.TextChoices):
@@ -106,7 +113,7 @@ class Organization(ExternalIdsModelMixin, models.Model):
         )
 
     def __str__(self) -> str:
-        return str(self.organization_id)
+        return str(self.sgid)
 
     def save(
         self,
@@ -123,18 +130,18 @@ class Organization(ExternalIdsModelMixin, models.Model):
         cognito_client = Client()
         vp_client = VPClient()
         if is_new:
-            user_group = OrganizationGroup(self.organization_id)
+            user_group = OrganizationGroup(self.sgid)
             if not cognito_client.create_group(user_group):
                 logger.warning(
                     "cognito user group '%s' already exists, not created",
-                    self.organization_id,
+                    user_group.name,
                 )
             policy_id = vp_client.create_org_admin_policy(user_group)
             self.vp_org_admin_policy_id = policy_id
         else:
-            existing_org_id = Organization.objects.get(pk=self.pk).organization_id
-            if self.organization_id != existing_org_id:
-                raise ValidationError(errors=[{"organization_id": "cannot be updated"}])
+            existing_org_sgid = Organization.objects.get(pk=self.pk).sgid
+            if self.sgid != existing_org_sgid:
+                raise ValidationError(errors=[{"sgid": "cannot be updated"}])
         super().save(
             force_insert=force_insert,
             force_update=force_update,
@@ -145,7 +152,8 @@ class Organization(ExternalIdsModelMixin, models.Model):
             # Create initial unit for the organization
             Unit.objects.create(
                 organization=self,
-                unit_id=Unit.DEFAULT_UNIT_ID,
+                unit_id=Unit.DEFAULT_UNIT_ID,  # still needed by harvesting
+                sgid=default_unit_sgid_from_organization_sgid(self.sgid),
                 name_de="Default",
                 name_fr="Default",
                 name_en="Default",
@@ -170,8 +178,10 @@ class Organization(ExternalIdsModelMixin, models.Model):
         result = super().delete(using=using, keep_parents=keep_parents)
 
         client = Client()
-        if not client.delete_group(self.organization_id):
-            logger.warning("cognito user group '%s' not found, not deleted", self.organization_id)
+        if not client.delete_group(OrganizationGroup(self.sgid).name):
+            logger.warning(
+                "cognito user group '%s' not found, not deleted", OrganizationGroup(self.sgid).name
+            )
 
         vp_client = VPClient()
         if self.vp_org_admin_policy_id is not None:
@@ -190,11 +200,19 @@ class Unit(models.Model):
 
     DEFAULT_UNIT_ID = "default"
 
+    sgid = models.CharField(
+        max_length=128,
+        unique=True,
+        validators=[RegexValidator(UNIT_SGID_REGEX)],
+    )
+
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
     unit_id = CustomSlugField(
         _(_context, "External ID"),
         max_length=100,
         db_index=True,
+        null=True,
+        blank=True,
     )
     created = models.DateTimeField(_(_context, "Created"), auto_now_add=True)
     updated = models.DateTimeField(_(_context, "Updated"), auto_now=True)
@@ -228,12 +246,14 @@ class Unit(models.Model):
                 violation_error_code="unique",
                 violation_error_message="Unit with this External ID already exists.",
             ),
+            models.CheckConstraint(
+                condition=models.Q(sgid__regex=UNIT_SGID_REGEX),
+                name="unit_sgid_format",
+            ),
         ]
 
     def __str__(self) -> str:
-        if self.unit_id == self.DEFAULT_UNIT_ID:
-            return f"{self.organization} (default)"
-        return str(self.unit_id)
+        return str(self.sgid)
 
     def save(
         self,
@@ -244,24 +264,27 @@ class Unit(models.Model):
         update_fields: Iterable[str] | None = None,
     ) -> None:
         """Validates the model before writing it to the database and create in cognito."""
+        if self._state.adding and not self.sgid:
+            # Required before full_clean()
+            self.sgid = self._generate_sgid()
         self.full_clean()
         client = Client()
         vp_client = VPClient()
         if self._state.adding:
-            user_group = UnitGroup(self.unit_id, self.organization.organization_id)
+            user_group = UnitGroup(self.sgid)
             if not client.create_group(user_group):
                 logger.warning(
                     "cognito user group '%s' already exists, not created",
-                    self.unit_id,
+                    user_group.name,
                 )
             self.vp_dataset_admin_policy_id = vp_client.create_dataset_admin_policy(user_group)
             self.vp_dataset_contributor_policy_id = vp_client.create_dataset_contributor_policy(
                 user_group
             )
         else:
-            existing_unit_id = Unit.objects.get(pk=self.pk).unit_id
-            if self.unit_id != existing_unit_id:
-                raise ValidationError(errors=[{"unit_id": "cannot be updated"}])
+            existing_sgid = Unit.objects.get(pk=self.pk).sgid
+            if self.sgid != existing_sgid:
+                raise ValidationError(errors=[{"sgid": "cannot be updated"}])
         super().save(
             force_insert=force_insert,
             force_update=force_update,
@@ -277,8 +300,10 @@ class Unit(models.Model):
         """Deletes from the database and cognito."""
         client = Client()
         result = super().delete(using=using, keep_parents=keep_parents)
-        if not client.delete_group(self.unit_id):
-            logger.warning("cognito user group '%s' not found, not deleted", self.unit_id)
+        if not client.delete_group(UnitGroup(self.sgid).name):
+            logger.warning(
+                "cognito user group '%s' not found, not deleted", UnitGroup(self.sgid).name
+            )
 
         vp_client = VPClient()
         if self.vp_dataset_admin_policy_id is not None:
@@ -287,6 +312,14 @@ class Unit(models.Model):
             vp_client.delete_policy(self.vp_dataset_contributor_policy_id)
 
         return result
+
+    def _generate_sgid(self) -> str:
+        # try a maximum of 10 times to generate a random sgid.
+        for _attempt in range(10):
+            sgid = unit_sgid_from_organization_sgid(self.organization.sgid)
+            if not Unit.objects.filter(sgid=sgid).exists():
+                return sgid
+        raise ValueError("Could not generate unique sgid for unit")
 
 
 class ContactManager(ExternalIdsManagerMixin, models.Manager):
