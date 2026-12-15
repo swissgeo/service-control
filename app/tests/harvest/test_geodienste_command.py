@@ -224,7 +224,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     out = out.getvalue()
 
     assert "Organization with organization_id ch.kgk already exists" in out
-    assert "Organization ch.kgk updated" in out
+    assert "Organization org_kgk updated" in out
     assert "Attribution with attribution_id ch.kgk already exists" in out
     assert "Attribution ch.kgk updated" in out
 
@@ -265,7 +265,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     out = out.getvalue()
 
     assert "Organization with organization_id ch.kgk already exists" in out
-    assert "Organization ch.kgk updated" not in out
+    assert "Organization org_kgk updated" not in out
 
 
 @patch("organization.models.Client")
@@ -305,8 +305,8 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Organization ch.kgk-cgc updated" not in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Organization org_kgk-cgc updated" not in out
 
     org.refresh_from_db()
     assert org.name_de == "x"
@@ -321,8 +321,8 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Organization ch.kgk-cgc updated" in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Organization org_kgk-cgc updated" in out
 
     org.refresh_from_db()
     assert org.name_de == "Konferenz der kantonalen Geoinformations- und Katasterstellen"
@@ -340,7 +340,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
     assert "Organization with organization_id ch.kgk updated" not in out
 
 
@@ -435,7 +435,7 @@ def test_command_updates_cantonal_organization(mock, client, db):
     out = out.getvalue()
 
     assert "Organization with organization_id ch.geodienste-lu already exists" in out
-    assert "Organization ch.geodienste-lu updated" in out
+    assert "Organization org_geodienste-lu updated" in out
 
     org.refresh_from_db()
     assert org.name_de == "geodienste Luzern"
@@ -518,7 +518,7 @@ def test_command_updates_broker_organization(mock, client, db):
     out = out.getvalue()
 
     assert "Organization with organization_id ch.bfe already exists" in out
-    assert "Organization ch.bfe updated" in out
+    assert "Organization org_bfe updated" in out
 
     org.refresh_from_db()
     assert org.name_de == "BFE"
@@ -621,8 +621,8 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: ch.geodienste-lu-new" in out
-    assert "Organization ch.geodienste-lu-new updated" not in out
+    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Organization org_geodienste-lu-new updated" not in out
 
     org_1.refresh_from_db()
     assert org_1.organization_id == "ch.geodienste-lu-new"
@@ -642,8 +642,8 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: ch.geodienste-lu-new" in out
-    assert "Organization ch.geodienste-lu-new updated" in out
+    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Organization org_geodienste-lu-new updated" in out
 
     org_1.refresh_from_db()
     assert org_1.organization_id == "ch.geodienste-lu-new"
@@ -701,7 +701,7 @@ def test_command_cleans_organizations(mock, client, db):
     out = out.getvalue()
 
     assert "Organizations with removed external IDs found: removed" in out
-    assert "Obsolete organizations found: obsolete" in out
+    assert "Obsolete organizations found: org_obsolete" in out
 
     assert Organization.objects.filter(organization_id="obsolete").first()
     assert Organization.objects.filter(organization_id="removed").first()
@@ -714,8 +714,8 @@ def test_command_cleans_organizations(mock, client, db):
     out = out.getvalue()
 
     assert "Removing obsolete external ID removed from organizations" in out
-    assert "Removing obsolete organization obsolete" in out
-    assert "Removing obsolete organization removed" in out
+    assert "Removing obsolete organization org_obsolete" in out
+    assert "Removing obsolete organization org_removed" in out
 
     assert not Organization.objects.filter(organization_id="obsolete").first()
     assert not Organization.objects.filter(organization_id="removed").first()
@@ -787,7 +787,7 @@ def test_command_creates_aggregate_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact KGK for organization ch.kgk does not exist yet, creating a new one" in out
+    assert "Contact KGK for organization org_kgk does not exist yet, creating a new one" in out
 
     contact = org.contact_set.get()
     assert contact.data_source == Contact.DataSource.GEODIENSTE
@@ -821,7 +821,7 @@ def test_command_creates_aggregate_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact KGK for organization ch.kgk already exists" in out
+    assert "Contact KGK for organization org_kgk already exists" in out
 
 
 @patch("organization.models.Client")
@@ -870,8 +870,8 @@ def test_command_updates_aggregate_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact KGK for organization ch.kgk already exists" in out
-    assert "Contact KGK for organization ch.kgk updated" in out
+    assert "Contact KGK for organization org_kgk already exists" in out
+    assert "Contact KGK for organization org_kgk updated" in out
 
     contact.refresh_from_db()
     assert contact.data_source == Contact.DataSource.GEODIENSTE
@@ -905,7 +905,7 @@ def test_command_updates_aggregate_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact KGK for organization ch.kgk updated" not in out
+    assert "Contact KGK for organization org_kgk updated" not in out
 
 
 @patch("organization.models.Client")
@@ -955,8 +955,8 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Contact KGK for organization ch.kgk-cgc does not exist yet, creating a new one" in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Contact KGK for organization org_kgk-cgc does not exist yet, creating a new one" in out
 
     contact = org.contact_set.get()
     assert contact.data_source == Contact.DataSource.GEODIENSTE
@@ -996,9 +996,9 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Contact KGK for organization ch.kgk-cgc already exists" in out
-    assert "Contact KGK for organization ch.kgk-cgc updated" not in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Contact KGK for organization org_kgk-cgc already exists" in out
+    assert "Contact KGK for organization org_kgk-cgc updated" not in out
 
     contact.refresh_from_db()
     assert contact.name_de == "X"
@@ -1013,9 +1013,9 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Contact KGK for organization ch.kgk-cgc already exists" in out
-    assert "Contact KGK for organization ch.kgk-cgc updated" in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Contact KGK for organization org_kgk-cgc already exists" in out
+    assert "Contact KGK for organization org_kgk-cgc updated" in out
 
     contact.refresh_from_db()
     assert contact.name_de == "Geschäftsstelle KGK-CGC"
@@ -1091,17 +1091,17 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact LU for organization ch.geodienste-lu does not exist yet, creating" in out
-    assert "Contact LU.av for organization ch.geodienste-lu does not exist yet, creating" in out
+    assert "Contact LU for organization org_geodienste-lu does not exist yet, creating" in out
+    assert "Contact LU.av for organization org_geodienste-lu does not exist yet, creating" in out
     assert (
-        "Contact LU.gefahrenkarten for organization ch.geodienste-lu does not exist yet, creating"
+        "Contact LU.gefahrenkarten for organization org_geodienste-lu does not exist yet, creating"
         in out
     )
-    assert "Contact LU for organization ch.geodienste-lu already exists" in out
+    assert "Contact LU for organization org_geodienste-lu already exists" in out
     assert "Organization with organization_id ch.missing does not exist, skipping" in out
 
     assert "Contacts with removed external IDs found: removed" in out
-    assert "Obsolete contacts found: ch.geodienste-lu (obsolete)" in out
+    assert "Obsolete contacts found: org_geodienste-lu (obsolete)" in out
 
     assert Contact.objects.count() == 6
     assert {
@@ -1140,12 +1140,12 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, clean=False, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact LU for organization ch.geodienste-lu already exists" in out
-    assert "Contact LU for organization ch.geodienste-lu updated" in out
-    assert "Contact LU.av for organization ch.geodienste-lu already exists" in out
-    assert "Contact LU.av for organization ch.geodienste-lu updated" in out
+    assert "Contact LU for organization org_geodienste-lu already exists" in out
+    assert "Contact LU for organization org_geodienste-lu updated" in out
+    assert "Contact LU.av for organization org_geodienste-lu already exists" in out
+    assert "Contact LU.av for organization org_geodienste-lu updated" in out
     assert "Contacts with removed external IDs found: LU.gefahrenkarten, removed" in out
-    assert "Obsolete contacts found: ch.geodienste-lu (obsolete)" in out
+    assert "Obsolete contacts found: org_geodienste-lu (obsolete)" in out
 
     assert Contact.objects.count() == 6
     assert {
@@ -1171,13 +1171,13 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, clean=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Contact LU for organization ch.geodienste-lu already exists" in out
-    assert "Contact LU.av for organization ch.geodienste-lu already exists" in out
+    assert "Contact LU for organization org_geodienste-lu already exists" in out
+    assert "Contact LU.av for organization org_geodienste-lu already exists" in out
     assert "Removing obsolete external ID removed from contacts " in out
     assert "Removing obsolete external ID LU.gefahrenkarten from contacts" in out
-    assert "Removing obsolete contact ch.geodienste-lu (obsolete)" in out
-    assert "Removing obsolete contact ch.geodienste-lu (removed)" in out
-    assert "Removing obsolete contact ch.geodienste-lu (None)" in out
+    assert "Removing obsolete contact org_geodienste-lu (obsolete)" in out
+    assert "Removing obsolete contact org_geodienste-lu (removed)" in out
+    assert "Removing obsolete contact org_geodienste-lu (None)" in out
 
     assert {
         (
@@ -1234,8 +1234,8 @@ def test_command_organization_mapping_for_contact(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: ch.geodienste-lu" in out
-    assert "Contact LU for organization ch.geodienste-lu does not exist yet" in out
+    assert "Mapping found for provider_id LU: org_geodienste-lu" in out
+    assert "Contact LU for organization org_geodienste-lu does not exist yet" in out
 
     assert Contact.objects.count() == 1
     assert {
@@ -1578,9 +1578,9 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
     out = out.getvalue()
 
     assert "Dataset with external_id BFE.thermische_netze does not exist yet" in out
-    assert "Creating dataset unit ch.bfe (default) as owner in dat_thermische-netze-kgk" in out
-    assert "Creating dataset unit ch.kgk (default) as maintainer in dat_thermische-netze-kgk" in out
     assert "Setting attribution ch.bfe for dat_thermische-netze-kgk" in out
+    assert "Creating dataset unit unt_bfe-default as owner in dat_thermische-netze-kgk" in out
+    assert "Creating dataset unit unt_kgk-default as maintainer in dat_thermische-netze-kgk" in out
 
     assert Dataset.objects.count() == 1
 
@@ -1657,8 +1657,8 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
     out = out.getvalue()
 
     assert "Dataset with external_id BFE.thermische_netze already exists" in out
-    assert "Dataset unit ch.bfe (default) as owner in dat_thermische-netze-kgk already" in out
-    assert "Dataset unit ch.kgk (default) as maintainer in dat_thermische-netze-kgk already" in out
+    assert "Dataset unit unt_bfe-default as owner in dat_thermische-netze-kgk already" in out
+    assert "Dataset unit unt_kgk-default as maintainer in dat_thermische-netze-kgk already" in out
 
 
 @patch("harvest.management.commands.import_geodienste.get", name="get")
@@ -2158,8 +2158,8 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Creating dataset unit ch.kgk (default) as owner in dat_av" in out
-    assert "Creating dataset unit ch.geodienste-lu (default) as maintainer in dat_av-lu" in out
+    assert "Creating dataset unit unt_kgk-default as owner in dat_av" in out
+    assert "Creating dataset unit unt_geodienste-lu-default as maintainer in dat_av-lu" in out
 
     dataset_unit = org_aggregate.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.OWNER
@@ -2176,10 +2176,8 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset unit ch.kgk (default) as owner in dat_av already exists" in out
-    assert (
-        "Dataset unit ch.geodienste-lu (default) as maintainer in dat_av-lu already exists" in out
-    )
+    assert "Dataset unit unt_kgk-default as owner in dat_av already exists" in out
+    assert "Dataset unit unt_geodienste-lu-default as maintainer in dat_av-lu already exists" in out
 
     # ------
     # Update
@@ -2193,7 +2191,7 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Removing obsolete dataset unit ch.kgk (default) as maintainer in dat_av" in out
+    assert "Removing obsolete dataset unit unt_kgk-default as maintainer in dat_av" in out
 
     assert dataset.dataset_units.count() == 2
 
@@ -2286,10 +2284,10 @@ def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
-    assert "Mapping found for provider_id LU: ch.rawi" in out
-    assert "Creating dataset unit ch.kgk-cgc (default) as owner in dat_av" in out
-    assert "Creating dataset unit ch.rawi (default) as maintainer in dat_av-lu" in out
+    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for provider_id LU: org_rawi" in out
+    assert "Creating dataset unit unt_kgk-cgc-default as owner in dat_av" in out
+    assert "Creating dataset unit unt_rawi-default as maintainer in dat_av-lu" in out
 
     dataset_unit = org_aggregate.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.OWNER
@@ -2319,7 +2317,12 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     )
     org_aggregate.save()
     unit_aggregate = Unit(
-        organization=org_aggregate, unit_id="aggregate", name_de="x", name_fr="x", name_en="x"
+        organization=org_aggregate,
+        sgid="unt_kgk-cgc-aggregate",
+        unit_id="aggregate",
+        name_de="x",
+        name_fr="x",
+        name_en="x",
     )
     unit_aggregate.save()
 
@@ -2334,7 +2337,14 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
         abbreviation_en="RAWI",
     )
     org_part.save()
-    unit_part = Unit(organization=org_part, unit_id="part", name_de="x", name_fr="x", name_en="x")
+    unit_part = Unit(
+        organization=org_part,
+        sgid="unt_rawi-part",
+        unit_id="part",
+        name_de="x",
+        name_fr="x",
+        name_en="x",
+    )
     unit_part.save()
 
     meta_data = {
@@ -2444,10 +2454,13 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "external_id KGK.av and role owner: aggregate of ch.kgk-cgc" in out
-    assert "external_id LU.av and role maintainer: part of ch.rawi" in out
-    assert "external_id BFE.thermische_netze and role owner: aggregate of ch.kgk-cgc" in out
-    assert "external_id BFE.thermische_netze and role maintainer: part of ch.rawi" in out
+    assert "external_id KGK.av and role owner: unt_kgk-cgc-aggregate of org_kgk-cgc" in out
+    assert "external_id LU.av and role maintainer: unt_rawi-part of org_rawi" in out
+    assert (
+        "external_id BFE.thermische_netze and role owner: unt_kgk-cgc-aggregate of org_kgk-cgc"
+        in out
+    )
+    assert "external_id BFE.thermische_netze and role maintainer: unt_rawi-part of org_rawi" in out
 
     assert {(du.role, du.dataset.sgid) for du in unit_aggregate.dataset_units.all()} == {
         ("owner", "dat_thermische-netze-kgk"),
@@ -2579,9 +2592,9 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Creating dataset contact ch.kgk (kgk) as pointOfContact in dat_av" in out
-    assert "Creating dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu" in out
-    assert "Creating dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu" in out
+    assert "Creating dataset contact org_kgk (kgk) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact org_geodienste-lu (LU.av) as owner in dat_av-lu" in out
+    assert "Creating dataset contact org_geodienste-lu (LU) as custodian in dat_av-lu" in out
 
     dataset_contact = contact_aggregate.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT
@@ -2613,10 +2626,10 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Removing obsolete dataset contact ch.kgk (kgk) as pointOfContact in dat_av" in out
-    assert "Creating dataset contact ch.kgk (kgk_new) as pointOfContact in dat_av" in out
-    assert "Dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu already exists" in out
-    assert "Dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu already exists" in out
+    assert "Removing obsolete dataset contact org_kgk (kgk) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact org_kgk (kgk_new) as pointOfContact in dat_av" in out
+    assert "Dataset contact org_geodienste-lu (LU.av) as owner in dat_av-lu already exists" in out
+    assert "Dataset contact org_geodienste-lu (LU) as custodian in dat_av-lu already exists" in out
 
     assert contact_aggregate.dataset_contacts.first() is None
 
@@ -2757,12 +2770,12 @@ def test_command_uses_contact_mappings(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "external_id KGK.av and role pointOfContact: ch.kgk (KGK)" in out
-    assert "external_id LU.av and role owner: ch.geodienste-lu (LU.av)" in out
-    assert "external_id LU.av and role custodian: ch.geodienste-lu (LU)" in out
-    assert "Creating dataset contact ch.kgk (KGK) as pointOfContact in dat_av" in out
-    assert "Creating dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu" in out
-    assert "Creating dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu" in out
+    assert "external_id KGK.av and role pointOfContact: org_kgk (KGK)" in out
+    assert "external_id LU.av and role owner: org_geodienste-lu (LU.av)" in out
+    assert "external_id LU.av and role custodian: org_geodienste-lu (LU)" in out
+    assert "Creating dataset contact org_kgk (KGK) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact org_geodienste-lu (LU.av) as owner in dat_av-lu" in out
+    assert "Creating dataset contact org_geodienste-lu (LU) as custodian in dat_av-lu" in out
 
     dataset_contact = contact_aggregate.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT

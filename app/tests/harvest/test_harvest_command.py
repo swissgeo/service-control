@@ -475,8 +475,8 @@ def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
     call_command("import_harvest_tables", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id ch.bafu : ch.bafu1" in out
-    assert "Obsolete organizations found: ch.bafu2" in out
+    assert "Mapping found for provider_id ch.bafu : org_bafu1" in out
+    assert "Obsolete organizations found: org_bafu2" in out
 
     org_1.refresh_from_db()
     assert org_1.organization_id == "ch.bafu1"
@@ -623,8 +623,8 @@ def test_command_uses_one_to_many_organization_mapping(client, dynamodb, db):
     call_command("import_harvest_tables", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id ch.bafu1 : ch.bafu" in out
-    assert "Mapping found for provider_id ch.bafu2 : ch.bafu" in out
+    assert "Mapping found for provider_id ch.bafu1 : org_bafu" in out
+    assert "Mapping found for provider_id ch.bafu2 : org_bafu" in out
 
     org.refresh_from_db()
     assert org.organization_id == "ch.bafu"
@@ -744,7 +744,7 @@ def test_command_cleans_organizations(client, dynamodb, db):
     out = out.getvalue()
 
     assert "Organizations with removed external IDs found: ch.unused" in out
-    assert "Obsolete organizations found: ch.bafu-copy" in out
+    assert "Obsolete organizations found: org_bafu-copy" in out
 
     assert Organization.objects.count() == 3
 
@@ -754,8 +754,8 @@ def test_command_cleans_organizations(client, dynamodb, db):
     out = out.getvalue()
 
     assert "Removing obsolete external ID ch.unused from organizations" in out
-    assert "Removing obsolete organization ch.bafu-copy" in out
-    assert "Removing obsolete organization ch.unused" in out
+    assert "Removing obsolete organization org_bafu-copy" in out
+    assert "Removing obsolete organization org_unused" in out
 
     assert Organization.objects.count() == 1
     assert Organization.objects.filter(organization_id="ch.bafu").first()
@@ -2363,7 +2363,7 @@ def test_command_creates_and_updates_contact(client, dynamodb, db):
     out = out.getvalue()
 
     assert (
-        "Existing contact ch.bafu (Air Pollution Control and Chemicals Division) for owner differs"
+        "Existing contact org_bafu (Air Pollution Control and Chemicals Division) for owner differs"
         in out
     )
 
@@ -2484,7 +2484,7 @@ def test_command_uses_contact_mapping(client, dynamodb, db):
     call_command("import_harvest_tables", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Existing contact ch.bafu (contact) for pointOfContact differs" in out
+    assert "Existing contact org_bafu (contact) for pointOfContact differs" in out
 
     ds.refresh_from_db()
     assert ds.legacy_contacts == [

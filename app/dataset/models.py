@@ -293,13 +293,10 @@ class DatasetToUnitManager(models.Manager):
     def get_queryset(self) -> QuerySet[DatasetToUnit]:
         return super().get_queryset().select_related("dataset", "unit")
 
-    def get_by_natural_key(
-        self, dataset_sgid: str, organization_sgid: str, unit_id: str, role: str
-    ) -> DatasetToUnit:
+    def get_by_natural_key(self, dataset_sgid: str, unit_sgid: str, role: str) -> DatasetToUnit:
         return self.get(
             dataset__sgid=dataset_sgid,
-            unit__organization__sgid=organization_sgid,
-            unit__unit_id=unit_id,
+            unit__sgid=unit_sgid,
             role=role,
         )
 

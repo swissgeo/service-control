@@ -52,32 +52,23 @@ class CognitoUserGroup(ABC):
 
 class OrganizationGroup(CognitoUserGroup):
     """
-    Cognito groups that relate to an organization have the prefix "O_".
+    Cognito groups that relate to an organization are named by the organization sgid, so no prefix
+    is needed.
     """
-
-    prefix = "O_"
 
     @property
     def name(self) -> str:
-        return f"{self.prefix}{self.resource_id}"
+        return self.resource_id
 
 
 class UnitGroup(CognitoUserGroup):
     """
-    Cognito groups that relate to a unit have the prefix "U_", as well as the organization_id as
-    part of the identifier to avoid name clashes between units of different organizations.
+    Cognito groups that relate to a unit are named by the unit sgid, so no prefix is needed.
     """
-
-    prefix = "U_"
-    organization_id: str
-
-    def __init__(self, identifier: str, organization_id: str) -> None:
-        super().__init__(identifier)
-        self.organization_id = organization_id
 
     @property
     def name(self) -> str:
-        return f"{self.prefix}{self.organization_id}_{self.resource_id}"
+        return self.resource_id
 
 
 @lru_cache(maxsize=1)

@@ -45,6 +45,7 @@ def fixture_unit(db, organization):
         )
         yield Unit.objects.create(
             organization=organization,
+            sgid="unt_bafu-fauna",
             unit_id="ch.bafu.fauna",
             name_de="Fauna",
             name_fr="Faune",

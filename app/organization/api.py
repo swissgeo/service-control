@@ -42,7 +42,6 @@ def create_organization(
     """
     return Organization.objects.create(
         sgid=organization_sgid_from_abbreviation(organization_in.abbreviation_translations.de),
-        organization_id=organization_in.id,
         name_de=organization_in.name_translations.de,
         name_fr=organization_in.name_translations.fr,
         name_en=organization_in.name_translations.en,
@@ -65,7 +64,7 @@ def create_organization(
 )
 def update_organization(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     organization_in: UpdateOrganizationSchema,
     lang: LanguageCode | None = None,
 ) -> Organization:
@@ -73,7 +72,7 @@ def update_organization(
     Update an organization.
     """
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     org.name_de = organization_in.name_translations.de
     org.name_fr = organization_in.name_translations.fr
     org.name_en = organization_in.name_translations.en
@@ -116,13 +115,13 @@ def organizations(
 )
 def organization(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     lang: LanguageCode | None = None,
 ) -> Organization:
     """
     Get details of an organization.
     """
-    return get_object_or_404(Organization, organization_id=organization_id)
+    return get_object_or_404(Organization, sgid=organization_sgid)
 
 
 @router.post(
@@ -134,17 +133,16 @@ def organization(
 )
 def create_unit(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     unit_in: CreateUnitSchema,
     lang: LanguageCode | None = None,
 ) -> Unit:
     """
     Create an organization unit.
     """
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     return Unit.objects.create(
         organization=org,
-        unit_id=unit_in.id,
         name_de=unit_in.name_translations.de,
         name_fr=unit_in.name_translations.fr,
         name_en=unit_in.name_translations.en,
@@ -162,8 +160,8 @@ def create_unit(
 )
 def update_unit(
     request: HttpRequest,
-    organization_id: str,
-    unit_id: str,
+    organization_sgid: str,
+    unit_sgid: str,
     unit_in: UpdateUnitSchema,
     lang: LanguageCode | None = None,
 ) -> Unit:
@@ -172,8 +170,8 @@ def update_unit(
     """
     unit = get_object_or_404(
         Unit,
-        organization__organization_id=organization_id,
-        unit_id=unit_id,
+        organization__sgid=organization_sgid,
+        sgid=unit_sgid,
     )
     unit.name_de = unit_in.name_translations.de
     unit.name_fr = unit_in.name_translations.fr
@@ -194,13 +192,13 @@ def update_unit(
 )
 def units(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     lang: LanguageCode | None = None,
 ) -> dict[str, Any]:
     """
     List all organization units for a given organization.
     """
-    models = Unit.objects.filter(organization__organization_id=organization_id).order_by("id")
+    models = Unit.objects.filter(organization__sgid=organization_sgid).order_by("id")
     return {"items": models}
 
 
@@ -213,8 +211,8 @@ def units(
 )
 def unit(
     request: HttpRequest,
-    organization_id: str,
-    unit_id: str,
+    organization_sgid: str,
+    unit_sgid: str,
     lang: LanguageCode | None = None,
 ) -> Unit:
     """
@@ -222,8 +220,8 @@ def unit(
     """
     return get_object_or_404(
         Unit,
-        organization__organization_id=organization_id,
-        unit_id=unit_id,
+        organization__sgid=organization_sgid,
+        sgid=unit_sgid,
     )
 
 
@@ -235,15 +233,15 @@ def unit(
 )
 def delete_unit(
     request: HttpRequest,
-    organization_id: str,
-    unit_id: str,
+    organization_sgid: str,
+    unit_sgid: str,
 ) -> None:
     """
     Delete an organization unit.
     """
     unit = get_object_or_404(
         Unit,
-        organization__organization_id=organization_id,
-        unit_id=unit_id,
+        organization__sgid=organization_sgid,
+        sgid=unit_sgid,
     )
     unit.delete()
