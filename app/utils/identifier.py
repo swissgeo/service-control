@@ -29,28 +29,13 @@ def normalize(value: str) -> str:
     return value.strip("-")
 
 
-def dataset_sgid_from_dataset_id(dataset_id: str, data_source: str) -> str:
-    """Creates the dataset sgid from a dataset ID.
-
-    Removes the organization prefix, but appends organizations postfixes for
-    - geodienste.ch broker datasets ("kgk")
-    - geodienste.ch waldreservate dataset ("kgk")
-    - geodienste.ch part datasets ("<canton>")
-
-    Normalizes the rest of the name.
-    """
-
-    provider = None
-    if data_source == "geodienste":
-        if dataset_id.startswith("ch.geodienste-"):
-            provider = dataset_id[len("ch.geodienste-") :].split(".")[0]  # noqa: PLC0207
-        elif not dataset_id.startswith("ch.kgk") or "waldreservate" in dataset_id:
-            provider = "kgk"
+def dataset_sgid_from_dataset_id(dataset_id: str) -> str:
+    """Creates the dataset sgid from a geoadmin/BOD dataset ID."""
 
     parts = dataset_id.split(".")
     body = ".".join(parts[2:]) if len(parts) > 2 else dataset_id  # noqa: PLR2004
     body = normalize(body)
-    return f"dat_{body}-{provider}" if provider else f"dat_{body}"
+    return f"dat_{body}"
 
 
 def distribution_sgid_from_dataset_sgid(dataset_sgid: str) -> str:

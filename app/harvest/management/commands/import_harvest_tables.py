@@ -457,7 +457,7 @@ class Command(CustomBaseCommand):
         )
         paginator = dynamodb_client.get_paginator("scan")
 
-        processed = set()
+        processed = {}
 
         ds_mappings = DatasetMapping.table()
         unit_mappings = DatasetToUnitMapping.table()
@@ -483,8 +483,7 @@ class Command(CustomBaseCommand):
                     continue
 
                 dataset_id = import_ds.dataset_id
-                processed.add(dataset_id)
-                Dataset.objects.remove_external_id(Dataset.DataSource.BOD_DATASET, dataset_id)
+                processed.setdefault(dataset_id, set())
 
                 # Create dataset
                 update = True
@@ -495,40 +494,49 @@ class Command(CustomBaseCommand):
                     self.print(f"Mapping found for dataset_id {dataset_id} : {ds}")
                     update = mapping.update if mapping else True
                 else:
-                    ds, created = Dataset.objects.get_or_create(
-                        dataset_id=dataset_id,
+                    datasets = Dataset.objects.filter(
+                        external_ids__contains=[{"id": dataset_id}],
                         data_source=Dataset.DataSource.BOD_DATASET,
-                        defaults={
-                            "sgid": dataset_sgid_from_dataset_id(
-                                dataset_id, Dataset.DataSource.BOD_DATASET
-                            ),
-                            "title_de": import_ds.title_de,
-                            "title_fr": import_ds.title_fr,
-                            "title_en": import_ds.title_en,
-                            "title_it": import_ds.title_it,
-                            "title_rm": import_ds.title_rm,
-                            "title_short_de": import_ds.title_short_de,
-                            "title_short_fr": import_ds.title_short_fr,
-                            "title_short_en": import_ds.title_short_en,
-                            "title_short_it": import_ds.title_short_it,
-                            "title_short_rm": import_ds.title_short_rm,
-                            "description_de": import_ds.description_de,
-                            "description_fr": import_ds.description_fr,
-                            "description_en": import_ds.description_en,
-                            "description_it": import_ds.description_it,
-                            "description_rm": import_ds.description_rm,
-                            "geocat_id": import_ds.geocat_id,
-                        },
-                    )
-                    if created:
+                    ).all()
+                    if not datasets:
+                        ds = Dataset.objects.create(
+                            sgid=dataset_sgid_from_dataset_id(dataset_id),
+                            data_source=Dataset.DataSource.BOD_DATASET,
+                            external_ids=[
+                                {"source": Dataset.DataSource.BOD_DATASET, "id": dataset_id}
+                            ],
+                            title_de=import_ds.title_de,
+                            title_fr=import_ds.title_fr,
+                            title_en=import_ds.title_en,
+                            title_it=import_ds.title_it,
+                            title_rm=import_ds.title_rm,
+                            title_short_de=import_ds.title_short_de,
+                            title_short_fr=import_ds.title_short_fr,
+                            title_short_en=import_ds.title_short_en,
+                            title_short_it=import_ds.title_short_it,
+                            title_short_rm=import_ds.title_short_rm,
+                            description_de=import_ds.description_de,
+                            description_fr=import_ds.description_fr,
+                            description_en=import_ds.description_en,
+                            description_it=import_ds.description_it,
+                            description_rm=import_ds.description_rm,
+                            geocat_id=import_ds.geocat_id,
+                        )
                         self.print(
                             f"Dataset with dataset_id {dataset_id} does not exist"
-                            " yet, creating a new one."
+                            f" yet, creating a new one: {ds}."
                         )
                         log_metrics["datasets.created"] += 1
                         update = False
+                    elif len(datasets) > 1:
+                        self.print_warning(
+                            f"More than one datasets found for dataset_id {dataset_id}"
+                        )
+                        ds = datasets[0]
                     else:
-                        self.print(f"Dataset with dataset_id {dataset_id} already exists")
+                        self.print(f"Dataset with dataset_id {dataset_id} already exists: {ds}")
+                        ds = datasets[0]
+                processed[dataset_id].add(ds)
 
                 # Update
                 if update:
@@ -556,12 +564,13 @@ class Command(CustomBaseCommand):
                             setattr(ds, target, new)
                             updated = True
                     if updated:
+                        ds.save()
                         log_metrics["datasets.updated"] += 1
 
                 # Handle attribution
                 if len(import_ds.attribution) > 1:
                     self.print_warning(
-                        f"Dataset {import_ds.dataset_id} has more than one attribution, "
+                        f"Dataset {ds} has more than one attribution, "
                         "only the first one will be used"
                     )
                 if len(import_ds.attribution) > 0:
@@ -573,14 +582,11 @@ class Command(CustomBaseCommand):
                         )
                     except Attribution.DoesNotExist:
                         self.print_warning(
-                            f"Dataset {import_ds.dataset_id} has attribution {_attribution} "
-                            "which does not exist"
+                            f"Dataset {ds} has attribution {_attribution} which does not exist"
                         )
                         attribution = None
                     ds.attribution = attribution
-
-                ds.add_external_id(Dataset.DataSource.BOD_DATASET, dataset_id)
-                ds.save()
+                    ds.save()
 
                 # Link unit
                 unit, _ = (
@@ -590,7 +596,7 @@ class Command(CustomBaseCommand):
                 )
                 if not unit:
                     if not import_ds.provider:
-                        self.print_warning(f"Dataset {dataset_id} has no provider")
+                        self.print_warning(f"Dataset {ds} has no provider")
                         continue
 
                     org_id = import_ds.provider[0]
@@ -605,11 +611,19 @@ class Command(CustomBaseCommand):
                 DatasetToUnit.objects.filter(dataset=ds, role=DatasetToUnit.Role.OWNER).delete()
                 DatasetToUnit.objects.create(dataset=ds, unit=unit, role=DatasetToUnit.Role.OWNER)
 
+        # Cleanup external IDs
+        for dataset_id, datasets in processed.items():
+            Dataset.objects.remove_external_id(Dataset.DataSource.BOD_DATASET, dataset_id)
+            for dataset in datasets:
+                dataset.refresh_from_db()
+                dataset.add_external_id(Dataset.DataSource.BOD_DATASET, dataset_id)
+                dataset.save()
+
         (
             log_metrics["datasets.removed"],
             log_metrics["datasets.obsolete"],
         ) = self.cleanup_objects(
-            Dataset, Dataset.DataSource.BOD_DATASET, processed, options["clean"]
+            Dataset, Dataset.DataSource.BOD_DATASET, set(processed), options["clean"]
         )
         self.print_success(f"Dataset import completed. Metrics: {log_metrics}")
 
@@ -710,15 +724,18 @@ class Command(CustomBaseCommand):
                     if mapping and not mapping.update:
                         continue
                 else:
-                    try:
-                        dataset = Dataset.objects.get(
-                            dataset_id=layer_id, data_source=Dataset.DataSource.BOD_DATASET
-                        )
-                    except Dataset.DoesNotExist:
+                    datasets = Dataset.objects.filter(
+                        external_ids__contains=[{"id": layer_id}],
+                        data_source=Dataset.DataSource.BOD_DATASET,
+                    ).all()
+                    if len(datasets) == 0:
                         self.print_warning(f"No Dataset found for layer_id {layer_id}")
                         continue
+                    if len(datasets) > 1:
+                        self.print_warning(f"More than one datasets found for layer_id {layer_id}")
+                    dataset = datasets[0]
 
-                processed.setdefault(dataset.dataset_id, {})
+                processed.setdefault(dataset.sgid, {})
 
                 # If the layertype is WMTS we create a WMTS and WMS distribution,
                 # if it's WMS only a WMS distribution
@@ -726,7 +743,7 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_wmts_distribution(
                         ljs, dataset, wmts_dataservice
                     )
-                    processed[dataset.dataset_id].setdefault(ExternalWMTSDistribution, set()).add(
+                    processed[dataset.sgid].setdefault(ExternalWMTSDistribution, set()).add(
                         ljs.layer_id
                     )
                     if created:
@@ -742,7 +759,7 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_wms_distribution(
                         ljs, dataset, wms_dataservice
                     )
-                    processed[dataset.dataset_id].setdefault(ExternalWMSDistribution, set()).add(
+                    processed[dataset.sgid].setdefault(ExternalWMSDistribution, set()).add(
                         ljs.layer_id
                     )
                     if created:
@@ -759,9 +776,9 @@ class Command(CustomBaseCommand):
 
                 if ljs.layertype == "geojson":
                     dist, created, updated = self.import_geojson_distribution(ljs, dataset)
-                    processed[dataset.dataset_id].setdefault(
-                        ExternalGeoJSONDistribution, set()
-                    ).add(ljs.layer_id)
+                    processed[dataset.sgid].setdefault(ExternalGeoJSONDistribution, set()).add(
+                        ljs.layer_id
+                    )
                     if created:
                         log_metrics["distributions.created.geojson"] += 1
                     if updated:
@@ -780,7 +797,7 @@ class Command(CustomBaseCommand):
                     dist, created, updated = self.import_api3features_distribution(
                         ljs, dataset, geoadminfeature_dataservice
                     )
-                    processed[dataset.dataset_id].setdefault(
+                    processed[dataset.sgid].setdefault(
                         ExternalGeoadminFeaturesDistribution, set()
                     ).add(ljs.layer_id)
                     if created:
@@ -788,8 +805,8 @@ class Command(CustomBaseCommand):
                     if updated:
                         log_metrics["distributions.updated.api3feature"] += 1
 
-        for dataset_id, types in processed.items():
-            dataset = Dataset.objects.get(dataset_id=dataset_id)
+        for sgid, types in processed.items():
+            dataset = Dataset.objects.get(sgid=sgid)
 
             obsolete_types = dataset.distribution_set.not_instance_of(*types).filter(
                 data_source=Distribution.DataSource.BOD_LAYERS_JS
@@ -1055,7 +1072,7 @@ class Command(CustomBaseCommand):
         return dist, created, updated
 
     # ##########################################################################
-    def import_concepts(self, *args: Any, **options: Any) -> None:  # noqa: ARG002
+    def import_concepts(self, *args: Any, **options: Any) -> None:  # noqa: ARG002, C901
         """Imports concepts from the harvest table.
 
         Processes all datasets that:
@@ -1088,25 +1105,35 @@ class Command(CustomBaseCommand):
 
         query = Dataset.objects.filter(data_source=Dataset.DataSource.BOD_DATASET)
         for dataset in query.iterator():
-            self.print(f"Processing {dataset.dataset_id}")
+            self.print(f"Processing {dataset}")
             log_metrics["concepts.datasets_processed"] += 1
+
+            dataset_ids = [
+                entry["id"]
+                for entry in dataset.external_ids
+                if entry["source"] == Dataset.DataSource.BOD_DATASET
+            ]
+            if len(dataset_ids) == 0:
+                self.print_warning(f"Dataset {dataset} has no external id")
+                continue
+            if len(dataset_ids) > 1:
+                self.print_warning(f"Dataset {dataset} has multiple external ids, using the first")
+            dataset_id = dataset_ids[0]
 
             response = dynamodb_client.get_item(
                 TableName=f"harvest-keywords-{options['target_env']}",
-                Key={"dataset_id": {"S": dataset.dataset_id}},
+                Key={"dataset_id": {"S": dataset_id}},
             )
             item = response.get("Item")
 
             if not item:
-                self.print("Dataset %s has no keyword harvest table entry", dataset.dataset_id)
+                self.print(f"Dataset {dataset} has no keyword harvest table entry")
                 continue
 
             try:
                 keywords = KeywordList.from_dynamodb_item(item)
             except ParsingError as e:
-                self.print_error(
-                    "Failed to parse keyword list for dataset %s: %s", dataset.dataset_id, e
-                )
+                self.print_error("Failed to parse keyword list for dataset %s: %s", dataset, e)
                 continue
 
             concepts = set()
@@ -1147,7 +1174,7 @@ class Command(CustomBaseCommand):
         self.print_success(f"Concept import completed. Metrics: {log_metrics}")
 
     # ##########################################################################
-    def import_contacts(self, *args: Any, **options: Any) -> None:  # noqa: ARG002, C901
+    def import_contacts(self, *args: Any, **options: Any) -> None:  # noqa: ARG002, C901, PLR0912, PLR0915
         """Imports contacts from the harvest table.
 
         Processes all datasets that:
@@ -1185,25 +1212,35 @@ class Command(CustomBaseCommand):
 
         query = Dataset.objects.filter(data_source=Dataset.DataSource.BOD_DATASET)
         for dataset in query.iterator():
-            self.print(f"Processing {dataset.dataset_id}")
+            self.print(f"Processing {dataset}")
             log_metrics["contacts.datasets_processed"] += 1
+
+            dataset_ids = [
+                entry["id"]
+                for entry in dataset.external_ids
+                if entry["source"] == Dataset.DataSource.BOD_DATASET
+            ]
+            if len(dataset_ids) == 0:
+                self.print_warning(f"Dataset {dataset} has no external id")
+                continue
+            if len(dataset_ids) > 1:
+                self.print_warning(f"Dataset {dataset} has multiple external ids, using the first")
+            dataset_id = dataset_ids[0]
 
             response = dynamodb_client.get_item(
                 TableName=f"harvest-contacts-{options['target_env']}",
-                Key={"dataset_id": {"S": dataset.dataset_id}},
+                Key={"dataset_id": {"S": dataset_id}},
             )
             item = response.get("Item")
 
             if not item:
-                self.print("Dataset %s has no contact harvest table entry", dataset.dataset_id)
+                self.print(f"Dataset {dataset} has no contact harvest table entry")
                 continue
 
             try:
                 item_contacts = ContactList.from_dynamodb_item(item)
             except ParsingError as e:
-                self.print_error(
-                    "Failed to parse contact list for dataset %s: %s", dataset.dataset_id, e
-                )
+                self.print_error("Failed to parse contact list for dataset %s: %s", dataset, e)
                 continue
 
             dataset.legacy_contacts = item_contacts.model_dump().get("contacts")
@@ -1231,9 +1268,7 @@ class Command(CustomBaseCommand):
                         f"{item_contact.contact_country}"
                     )
 
-                contact, _ = (
-                    mappings[role].match(dataset.dataset_id) if role in mappings else (None, None)
-                )
+                contact, _ = mappings[role].match(dataset_id) if role in mappings else (None, None)
                 if not contact:
                     organization = self.find_organization(
                         abbreviation_de=item_contact.org_acronym_de,

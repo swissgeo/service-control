@@ -1353,16 +1353,14 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.kgk.av does not exist yet, creating a new one" in out
-    assert (
-        "Dataset with dataset_id ch.geodienste-lu.av does not exist yet, creating a new one" in out
-    )
-    assert "Adding relationship 'ch.geodienste-lu.av is a part of ch.kgk.av'" in out
-    assert "Setting attribution ch.kgk for ch.kgk.av" in out
+    assert "Dataset with external_id KGK.av does not exist yet, creating a new one" in out
+    assert "Dataset with external_id LU.av does not exist yet, creating a new one" in out
+    assert "Adding relationship 'dat_av-lu is a part of dat_av'" in out
+    assert "Setting attribution ch.kgk for dat_av" in out
 
     assert Dataset.objects.count() == 2
 
-    aggregate = Dataset.objects.get(dataset_id="ch.kgk.av")
+    aggregate = Dataset.objects.get(sgid="dat_av")
     assert aggregate.data_source == Dataset.DataSource.GEODIENSTE
     assert aggregate.external_ids == [{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.av"}]
     assert aggregate.sgid == "dat_av"
@@ -1434,7 +1432,7 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
     ]
     assert aggregate.attribution == attribution
 
-    part = Dataset.objects.get(dataset_id="ch.geodienste-lu.av")
+    part = Dataset.objects.get(sgid="dat_av-lu")
     assert part.data_source == Dataset.DataSource.GEODIENSTE
     assert part.external_ids == [{"source": Dataset.DataSource.GEODIENSTE, "id": "LU.av"}]
     assert part.sgid == "dat_av-lu"
@@ -1465,8 +1463,8 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.kgk.av already exists" in out
-    assert "Dataset with dataset_id ch.geodienste-lu.av already exists" in out
+    assert "Dataset with external_id KGK.av already exists" in out
+    assert "Dataset with external_id LU.av already exists" in out
 
 
 @patch("organization.models.Client")
@@ -1579,14 +1577,14 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.bfe.thermische_netze does not exist yet" in out
-    assert "Creating dataset unit ch.bfe (default) as owner in ch.bfe.thermische_netze" in out
-    assert "Creating dataset unit ch.kgk (default) as maintainer in ch.bfe.thermische_netze" in out
-    assert "Setting attribution ch.bfe for ch.bfe.thermische_netze" in out
+    assert "Dataset with external_id BFE.thermische_netze does not exist yet" in out
+    assert "Creating dataset unit ch.bfe (default) as owner in dat_thermische-netze-kgk" in out
+    assert "Creating dataset unit ch.kgk (default) as maintainer in dat_thermische-netze-kgk" in out
+    assert "Setting attribution ch.bfe for dat_thermische-netze-kgk" in out
 
     assert Dataset.objects.count() == 1
 
-    dataset = Dataset.objects.get(dataset_id="ch.bfe.thermische_netze")
+    dataset = Dataset.objects.get(sgid="dat_thermische-netze-kgk")
     assert dataset.data_source == Dataset.DataSource.GEODIENSTE
     assert dataset.external_ids == [
         {"source": Dataset.DataSource.GEODIENSTE, "id": "BFE.thermische_netze"}
@@ -1658,16 +1656,15 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.bfe.thermische_netze already exists" in out
-    assert "Dataset unit ch.bfe (default) as owner in ch.bfe.thermische_netze already" in out
-    assert "Dataset unit ch.kgk (default) as maintainer in ch.bfe.thermische_netze already" in out
+    assert "Dataset with external_id BFE.thermische_netze already exists" in out
+    assert "Dataset unit ch.bfe (default) as owner in dat_thermische-netze-kgk already" in out
+    assert "Dataset unit ch.kgk (default) as maintainer in dat_thermische-netze-kgk already" in out
 
 
 @patch("harvest.management.commands.import_geodienste.get", name="get")
 def test_command_updates_datasets(mock, db):  # noqa: PLR0915
     aggregate = Dataset(
         sgid="dat_av-kgk",
-        dataset_id="ch.kgk.av",
         data_source=Dataset.DataSource.GEODIENSTE,
         external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.av"}],
         description_de="Abstract DE",
@@ -1687,7 +1684,6 @@ def test_command_updates_datasets(mock, db):  # noqa: PLR0915
 
     part = Dataset(
         sgid="dat_av-lu",
-        dataset_id="ch.geodienste-lu.av",
         data_source=Dataset.DataSource.GEODIENSTE,
         external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "LU.av"}],
         description_de="Abstract DE",
@@ -1762,11 +1758,11 @@ def test_command_updates_datasets(mock, db):  # noqa: PLR0915
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.kgk.av already exists" in out
-    assert "Dataset with dataset_id ch.geodienste-lu.av already exists" in out
-    assert "Dataset with dataset_id ch.kgk.av changed, updating" in out
-    assert "Dataset with dataset_id ch.geodienste-lu.av changed, updating" in out
-    assert "Adding relationship 'ch.geodienste-lu.av is a part of ch.kgk.av'" in out
+    assert "Dataset with external_id KGK.av already exists" in out
+    assert "Dataset with external_id LU.av already exists" in out
+    assert "Dataset dat_av-kgk changed, updating" in out
+    assert "Dataset dat_av-lu changed, updating" in out
+    assert "Adding relationship 'dat_av-lu is a part of dat_av-kgk'" in out
 
     aggregate.refresh_from_db()
     assert aggregate.data_source == Dataset.DataSource.GEODIENSTE
@@ -1787,7 +1783,6 @@ def test_command_updates_datasets(mock, db):  # noqa: PLR0915
     part.refresh_from_db()
     assert part.data_source == Dataset.DataSource.GEODIENSTE
     assert part.external_ids == [{"source": Dataset.DataSource.GEODIENSTE, "id": "LU.av"}]
-    assert part.dataset_id == "ch.geodienste-lu.av"
     assert part.description_de == "Abstract DE"
     assert part.description_en == "Abstract DE"
     assert part.description_fr == "Abstract FR"
@@ -1822,7 +1817,6 @@ def test_command_updates_datasets(mock, db):  # noqa: PLR0915
 def test_command_uses_dataset_mapping(mock, db):
     aggregate = Dataset(
         sgid="dat_av-kgk-cgc",
-        dataset_id="ch.kgk-cgc.av",
         data_source=Dataset.DataSource.USER_INPUT,
         external_ids=[],
         description_de="x",
@@ -1841,7 +1835,6 @@ def test_command_uses_dataset_mapping(mock, db):
 
     part = Dataset(
         sgid="dat_av-rawi",
-        dataset_id="ch.rawi.av",
         data_source=Dataset.DataSource.USER_INPUT,
         external_ids=[],
         description_de="x",
@@ -1858,13 +1851,9 @@ def test_command_uses_dataset_mapping(mock, db):
     )
     part.save()
 
-    aggregate_mapping = DatasetMapping(
-        dataset_id_prefix="ch.kgk.av", dataset_id="ch.kgk-cgc.av", update=False
-    )
+    aggregate_mapping = DatasetMapping(prefix="KGK.av", sgid="dat_av-kgk-cgc", update=False)
     aggregate_mapping.save()
-    part_mapping = DatasetMapping(
-        dataset_id_prefix="ch.geodienste-lu.av", dataset_id="ch.rawi.av", update=False
-    )
+    part_mapping = DatasetMapping(prefix="LU.av", sgid="dat_av-rawi", update=False)
     part_mapping.save()
 
     meta_data = {
@@ -1924,8 +1913,8 @@ def test_command_uses_dataset_mapping(mock, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset mapping found for dataset_id ch.kgk.av: ch.kgk-cgc.av" in out
-    assert "Dataset mapping found for dataset_id ch.geodienste-lu.av: ch.rawi.av" in out
+    assert "Dataset mapping found for external_id KGK.av: dat_av-kgk-cgc" in out
+    assert "Dataset mapping found for external_id LU.av: dat_av-rawi" in out
 
     aggregate.refresh_from_db()
     assert aggregate.title_de == "x"
@@ -1945,10 +1934,10 @@ def test_command_uses_dataset_mapping(mock, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset mapping found for dataset_id ch.kgk.av: ch.kgk-cgc.av" in out
-    assert "Dataset mapping found for dataset_id ch.geodienste-lu.av: ch.rawi.av" in out
-    assert "Dataset with dataset_id ch.kgk.av changed, updating" in out
-    assert "Dataset with dataset_id ch.geodienste-lu.av changed, updating" in out
+    assert "Dataset mapping found for external_id KGK.av: dat_av-kgk-cgc" in out
+    assert "Dataset mapping found for external_id LU.av: dat_av-rawi" in out
+    assert "Dataset dat_av-kgk-cgc changed, updating" in out
+    assert "Dataset dat_av-rawi changed, updating" in out
 
     aggregate.refresh_from_db()
     assert aggregate.data_source == Dataset.DataSource.USER_INPUT
@@ -1967,7 +1956,6 @@ def test_command_uses_dataset_mapping(mock, db):
 def test_command_cleans_datasets(mock, db):
     Dataset(
         sgid="dat_obsolete",
-        dataset_id="obsolete",
         data_source=Dataset.DataSource.GEODIENSTE,
         external_ids=[],
         description_de="Obsolete",
@@ -1979,7 +1967,6 @@ def test_command_cleans_datasets(mock, db):
     ).save()
     Dataset(
         sgid="dat_removed",
-        dataset_id="removed",
         data_source=Dataset.DataSource.GEODIENSTE,
         external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.removed"}],
         description_de="Removed",
@@ -2045,7 +2032,7 @@ def test_command_cleans_datasets(mock, db):
     out = out.getvalue()
 
     assert "Datasets with removed external IDs found: KGK.removed" in out
-    assert "Obsolete datasets found: obsolete" in out
+    assert "Obsolete datasets found: dat_obsolete" in out
 
     assert Dataset.objects.count() == 4
 
@@ -2057,8 +2044,8 @@ def test_command_cleans_datasets(mock, db):
     out = out.getvalue()
 
     assert "Removing obsolete external ID KGK.removed from datasets" in out
-    assert "Removing obsolete dataset obsolete" in out
-    assert "Removing obsolete dataset removed" in out
+    assert "Removing obsolete dataset dat_obsolete" in out
+    assert "Removing obsolete dataset dat_removed" in out
 
     assert Dataset.objects.count() == 2
 
@@ -2171,19 +2158,16 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Creating dataset unit ch.kgk (default) as owner in ch.kgk.av" in out
-    assert (
-        "Creating dataset unit ch.geodienste-lu (default) as maintainer in ch.geodienste-lu.av"
-        in out
-    )
+    assert "Creating dataset unit ch.kgk (default) as owner in dat_av" in out
+    assert "Creating dataset unit ch.geodienste-lu (default) as maintainer in dat_av-lu" in out
 
     dataset_unit = org_aggregate.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.OWNER
-    assert dataset_unit.dataset.dataset_id == "ch.kgk.av"
+    assert dataset_unit.dataset.sgid == "dat_av"
 
     dataset_unit = org_part.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.MAINTAINER
-    assert dataset_unit.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_unit.dataset.sgid == "dat_av-lu"
 
     # ------
     # Rerun
@@ -2192,16 +2176,15 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset unit ch.kgk (default) as owner in ch.kgk.av already exists" in out
+    assert "Dataset unit ch.kgk (default) as owner in dat_av already exists" in out
     assert (
-        "Dataset unit ch.geodienste-lu (default) as maintainer in ch.geodienste-lu.av already "
-        "exists" in out
+        "Dataset unit ch.geodienste-lu (default) as maintainer in dat_av-lu already exists" in out
     )
 
     # ------
     # Update
     # ------
-    dataset = Dataset.objects.get(dataset_id="ch.geodienste-lu.av")
+    dataset = Dataset.objects.get(sgid="dat_av")
     unit = org_aggregate.unit_set.get()
     DatasetToUnit(dataset=dataset, unit=unit, role=DatasetToUnit.Role.MAINTAINER).save()
     DatasetToUnit(dataset=dataset, unit=unit, role=DatasetToUnit.Role.OWNER).save()
@@ -2210,10 +2193,7 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert (
-        "Removing obsolete dataset unit ch.kgk (default) as maintainer in ch.geodienste-lu.av"
-        in out
-    )
+    assert "Removing obsolete dataset unit ch.kgk (default) as maintainer in dat_av" in out
 
     assert dataset.dataset_units.count() == 2
 
@@ -2308,16 +2288,16 @@ def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
 
     assert "Mapping found for provider_id KGK: ch.kgk-cgc" in out
     assert "Mapping found for provider_id LU: ch.rawi" in out
-    assert "Creating dataset unit ch.kgk-cgc (default) as owner in ch.kgk.av" in out
-    assert "Creating dataset unit ch.rawi (default) as maintainer in ch.geodienste-lu.av" in out
+    assert "Creating dataset unit ch.kgk-cgc (default) as owner in dat_av" in out
+    assert "Creating dataset unit ch.rawi (default) as maintainer in dat_av-lu" in out
 
     dataset_unit = org_aggregate.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.OWNER
-    assert dataset_unit.dataset.dataset_id == "ch.kgk.av"
+    assert dataset_unit.dataset.sgid == "dat_av"
 
     dataset_unit = org_part.unit_set.get().dataset_units.get()
     assert dataset_unit.role == DatasetToUnit.Role.MAINTAINER
-    assert dataset_unit.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_unit.dataset.sgid == "dat_av-lu"
 
 
 @patch("organization.models.Client")
@@ -2435,26 +2415,26 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     )
 
     DatasetToUnitMapping(
-        dataset_id_prefix="ch.kgk.av",
+        prefix="KGK.av",
         organization_id="ch.kgk-cgc",
         unit_id="aggregate",
         role=DatasetToUnit.Role.OWNER,
     ).save()
     DatasetToUnitMapping(
-        dataset_id_prefix="ch.geodienste-lu.av",
+        prefix="LU.av",
         organization_id="ch.rawi",
         unit_id="part",
         role=DatasetToUnit.Role.MAINTAINER,
     ).save()
 
     DatasetToUnitMapping(
-        dataset_id_prefix="ch.bfe.thermische_netze",
+        prefix="BFE.thermische_netze",
         organization_id="ch.kgk-cgc",
         unit_id="aggregate",
         role=DatasetToUnit.Role.OWNER,
     ).save()
     DatasetToUnitMapping(
-        dataset_id_prefix="ch.bfe.thermische_netze",
+        prefix="BFE.thermische_netze",
         organization_id="ch.rawi",
         unit_id="part",
         role=DatasetToUnit.Role.MAINTAINER,
@@ -2464,19 +2444,19 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "dataset_id ch.bfe.thermische_netze and role owner: aggregate of ch.kgk-cgc" in out
-    assert "dataset_id ch.geodienste-lu.av and role maintainer: part of ch.rawi" in out
-    assert "dataset_id ch.bfe.thermische_netze and role owner: aggregate of ch.kgk-cgc" in out
-    assert "dataset_id ch.bfe.thermische_netze and role maintainer: part of ch.rawi" in out
+    assert "external_id KGK.av and role owner: aggregate of ch.kgk-cgc" in out
+    assert "external_id LU.av and role maintainer: part of ch.rawi" in out
+    assert "external_id BFE.thermische_netze and role owner: aggregate of ch.kgk-cgc" in out
+    assert "external_id BFE.thermische_netze and role maintainer: part of ch.rawi" in out
 
-    assert {(du.role, du.dataset.dataset_id) for du in unit_aggregate.dataset_units.all()} == {
-        ("owner", "ch.bfe.thermische_netze"),
-        ("owner", "ch.kgk.av"),
+    assert {(du.role, du.dataset.sgid) for du in unit_aggregate.dataset_units.all()} == {
+        ("owner", "dat_thermische-netze-kgk"),
+        ("owner", "dat_av"),
     }
 
-    assert {(du.role, du.dataset.dataset_id) for du in unit_part.dataset_units.all()} == {
-        ("maintainer", "ch.geodienste-lu.av"),
-        ("maintainer", "ch.bfe.thermische_netze"),
+    assert {(du.role, du.dataset.sgid) for du in unit_part.dataset_units.all()} == {
+        ("maintainer", "dat_av-lu"),
+        ("maintainer", "dat_thermische-netze-kgk"),
     }
 
 
@@ -2599,25 +2579,21 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Creating dataset contact ch.kgk (kgk) as pointOfContact in ch.kgk.av" in out
-    assert (
-        "Creating dataset contact ch.geodienste-lu (LU.av) as owner in ch.geodienste-lu.av" in out
-    )
-    assert (
-        "Creating dataset contact ch.geodienste-lu (LU) as custodian in ch.geodienste-lu.av" in out
-    )
+    assert "Creating dataset contact ch.kgk (kgk) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu" in out
+    assert "Creating dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu" in out
 
     dataset_contact = contact_aggregate.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT
-    assert dataset_contact.dataset.dataset_id == "ch.kgk.av"
+    assert dataset_contact.dataset.sgid == "dat_av"
 
     dataset_contact = contact_part_org.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.CUSTODIAN
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
     dataset_contact = contact_part_specialist.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.OWNER
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
     # ------
     # Update
@@ -2637,30 +2613,24 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Removing obsolete dataset contact ch.kgk (kgk) as pointOfContact in ch.kgk.av" in out
-    assert "Creating dataset contact ch.kgk (kgk_new) as pointOfContact in ch.kgk.av" in out
-    assert (
-        "Dataset contact ch.geodienste-lu (LU.av) as owner in ch.geodienste-lu.av already exists"
-        in out
-    )
-    assert (
-        "Dataset contact ch.geodienste-lu (LU) as custodian in ch.geodienste-lu.av already exists"
-        in out
-    )
+    assert "Removing obsolete dataset contact ch.kgk (kgk) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact ch.kgk (kgk_new) as pointOfContact in dat_av" in out
+    assert "Dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu already exists" in out
+    assert "Dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu already exists" in out
 
     assert contact_aggregate.dataset_contacts.first() is None
 
     dataset_contact = contact_aggregate_new.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT
-    assert dataset_contact.dataset.dataset_id == "ch.kgk.av"
+    assert dataset_contact.dataset.sgid == "dat_av"
 
     dataset_contact = contact_part_org.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.CUSTODIAN
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
     dataset_contact = contact_part_specialist.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.OWNER
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
 
 @patch("organization.models.Client")
@@ -2715,19 +2685,19 @@ def test_command_uses_contact_mappings(mock, client, db):
     contact_part_specialist.save()
 
     DatasetToContactMapping(
-        dataset_id_prefix="ch.kgk.av",
+        prefix="KGK.av",
         role=DatasetToContact.Role.POINT_OF_CONTACT,
         organization_id="ch.kgk",
         contact_name_en="KGK",
     ).save()
     DatasetToContactMapping(
-        dataset_id_prefix="ch.geodienste-lu.av",
+        prefix="LU.av",
         role=DatasetToContact.Role.CUSTODIAN,
         organization_id="ch.geodienste-lu",
         contact_name_en="LU",
     ).save()
     DatasetToContactMapping(
-        dataset_id_prefix="ch.geodienste-lu.av",
+        prefix="LU.av",
         role=DatasetToContact.Role.OWNER,
         organization_id="ch.geodienste-lu",
         contact_name_en="LU.av",
@@ -2787,37 +2757,24 @@ def test_command_uses_contact_mappings(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert (
-        "Contact mapping found for dataset_id ch.kgk.av and role pointOfContact: ch.kgk (KGK)"
-        in out
-    )
-    assert (
-        "Contact mapping found for dataset_id ch.geodienste-lu.av and role owner: "
-        "ch.geodienste-lu (LU.av)" in out
-    )
-    assert (
-        "Contact mapping found for dataset_id ch.geodienste-lu.av and role custodian: "
-        "ch.geodienste-lu (LU)" in out
-    )
-    assert "Creating dataset contact ch.kgk (KGK) as pointOfContact in ch.kgk.av" in out
-    assert (
-        "Creating dataset contact ch.geodienste-lu (LU.av) as owner in ch.geodienste-lu.av" in out
-    )
-    assert (
-        "Creating dataset contact ch.geodienste-lu (LU) as custodian in ch.geodienste-lu.av" in out
-    )
+    assert "external_id KGK.av and role pointOfContact: ch.kgk (KGK)" in out
+    assert "external_id LU.av and role owner: ch.geodienste-lu (LU.av)" in out
+    assert "external_id LU.av and role custodian: ch.geodienste-lu (LU)" in out
+    assert "Creating dataset contact ch.kgk (KGK) as pointOfContact in dat_av" in out
+    assert "Creating dataset contact ch.geodienste-lu (LU.av) as owner in dat_av-lu" in out
+    assert "Creating dataset contact ch.geodienste-lu (LU) as custodian in dat_av-lu" in out
 
     dataset_contact = contact_aggregate.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT
-    assert dataset_contact.dataset.dataset_id == "ch.kgk.av"
+    assert dataset_contact.dataset.sgid == "dat_av"
 
     dataset_contact = contact_part_org.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.CUSTODIAN
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
     dataset_contact = contact_part_specialist.dataset_contacts.get()
     assert dataset_contact.role == DatasetToContact.Role.OWNER
-    assert dataset_contact.dataset.dataset_id == "ch.geodienste-lu.av"
+    assert dataset_contact.dataset.sgid == "dat_av-lu"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2838,26 +2795,28 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
 
     aggregate_dataset = Dataset(
         sgid="dat_av-kgk",
-        dataset_id="ch.kgk.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.av"}],
     )
     aggregate_dataset.save()
     aggregate_dataset.concepts.add(concept)
 
     part_dataset = Dataset(
         sgid="dat_av-lu",
-        dataset_id="ch.geodienste-lu.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "LU.av"}],
     )
     part_dataset.save()
     part_dataset.concepts.add(concept)
@@ -2974,7 +2933,6 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
 def test_command_use_mapping_for_concepts(rdf, mock, client, db):
     aggregate_dataset = Dataset(
         sgid="dat_av-kgk-cgc",
-        dataset_id="ch.kgk-cgc.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
@@ -2986,7 +2944,6 @@ def test_command_use_mapping_for_concepts(rdf, mock, client, db):
 
     part_dataset = Dataset(
         sgid="dat_av-rawi",
-        dataset_id="ch.rawi.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
@@ -2996,14 +2953,10 @@ def test_command_use_mapping_for_concepts(rdf, mock, client, db):
     )
     part_dataset.save()
 
-    aggregate_mapping = DatasetMapping(
-        dataset_id_prefix="ch.kgk.av", dataset_id="ch.kgk-cgc.av", update=False
-    )
+    aggregate_mapping = DatasetMapping(prefix="KGK.av", sgid="dat_av-kgk-cgc", update=False)
     aggregate_mapping.save()
 
-    part_mapping = DatasetMapping(
-        dataset_id_prefix="ch.geodienste-lu.av", dataset_id="ch.rawi.av", update=False
-    )
+    part_mapping = DatasetMapping(prefix="LU.av", sgid="dat_av-rawi", update=False)
     part_mapping.save()
 
     mock.side_effect = api_response(
@@ -3059,8 +3012,8 @@ def test_command_use_mapping_for_concepts(rdf, mock, client, db):
     call_command("import_geodienste", concepts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset mapping found for dataset_id ch.kgk.av: ch.kgk-cgc.av" in out
-    assert "Dataset mapping found for dataset_id ch.geodienste-lu.av: ch.rawi.av" in out
+    assert "Dataset mapping found for external_id KGK.av: dat_av-kgk-cgc" in out
+    assert "Dataset mapping found for external_id LU.av: dat_av-rawi" in out
 
     assert aggregate_dataset.concepts.count() == 0
     assert part_dataset.concepts.count() == 0
@@ -3092,13 +3045,14 @@ def test_command_use_mapping_for_concepts(rdf, mock, client, db):
 def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR0915
     dataset = Dataset(
         sgid="dat_fixpunkte",
-        dataset_id="ch.kgk.fixpunkte",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.fixpunkte"}],
     )
     dataset.save()
 
@@ -3172,10 +3126,10 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert "WMS distribution with external ID data" in out
     assert "WMS distribution with external ID availability" in out
     assert "STAC distribution with external ID fixpunkte" in out
-    assert "as preferred de distribution for dataset ch.kgk.fixpunkte" in out
-    assert "as preferred fr distribution for dataset ch.kgk.fixpunkte" in out
-    assert "as preferred it distribution for dataset ch.kgk.fixpunkte" in out
-    assert "as preferred en distribution for dataset ch.kgk.fixpunkte" in out
+    assert "as preferred de distribution for dataset dat_fixpunkte" in out
+    assert "as preferred fr distribution for dataset dat_fixpunkte" in out
+    assert "as preferred it distribution for dataset dat_fixpunkte" in out
+    assert "as preferred en distribution for dataset dat_fixpunkte" in out
 
     # Dataservice: Data
     dataservice_data = Dataservice.objects.get(sgid="srv_wms-geodienste-fixpunkte")
@@ -3377,12 +3331,12 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
     assert "srv_wms-geodienste-fixpunkte already exists" in out
     assert "srv_wms-geodienste-fixpunkte changed" in out
     assert "srv_wms-geodienste-fixpunkte-availability already exists" in out
-    assert "daten for dataset ch.kgk.fixpunkte already exists" in out
-    assert "donnees for dataset ch.kgk.fixpunkte already exists" in out
-    assert "dati for dataset ch.kgk.fixpunkte already exists" in out
-    assert "data for dataset ch.kgk.fixpunkte already exists" in out
-    assert "availability for dataset ch.kgk.fixpunkte already exists" in out
-    assert "fixpunkte for dataset ch.kgk.fixpunkte already exists" in out
+    assert "daten for dataset dat_fixpunkte already exists" in out
+    assert "donnees for dataset dat_fixpunkte already exists" in out
+    assert "dati for dataset dat_fixpunkte already exists" in out
+    assert "data for dataset dat_fixpunkte already exists" in out
+    assert "availability for dataset dat_fixpunkte already exists" in out
+    assert "fixpunkte for dataset dat_fixpunkte already exists" in out
     assert f"{distribution_data_de} changed" in out
     assert f"{distribution_stac} changed" in out
 
@@ -3412,13 +3366,14 @@ def test_command_creates_updates_distributions(mock, client, db):  # noqa: PLR09
 def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR0915
     dataset = Dataset(
         sgid="dat_thermische-netze",
-        dataset_id="ch.bfe.thermische_netze",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "BFE.thermische_netze"}],
     )
     dataset.save()
 
@@ -3492,11 +3447,11 @@ def test_command_creates_broker_distributions(mock, client, db):  # noqa: PLR091
     assert "WMS distribution with external ID dati" in out
     assert "WMS distribution with external ID donnees" in out
     assert "STAC distribution with external ID thermische_netze" in out
-    assert "fr distribution for dataset ch.bfe.thermische_netze" in out
-    assert "en distribution for dataset ch.bfe.thermische_netze" in out
-    assert "de distribution for dataset ch.bfe.thermische_netze" in out
-    assert "rm distribution for dataset ch.bfe.thermische_netze" in out
-    assert "it distribution for dataset ch.bfe.thermische_netze" in out
+    assert "fr distribution for dataset dat_thermische-netze" in out
+    assert "en distribution for dataset dat_thermische-netze" in out
+    assert "de distribution for dataset dat_thermische-netze" in out
+    assert "rm distribution for dataset dat_thermische-netze" in out
+    assert "it distribution for dataset dat_thermische-netze" in out
 
     # Dataservice: Data
     dataservice_data = Dataservice.objects.get(sgid="srv_wms-geodienste-thermische-netze")
@@ -3686,13 +3641,14 @@ def test_command_creates_distributions_title_from_wms(mock, client, db):
 
     dataset = Dataset(
         sgid="dat_fixpunkte",
-        dataset_id="ch.kgk.fixpunkte",
         description_de="x",
         description_en="x",
         description_fr="x",
         title_de="x",
         title_en="x",
         title_fr="x",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.fixpunkte"}],
     )
     dataset.save()
 
@@ -3796,10 +3752,10 @@ def test_command_creates_distributions_title_from_wms(mock, client, db):
     call_command("import_geodienste", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "fixpunkte for dataset ch.kgk.fixpunkte" in out
-    assert "points_fixes for dataset ch.kgk.fixpunkte" in out
-    assert "punti_fissi for dataset ch.kgk.fixpunkte" in out
-    assert "control_points for dataset ch.kgk.fixpunkte" in out
+    assert "fixpunkte for dataset dat_fixpunkte" in out
+    assert "points_fixes for dataset dat_fixpunkte" in out
+    assert "punti_fissi for dataset dat_fixpunkte" in out
+    assert "control_points for dataset dat_fixpunkte" in out
 
     for external_id in ("fixpunkte", "points_fixes", "punti_fissi", "control_points"):
         distribution = ExternalWMSDistribution.objects.get(
@@ -3822,13 +3778,14 @@ def test_command_creates_distributions_title_from_wms(mock, client, db):
 def test_command_cleans_distributions(mock, client, db):
     dataset = Dataset(
         sgid="dat_av-kgk",
-        dataset_id="ch.kgk.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.av"}],
     )
     dataset.save()
 
@@ -3971,17 +3928,17 @@ def test_command_cleans_distributions(mock, client, db):
 def test_command_uses_dataset_mapping_for_distributions(mock, client, db):
     Dataset(
         sgid="dat_av-kgk",
-        dataset_id="ch.kgk.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
         title_de="Title DE",
         title_en="Title EN",
         title_fr="Title FR",
+        data_source=Dataset.DataSource.GEODIENSTE,
+        external_ids=[{"source": Dataset.DataSource.GEODIENSTE, "id": "KGK.av"}],
     ).save()
     dataset = Dataset(
         sgid="dat_av-kgk-cgc",
-        dataset_id="ch.kgk-cgc.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
@@ -3991,7 +3948,7 @@ def test_command_uses_dataset_mapping_for_distributions(mock, client, db):
     )
     dataset.save()
 
-    DatasetMapping(dataset_id_prefix="ch.kgk.av", dataset_id="ch.kgk-cgc.av").save()
+    DatasetMapping(prefix="KGK.av", sgid="dat_av-kgk-cgc").save()
 
     mock.side_effect = api_response(
         services={
@@ -4054,12 +4011,12 @@ def test_command_uses_dataset_mapping_for_distributions(mock, client, db):
     call_command("import_geodienste", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset mapping found for dataset_id ch.kgk.av: ch.kgk-cgc.av" in out
-    assert "preferred de distribution for dataset ch.kgk-cgc.av" in out
-    assert "preferred rm distribution for dataset ch.kgk-cgc.av" in out
-    assert "preferred fr distribution for dataset ch.kgk-cgc.av" in out
-    assert "preferred it distribution for dataset ch.kgk-cgc.av" in out
-    assert "preferred en distribution for dataset ch.kgk-cgc.av" in out
+    assert "Dataset mapping found for external_id KGK.av: dat_av-kgk-cgc" in out
+    assert "preferred de distribution for dataset dat_av-kgk-cgc" in out
+    assert "preferred rm distribution for dataset dat_av-kgk-cgc" in out
+    assert "preferred fr distribution for dataset dat_av-kgk-cgc" in out
+    assert "preferred it distribution for dataset dat_av-kgk-cgc" in out
+    assert "preferred en distribution for dataset dat_av-kgk-cgc" in out
 
     dataset.refresh_from_db()
     assert dataset.preferred_distribution_de

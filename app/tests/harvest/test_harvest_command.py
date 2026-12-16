@@ -912,12 +912,11 @@ def test_command_creates_dataset(dynamodb, db):
     call_command("import_harvest_tables", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Dataset with dataset_id ch.bafu.moose does not exist yet, creating a new one." in out
+    assert "Dataset with dataset_id ch.bafu.moose does not exist yet, creating a new one" in out
 
     ds_out = Dataset.objects.first()
     assert ds_out
     assert ds_out.sgid == "dat_moose"
-    assert ds_out.dataset_id == "ch.bafu.moose"
     assert ds_out.title_de == "Rote Liste Moose (Gefährdung der Moose in der Schweiz)"
     assert ds_out.title_fr == "Liste rouge mousses (Menaces pesant sur les mousses en Suisse)"
     assert ds_out.title_en == "Red list bryophytes (Threats to Mosses in Switzerland)"
@@ -947,7 +946,6 @@ def test_command_creates_dataset(dynamodb, db):
 def test_command_updates_dataset(dynamodb, db):
     Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -963,9 +961,8 @@ def test_command_updates_dataset(dynamodb, db):
         description_en="x",
         description_it="x",
         description_rm="x",
-        geocat_id="x",
         data_source=Dataset.DataSource.BOD_DATASET,
-        external_ids=[],
+        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
         status=Dataset.Status.DRAFT,
     ).save()
 
@@ -1001,8 +998,6 @@ def test_command_updates_dataset(dynamodb, db):
 
     ds_out = Dataset.objects.first()
     assert ds_out
-    assert ds_out.dataset_id == "ch.bafu.moose"
-    assert ds_out.dataset_id == "ch.bafu.moose"
     assert ds_out.title_de == "Rote Liste Moose (Gefährdung der Moose in der Schweiz)"
     assert ds_out.title_fr == "Liste rouge mousses (Menaces pesant sur les mousses en Suisse)"
     assert ds_out.title_en == "Red list bryophytes (Threats to Mosses in Switzerland)"
@@ -1032,7 +1027,6 @@ def test_command_updates_dataset(dynamodb, db):
 def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
     ds_1 = Dataset(
         sgid="dat_moose1",
-        dataset_id="ch.bafu.moose1",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1045,12 +1039,10 @@ def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
         description_rm="x",
         geocat_id="x1",
         data_source=Dataset.DataSource.BOD_DATASET,
-        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
     )
     ds_1.save()
     ds_2 = Dataset(
         sgid="dat_moose2",
-        dataset_id="ch.bafu.moose2",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1090,8 +1082,8 @@ def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
     )
 
     mapping = DatasetMapping(
-        dataset_id_prefix="ch.bafu.moose",
-        dataset_id="ch.bafu.moose1",
+        prefix="ch.bafu.moose",
+        sgid="dat_moose1",
         enabled_for_bod_dataset=False,
         update=False,
     )
@@ -1119,8 +1111,8 @@ def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
     call_command("import_harvest_tables", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for dataset_id ch.bafu.moose : ch.bafu.moose1" in out
-    assert "Obsolete datasets found: ch.bafu.moose, ch.bafu.moose2" in out
+    assert "Mapping found for dataset_id ch.bafu.moose : dat_moose1" in out
+    assert "Obsolete datasets found: dat_moose2" in out
 
     ds_1.refresh_from_db()
     assert ds_1.external_ids == [{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}]
@@ -1132,19 +1124,14 @@ def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
     mapping.update = True
     mapping.save()
 
-    ds_3 = Dataset.objects.filter(dataset_id="ch.bafu.moose").first()
-    ds_3.geocat_id = "_obosolete_"
-    ds_3.save()
-
     out = StringIO()
     call_command("import_harvest_tables", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for dataset_id ch.bafu.moose : ch.bafu.moose1" in out
-    assert "Obsolete datasets found: ch.bafu.moose, ch.bafu.moose2" in out
+    assert "Mapping found for dataset_id ch.bafu.moose : dat_moose1" in out
+    assert "Obsolete datasets found: dat_moose2" in out
 
     ds_1.refresh_from_db()
-    assert ds_1.dataset_id == "ch.bafu.moose1"
     assert ds_1.title_de == "Rote Liste Moose"
     assert ds_1.title_fr == "Liste rouge mousses"
     assert ds_1.title_en == "Red list bryophytes"
@@ -1166,7 +1153,6 @@ def test_command_uses_one_to_one_dataset_mapping(dynamodb, db):
 def test_command_uses_one_to_many_dataset_mapping(dynamodb, db):
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1226,12 +1212,8 @@ def test_command_uses_one_to_many_dataset_mapping(dynamodb, db):
         geocat_id="abcd",
     )
 
-    DatasetMapping(
-        dataset_id_prefix="ch.bafu.moose1", dataset_id="ch.bafu.moose", update=False
-    ).save()
-    DatasetMapping(
-        dataset_id_prefix="ch.bafu.moose2", dataset_id="ch.bafu.moose", update=True
-    ).save()
+    DatasetMapping(prefix="ch.bafu.moose1", sgid="dat_moose", update=False).save()
+    DatasetMapping(prefix="ch.bafu.moose2", sgid="dat_moose", update=True).save()
 
     dynamodb.get_paginator().paginate.return_value = [
         {"Items": [ds_in_1.as_dynamodb_item(), ds_in_2.as_dynamodb_item()]}
@@ -1241,11 +1223,10 @@ def test_command_uses_one_to_many_dataset_mapping(dynamodb, db):
     call_command("import_harvest_tables", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for dataset_id ch.bafu.moose1 : ch.bafu.moose" in out
-    assert "Mapping found for dataset_id ch.bafu.moose2 : ch.bafu.moose" in out
+    assert "Mapping found for dataset_id ch.bafu.moose1 : dat_moose" in out
+    assert "Mapping found for dataset_id ch.bafu.moose2 : dat_moose" in out
 
     ds.refresh_from_db()
-    assert ds.dataset_id == "ch.bafu.moose"
     assert ds.title_de == "Rote Liste Moose"
     assert ds.title_fr == "Liste rouge mousses"
     assert ds.title_en == "Red list bryophytes"
@@ -1267,7 +1248,6 @@ def test_command_uses_one_to_many_dataset_mapping(dynamodb, db):
 def test_command_cleans_datasets(dynamodb, db):
     Dataset(
         sgid="dat_unused",
-        dataset_id="ch.bafu.unused",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1284,7 +1264,6 @@ def test_command_cleans_datasets(dynamodb, db):
     ).save()
     Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1301,7 +1280,6 @@ def test_command_cleans_datasets(dynamodb, db):
     ).save()
     Dataset(
         sgid="dat_moose-copy",
-        dataset_id="ch.bafu.moose-copy",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1314,7 +1292,7 @@ def test_command_cleans_datasets(dynamodb, db):
         description_rm="x",
         geocat_id="z",
         data_source=Dataset.DataSource.BOD_DATASET,
-        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
+        external_ids=[],
     ).save()
 
     ds_in = DatasetImport(
@@ -1347,7 +1325,7 @@ def test_command_cleans_datasets(dynamodb, db):
     out = out.getvalue()
 
     assert "Datasets with removed external IDs found: ch.bafu.unused" in out
-    assert "Obsolete datasets found: ch.bafu.moose-copy" in out
+    assert "Obsolete datasets found: dat_moose-copy" in out
 
     assert Dataset.objects.count() == 3
 
@@ -1357,11 +1335,11 @@ def test_command_cleans_datasets(dynamodb, db):
     out = out.getvalue()
 
     assert "Removing obsolete external ID ch.bafu.unused from datasets" in out
-    assert "Removing obsolete dataset ch.bafu.moose-copy" in out
-    assert "Removing obsolete dataset ch.bafu.unused" in out
+    assert "Removing obsolete dataset dat_moose-copy" in out
+    assert "Removing obsolete dataset dat_unused" in out
 
     assert Dataset.objects.count() == 1
-    assert Dataset.objects.filter(dataset_id="ch.bafu.moose").first()
+    assert Dataset.objects.filter(sgid="dat_moose").first()
 
 
 @patch("organization.models.Client")
@@ -1387,7 +1365,6 @@ def test_command_matches_existing_dataset_provider(client, dynamodb, db):
 
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1436,7 +1413,7 @@ def test_command_matches_existing_dataset_provider(client, dynamodb, db):
     out = out.getvalue()
 
     ds.refresh_from_db()
-    assert ds.dataset_id == "ch.bafu.moose"
+    assert ds.sgid == "dat_moose"
     assert ds.data_source == Dataset.DataSource.BOD_DATASET
     assert ds.external_ids == [{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}]
     assert {
@@ -1471,7 +1448,6 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
 
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -1489,7 +1465,7 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
     ds.save()
 
     DatasetToUnitMapping(
-        dataset_id_prefix="ch.bafu",
+        prefix="ch.bafu",
         organization_id="ch.bafu",
         unit_id="ch.bafu.unit",
         role=DatasetToUnit.Role.OWNER,
@@ -1524,7 +1500,7 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
     out = out.getvalue()
 
     ds.refresh_from_db()
-    assert ds.dataset_id == "ch.bafu.moose"
+    assert ds.sgid == "dat_moose"
     assert ds.data_source == Dataset.DataSource.BOD_DATASET
     assert ds.external_ids == [{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}]
     assert {
@@ -1558,7 +1534,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
 
     ds_wmts = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         geocat_id="a",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
@@ -1568,7 +1543,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
 
     ds_wms = Dataset(
         sgid="dat_luftfahrthindernis",
-        dataset_id="ch.bazl.luftfahrthindernis",
         geocat_id="b",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -1580,7 +1554,6 @@ def test_command_creates_and_updates_distributions(dynamodb, db):  # noqa:PLR091
 
     ds_geojson = Dataset(
         sgid="dat_shared-mobility",
-        dataset_id="ch.bfe.shared-mobility",
         geocat_id="c",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bfe.shared-mobility"}],
@@ -1839,7 +1812,6 @@ def test_command_imports_geojson_legends(dynamodb, db):
 
     dataset = Dataset(
         sgid="dat_shared-mobility",
-        dataset_id="ch.bfe.shared-mobility",
         title_de="T DE",
         geocat_id="c",
         data_source=Dataset.DataSource.BOD_DATASET,
@@ -1877,7 +1849,6 @@ def test_command_cleans_distributions(dynamodb, db):
 
     dataset = Dataset(
         sgid="dat_luftfahrthindernis",
-        dataset_id="ch.bazl.luftfahrthindernis",
         geocat_id="c",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -1941,7 +1912,6 @@ def test_command_cleans_obsolete_distributions_of_same_type(dynamodb, db):
 
     dataset = Dataset(
         sgid="dat_luftfahrthindernis",
-        dataset_id="ch.bazl.luftfahrthindernis",
         geocat_id="c",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -1962,8 +1932,8 @@ def test_command_cleans_obsolete_distributions_of_same_type(dynamodb, db):
 
     for prefix in ("ch.bazl.luftfahrthindernis-a", "ch.bazl.luftfahrthindernis-b"):
         DatasetMapping(
-            dataset_id_prefix=prefix,
-            dataset_id="ch.bazl.luftfahrthindernis",
+            prefix=prefix,
+            sgid="dat_luftfahrthindernis",
             enabled_for_bod_distribution=True,
             update=True,
         ).save()
@@ -2000,7 +1970,6 @@ def test_command_uses_distribution_mapping(dynamodb, db):
 
     dataset = Dataset(
         sgid="dat_luftfahrthindernis",
-        dataset_id="ch.bazl.luftfahrthindernis",
         geocat_id="c",
         data_source=Dataset.DataSource.BOD_DATASET,
         external_ids=[
@@ -2020,15 +1989,15 @@ def test_command_uses_distribution_mapping(dynamodb, db):
     dataset.save()
 
     mapping = DatasetMapping(
-        dataset_id_prefix="ch.bazl.luftfahrthindernis-1",
-        dataset_id="ch.bazl.luftfahrthindernis",
+        prefix="ch.bazl.luftfahrthindernis-1",
+        sgid="dat_luftfahrthindernis",
         enabled_for_bod_distribution=False,
         update=True,
     )
     mapping.save()
     DatasetMapping(
-        dataset_id_prefix="ch.bazl.luftfahrthindernis-2",
-        dataset_id="ch.bazl.luftfahrthindernis",
+        prefix="ch.bazl.luftfahrthindernis-2",
+        sgid="dat_luftfahrthindernis",
         enabled_for_bod_distribution=True,
         update=False,
     ).save()
@@ -2052,10 +2021,7 @@ def test_command_uses_distribution_mapping(dynamodb, db):
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert (
-        "Mapping found for layer_id ch.bazl.luftfahrthindernis-2 : ch.bazl.luftfahrthindernis"
-        in out
-    )
+    assert "Mapping found for layer_id ch.bazl.luftfahrthindernis-2 : dat_luftfahrthindernis" in out
     # assert "Importing WMS Distribution ch.bazl.luftfahrthindernis-1:wms" in out
     assert "Importing WMS Distribution ch.bazl.luftfahrthindernis-2:wms" not in out
 
@@ -2071,14 +2037,8 @@ def test_command_uses_distribution_mapping(dynamodb, db):
     call_command("import_harvest_tables", distributions=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert (
-        "Mapping found for layer_id ch.bazl.luftfahrthindernis-1 : ch.bazl.luftfahrthindernis"
-        in out
-    )
-    assert (
-        "Mapping found for layer_id ch.bazl.luftfahrthindernis-2 : ch.bazl.luftfahrthindernis"
-        in out
-    )
+    assert "Mapping found for layer_id ch.bazl.luftfahrthindernis-1 : dat_luftfahrthindernis" in out
+    assert "Mapping found for layer_id ch.bazl.luftfahrthindernis-2 : dat_luftfahrthindernis" in out
     assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis-1" in out
     assert "Importing WMS Distribution for layer_id ch.bazl.luftfahrthindernis-2" not in out
 
@@ -2108,7 +2068,6 @@ def test_command_creates_and_updates_concepts(dynamodb, db):
 
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -2121,6 +2080,7 @@ def test_command_creates_and_updates_concepts(dynamodb, db):
         description_rm="x",
         geocat_id="abcd",
         data_source=Dataset.DataSource.BOD_DATASET,
+        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
     )
     ds.save()
     ds.concepts.add(concept)
@@ -2221,7 +2181,6 @@ def test_command_creates_and_updates_concepts(dynamodb, db):
 def test_command_creates_and_updates_contact(client, dynamodb, db):
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -2234,6 +2193,7 @@ def test_command_creates_and_updates_contact(client, dynamodb, db):
         description_rm="x",
         geocat_id="abcd",
         data_source=Dataset.DataSource.BOD_DATASET,
+        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
     )
     ds.save()
 
@@ -2423,7 +2383,6 @@ def test_command_creates_and_updates_contact(client, dynamodb, db):
 def test_command_uses_contact_mapping(client, dynamodb, db):
     ds = Dataset(
         sgid="dat_moose",
-        dataset_id="ch.bafu.moose",
         title_de="x",
         title_fr="x",
         title_en="x",
@@ -2436,6 +2395,7 @@ def test_command_uses_contact_mapping(client, dynamodb, db):
         description_rm="x",
         geocat_id="abcd",
         data_source=Dataset.DataSource.BOD_DATASET,
+        external_ids=[{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}],
     )
     ds.save()
 
@@ -2458,7 +2418,7 @@ def test_command_uses_contact_mapping(client, dynamodb, db):
     ContactModel(organization=org, name_en="contact").save()
 
     DatasetToContactMapping(
-        dataset_id_prefix="ch.bafu.moo",
+        prefix="ch.bafu.moo",
         role=DatasetToContact.Role.POINT_OF_CONTACT,
         organization_id="ch.bafu",
         contact_name_en="contact",
