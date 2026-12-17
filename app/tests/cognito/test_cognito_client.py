@@ -14,7 +14,7 @@ def test_create_user_group_organization(mock_boto3):
     assert response is True
     assert (
         call().create_group(
-            GroupName="O_test_org_id",
+            GroupName="test_org_id",
             UserPoolId=client.user_pool_id,
             Description="Managed by service-control",
         )
@@ -25,11 +25,11 @@ def test_create_user_group_organization(mock_boto3):
 @patch("cognito.utils.client._get_client")
 def test_create_user_group_unit(mock_boto3):
     client = Client()
-    response = client.create_group(UnitGroup("test_unit_id", "test_org_id"))
+    response = client.create_group(UnitGroup("test_unit_id"))
     assert response is True
     assert (
         call().create_group(
-            GroupName="U_test_org_id_test_unit_id",
+            GroupName="test_unit_id",
             UserPoolId=client.user_pool_id,
             Description="Managed by service-control",
         )
@@ -53,7 +53,7 @@ def test_create_user_group_already_exists(mock_boto3):
     assert response is False
     assert (
         call().create_group(
-            GroupName="O_group already exists",
+            GroupName="group already exists",
             UserPoolId=client.user_pool_id,
             Description="Managed by service-control",
         )

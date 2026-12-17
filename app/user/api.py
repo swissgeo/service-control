@@ -43,7 +43,7 @@ router = Router(tags=["Auth"])
 )
 def create_machine_user(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     machine_user_in: CreateMachineUserSchema,
 ) -> MachineUserSchema:
     """Create a Machine User.
@@ -53,9 +53,9 @@ def create_machine_user(
     """
     request_user = request.user
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     existing_machine_user = MachineUser.objects.filter(
-        organization__organization_id=organization_id,
+        organization__sgid=organization_sgid,
         name=machine_user_in.name,
     ).exists()
     if existing_machine_user:
@@ -106,13 +106,13 @@ def create_machine_user(
 )
 def machine_users(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
 ) -> dict[str, Any]:
     """
     List machine users of organization.
     """
 
-    models = MachineUser.objects.filter(organization__organization_id=organization_id)
+    models = MachineUser.objects.filter(organization__sgid=organization_sgid)
     return {"items": models}
 
 
@@ -125,7 +125,7 @@ def machine_users(
 )
 def delete_machine_users(
     request: HttpRequest,
-    organization_id: str,  # noqa: ARG001  not used but in path
+    organization_sgid: str,  # noqa: ARG001  not used but in path
     machine_user_id: str,
 ) -> HttpResponse:
     """
@@ -164,12 +164,12 @@ def roles(
 )
 def users(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     lang: LanguageCode | None = None,
 ) -> dict[str, Any]:
     """List human users of organization."""
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     users = HumanUser.objects.filter(organization=org).order_by("last_name", "first_name")
     return {"items": users}
 
@@ -184,17 +184,17 @@ def users(
 )
 def update_user(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     user_id: str,
     user_in: UpdateUserSchema,
     lang: LanguageCode | None = None,
 ) -> HumanUser:
     """Update roles of human user."""
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     user = get_object_or_404(HumanUser, organization=org, sub=user_id)
-    if user_in.unit_id:
-        unit = get_object_or_404(Unit, unit_id=user_in.unit_id)
+    if user_in.unit_sgid:
+        unit = get_object_or_404(Unit, organization=org, sgid=user_in.unit_sgid)
         user.unit = unit
     else:
         user.unit = None
@@ -213,16 +213,14 @@ def update_user(
 )
 def remove_user(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     user_id: str,
 ) -> HttpResponse:
     """
     Remove human user from organization. This does not delete the user in cognito but
     removes all roles and unit association.
     """
-    user_to_delete = get_object_or_404(
-        HumanUser, organization__organization_id=organization_id, sub=user_id
-    )
+    user_to_delete = get_object_or_404(HumanUser, organization__sgid=organization_sgid, sub=user_id)
     user_to_delete.roles = []
     user_to_delete.unit = None
     user_to_delete.organization = None
@@ -248,9 +246,7 @@ def create_access_request(
     Create an access request to an organization for the user.
     """
 
-    organization = get_object_or_404(
-        Organization, organization_id=access_request_in.organization_id
-    )
+    organization = get_object_or_404(Organization, sgid=access_request_in.organization_sgid)
     return AccessRequest.objects.create(
         user=request.user,
         organization=organization,
@@ -321,14 +317,14 @@ def update_access_request(
 )
 def list_access_requests_for_organization(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     lang: LanguageCode | None = None,
 ) -> dict[str, Any]:
     """
     List all access requests for an organization.
     """
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     access_requests = AccessRequest.objects.filter(organization=org).order_by("-created")
 
     return {"items": access_requests}
@@ -344,7 +340,7 @@ def list_access_requests_for_organization(
 )
 def update_access_request_for_organization(
     request: HttpRequest,
-    organization_id: str,
+    organization_sgid: str,
     access_request_id: str,
     access_request_in: UpdateAccessRequestSchema,
     lang: LanguageCode | None = None,
@@ -353,7 +349,7 @@ def update_access_request_for_organization(
     Approve or decline an access request for an organization.
     """
 
-    org = get_object_or_404(Organization, organization_id=organization_id)
+    org = get_object_or_404(Organization, sgid=organization_sgid)
     access_request = get_object_or_404(
         AccessRequest, organization=org, access_request_id=access_request_id
     )
@@ -366,7 +362,7 @@ def update_access_request_for_organization(
     ]:
         raise ValidationError(errors=[{"state": "Can only update state to approved or declined"}])
 
-    # At least for now we don't use a database transaction here as adding a user to and organization
+    # At least for now we don't use a database transaction here as adding a user to an organization
     # triggers changes in cognito which should not be done within a database transaction.
     # See GPS-632.
     if access_request_in.state == AccessRequest.AccessRequestState.APPROVED.value:
@@ -378,9 +374,9 @@ def update_access_request_for_organization(
                 ]
             )
         access_request.user.roles = access_request_in.roles
-        if access_request_in.unit_id:
+        if access_request_in.unit_sgid:
             unit = get_object_or_404(
-                Unit, organization=access_request.organization, unit_id=access_request_in.unit_id
+                Unit, organization=access_request.organization, sgid=access_request_in.unit_sgid
             )
             access_request.user.unit = unit
         else:

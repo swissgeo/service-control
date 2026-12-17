@@ -37,9 +37,6 @@ class Client(BaseClient):
     def create_org_admin_policy(self, user_group: OrganizationGroup) -> str:
         """Create a policy an organization admin policy to manage their organization.
 
-        Args:
-            organization_id (str): The ID of the organization.
-
         Returns:
             str: The ID of the created policy.
         """
@@ -58,9 +55,6 @@ class Client(BaseClient):
     def create_dataset_admin_policy(self, user_group: UnitGroup) -> str:
         """Create a dataset admin policy to manage datasets in a unit.
 
-        Args:
-            unit_id (str): The ID of the unit.
-
         Returns:
             str: The ID of the created policy.
         """
@@ -78,9 +72,6 @@ class Client(BaseClient):
 
     def create_dataset_contributor_policy(self, user_group: UnitGroup) -> str:
         """Create a dataset contributor policy to manage datasets in a unit.
-
-        Args:
-            unit_id (str): The ID of the unit.
 
         Returns:
             str: The ID of the created policy.
@@ -105,14 +96,14 @@ class Client(BaseClient):
         """
         self.client.delete_policy(policyId=policy_id, policyStoreId=self.policy_store_id)
 
-    def create_machine_user_policy(self, client_id: str, organization_id: str) -> str:
+    def create_machine_user_policy(self, client_id: str, organization_sgid: str) -> str:
         """Create policy to authorize machine users based on their client_id
         TODO: For now machine users are org admins. This must change once we properly define the
         permissions of machine users.
 
         Args:
             client_id (str): The ID of the machine user client.
-            organization_id (str): The ID of the organization.
+            organization_sgid (str): The SGID of the organization.
 
         Returns:
             str: The ID of the created policy.
@@ -126,7 +117,7 @@ class Client(BaseClient):
                     "statement": f"""permit (
     principal == {self.namespace}::User::"{self.user_pool_id}|{client_id}",
     action in {self.namespace}::Action::"org_admin_actions",
-    resource in {self.namespace}::Organization::"{organization_id}"
+    resource in {self.namespace}::Organization::"{organization_sgid}"
 );""",
                 }
             },

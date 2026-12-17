@@ -37,7 +37,7 @@ def test_create_org_admin_policy(mock_boto3, settings):
             "policyTemplateId": "test-org-admin-template-id",
             "principal": {
                 "entityType": "test-namespace::UserGroup",
-                "entityId": "test-user-pool-id|O_test-organization-id",
+                "entityId": "test-user-pool-id|test-organization-id",
             },
             "resource": {
                 "entityType": "test-namespace::Organization",
@@ -62,9 +62,7 @@ def test_create_dataset_admin_policy(mock_boto3, settings):
 
     # Run
     client = Client()
-    created_policy_id = client.create_dataset_admin_policy(
-        UnitGroup("test-unit-id", "test-organization-id")
-    )
+    created_policy_id = client.create_dataset_admin_policy(UnitGroup("test-unit-id"))
 
     # Assert
     assert created_policy_id == "test-policy-id"
@@ -78,7 +76,7 @@ def test_create_dataset_admin_policy(mock_boto3, settings):
             "policyTemplateId": "test-dataset-admin-template-id",
             "principal": {
                 "entityType": "test-namespace::UserGroup",
-                "entityId": "test-user-pool-id|U_test-organization-id_test-unit-id",
+                "entityId": "test-user-pool-id|test-unit-id",
             },
             "resource": {
                 "entityType": "test-namespace::Unit",
@@ -103,9 +101,7 @@ def test_create_dataset_contributor_policy(mock_boto3, settings):
 
     # Run
     client = Client()
-    created_policy_id = client.create_dataset_contributor_policy(
-        UnitGroup("test-unit-id", "test-organization-id")
-    )
+    created_policy_id = client.create_dataset_contributor_policy(UnitGroup("test-unit-id"))
 
     # Assert
     assert created_policy_id == "test-policy-id"
@@ -119,7 +115,7 @@ def test_create_dataset_contributor_policy(mock_boto3, settings):
             "policyTemplateId": "test-dataset-contributor-template-id",
             "principal": {
                 "entityType": "test-namespace::UserGroup",
-                "entityId": "test-user-pool-id|U_test-organization-id_test-unit-id",
+                "entityId": "test-user-pool-id|test-unit-id",
             },
             "resource": {
                 "entityType": "test-namespace::Unit",
@@ -145,7 +141,7 @@ def test_create_machine_user_policy(mock_boto3, settings):
     # Run
     client = Client()
     created_policy_id = client.create_machine_user_policy(
-        client_id="test-client-id", organization_id="test-organization-id"
+        client_id="test-client-id", organization_sgid="test-organization-id"
     )
 
     # Assert
@@ -191,7 +187,7 @@ def test_build_entities_organization():
     resource = api_path.Organization
     request = HttpRequest()
     request.resolver_match = type(
-        "ResolverMatch", (), {"kwargs": {"organization_id": "org123", "unit_id": "unit123"}}
+        "ResolverMatch", (), {"kwargs": {"organization_sgid": "org_123", "unit_sgid": "unt_123"}}
     )()
 
     # Run
@@ -202,7 +198,7 @@ def test_build_entities_organization():
         "entityList": [
             {
                 "identifier": {
-                    "entityId": "org123",
+                    "entityId": "org_123",
                     "entityType": "swissgeo::Organization",
                 },
                 "parents": [],
@@ -217,7 +213,7 @@ def test_build_entities_with_parents():
     resource = api_path.Unit
     request = HttpRequest()
     request.resolver_match = type(
-        "ResolverMatch", (), {"kwargs": {"organization_id": "org123", "unit_id": "unit123"}}
+        "ResolverMatch", (), {"kwargs": {"organization_sgid": "org_123", "unit_sgid": "unt_123"}}
     )()
 
     # Run
@@ -228,19 +224,19 @@ def test_build_entities_with_parents():
         "entityList": [
             {
                 "identifier": {
-                    "entityId": "unit123",
+                    "entityId": "unt_123",
                     "entityType": "swissgeo::Unit",
                 },
                 "parents": [
                     {
-                        "entityId": "org123",
+                        "entityId": "org_123",
                         "entityType": "swissgeo::Organization",
                     },
                 ],
             },
             {
                 "identifier": {
-                    "entityId": "org123",
+                    "entityId": "org_123",
                     "entityType": "swissgeo::Organization",
                 },
                 "parents": [],

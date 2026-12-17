@@ -62,8 +62,8 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     """
 
     _original_roles = None
-    _original_unit_id = None
-    _original_organization_id = None
+    _original_unit_id = None  # pk of unit (column "id")
+    _original_organization_id = None  # pk of organization (column "id")
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -243,7 +243,7 @@ class MachineUser(CustomUser):
         if self._state.adding:
             client = VPClient()
             self.vp_machine_user_policy_id = client.create_machine_user_policy(
-                client_id=self.sub, organization_id=self.organization.organization_id
+                client_id=self.sub, organization_sgid=self.organization.sgid
             )
         elif self.organization_changed or self.unit_changed:
             raise ValueError(
@@ -319,7 +319,7 @@ class HumanUser(CustomUser):
             original_unit = Unit.objects.filter(pk=self._original_unit_id).get()
             client.remove_user_from_group(
                 self.cognito_username,
-                UnitGroup(original_unit.unit_id, original_unit.organization.organization_id),
+                UnitGroup(original_unit.sgid),
             )
 
         if (
@@ -332,18 +332,18 @@ class HumanUser(CustomUser):
             original_org = Organization.objects.filter(pk=self._original_organization_id).get()
             client.remove_user_from_group(
                 self.cognito_username,
-                OrganizationGroup(original_org.organization_id),
+                OrganizationGroup(original_org.sgid),
             )
 
         if self.organization_changed and self.organization and self.cognito_username is not None:
             client.add_user_to_group(
                 self.cognito_username,
-                OrganizationGroup(self.organization.organization_id),
+                OrganizationGroup(self.organization.sgid),
             )
         if self.unit_changed and self.unit and self.cognito_username is not None:
             client.add_user_to_group(
                 self.cognito_username,
-                UnitGroup(self.unit.unit_id, self.organization.organization_id),
+                UnitGroup(self.unit.sgid),
             )
         return super().save(
             force_insert=force_insert,

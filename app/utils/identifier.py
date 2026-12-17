@@ -40,7 +40,7 @@ def dataset_sgid_from_dataset_id(dataset_id: str) -> str:
 
 def distribution_sgid_from_dataset_sgid(dataset_sgid: str) -> str:
     """Creates the distribution sgid from a dataset sgid."""
-    dataset_body = dataset_sgid.replace("dat_", "")
+    dataset_body = dataset_sgid.removeprefix("dat_")
     return f"dst_{dataset_body}-{nanoid(5)}"
 
 
@@ -53,3 +53,15 @@ def organization_sgid_from_abbreviation(abbreviation_de: str, cantonal_org: bool
     if cantonal_org:
         return f"org_geodienste-{normalize(abbreviation_de)}"
     return f"org_{normalize(abbreviation_de)}"
+
+
+def unit_sgid_from_organization_sgid(organization_sgid: str) -> str:
+    """Create the unit sgid from an organization sgid."""
+    organization_body = organization_sgid.removeprefix("org_")
+    return f"unt_{organization_body}-{nanoid(5)}"
+
+
+def default_unit_sgid_from_organization_sgid(organization_sgid: str) -> str:
+    """Create the default unit sgid from an organization sgid."""
+    organization_body = organization_sgid.removeprefix("org_")
+    return f"unt_{organization_body}-default"

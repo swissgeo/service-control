@@ -19,7 +19,7 @@ def _seed_subs() -> list[str]:
 
 
 def _org_member_count() -> int:
-    return sum(1 for user in USERS if user["organization_id"] is not None)
+    return sum(1 for user in USERS if user["organization_sgid"] is not None)
 
 
 def _user_update_side_effect() -> list[tuple[SimpleNamespace, bool]]:
@@ -35,14 +35,14 @@ def _admin_get_user_side_effect() -> list[dict[str, list[dict[str, str]]]]:
 @patch("support.management.commands.seed_local_testdata.Organization")
 def test_seed_local_testdata(mock_organization, mock_human_user, mock_cognito_client):
     org_records = {
-        "ch.bafu": SimpleNamespace(organization_id="ch.bafu"),
-        "ch.swisstopo": SimpleNamespace(organization_id="ch.swisstopo"),
+        "org_bafu": SimpleNamespace(sgid="org_bafu"),
+        "org_swisstopo": SimpleNamespace(sgid="org_swisstopo"),
     }
 
     org_update_or_create = MagicMock(
         side_effect=[
-            (org_records["ch.bafu"], True),
-            (org_records["ch.swisstopo"], True),
+            (org_records["org_bafu"], True),
+            (org_records["org_swisstopo"], True),
         ]
     )
     user_update_or_create = MagicMock(side_effect=_user_update_side_effect())
@@ -65,7 +65,7 @@ def test_seed_local_testdata(mock_organization, mock_human_user, mock_cognito_cl
     assert fake_cognito.add_user_to_group.call_count == _org_member_count()
     assert {
         call.kwargs["group"].name for call in fake_cognito.add_user_to_group.call_args_list
-    } == {"O_ch.bafu", "O_ch.swisstopo"}
+    } == {"org_bafu", "org_swisstopo"}
     assert fake_cognito.update_user_roles.call_count == len(USERS)
 
 
@@ -74,14 +74,14 @@ def test_seed_local_testdata(mock_organization, mock_human_user, mock_cognito_cl
 @patch("support.management.commands.seed_local_testdata.Organization")
 def test_seed_local_testdata_with_reset(mock_organization, mock_human_user, mock_cognito_client):
     org_records = {
-        "ch.bafu": SimpleNamespace(organization_id="ch.bafu"),
-        "ch.swisstopo": SimpleNamespace(organization_id="ch.swisstopo"),
+        "org_bafu": SimpleNamespace(sgid="org_bafu"),
+        "org_swisstopo": SimpleNamespace(sgid="org_swisstopo"),
     }
 
     org_update_or_create = MagicMock(
         side_effect=[
-            (org_records["ch.bafu"], True),
-            (org_records["ch.swisstopo"], True),
+            (org_records["org_bafu"], True),
+            (org_records["org_swisstopo"], True),
         ]
     )
     org_filter_delete = MagicMock(return_value=(1, {}))
@@ -120,14 +120,14 @@ def test_seed_local_testdata_with_reset_and_cognito_recreate(
     mock_cognito_client,
 ):
     org_records = {
-        "ch.bafu": SimpleNamespace(organization_id="ch.bafu"),
-        "ch.swisstopo": SimpleNamespace(organization_id="ch.swisstopo"),
+        "org_bafu": SimpleNamespace(sgid="org_bafu"),
+        "org_swisstopo": SimpleNamespace(sgid="org_swisstopo"),
     }
 
     org_update_or_create = MagicMock(
         side_effect=[
-            (org_records["ch.bafu"], True),
-            (org_records["ch.swisstopo"], True),
+            (org_records["org_bafu"], True),
+            (org_records["org_swisstopo"], True),
         ]
     )
     org_filter_delete = MagicMock(return_value=(1, {}))
@@ -188,14 +188,14 @@ def test_seed_local_testdata_fails_on_sub_mismatch(
     mock_cognito_client,
 ):
     org_records = {
-        "ch.bafu": SimpleNamespace(organization_id="ch.bafu"),
-        "ch.swisstopo": SimpleNamespace(organization_id="ch.swisstopo"),
+        "org_bafu": SimpleNamespace(sgid="org_bafu"),
+        "org_swisstopo": SimpleNamespace(sgid="org_swisstopo"),
     }
 
     mock_organization.objects.update_or_create = MagicMock(
         side_effect=[
-            (org_records["ch.bafu"], True),
-            (org_records["ch.swisstopo"], True),
+            (org_records["org_bafu"], True),
+            (org_records["org_swisstopo"], True),
         ]
     )
     mock_human_user.objects.update_or_create = MagicMock()
@@ -220,14 +220,14 @@ def test_seed_local_testdata_sets_sub_on_create(
     mock_cognito_client,
 ):
     org_records = {
-        "ch.bafu": SimpleNamespace(organization_id="ch.bafu"),
-        "ch.swisstopo": SimpleNamespace(organization_id="ch.swisstopo"),
+        "org_bafu": SimpleNamespace(sgid="org_bafu"),
+        "org_swisstopo": SimpleNamespace(sgid="org_swisstopo"),
     }
 
     mock_organization.objects.update_or_create = MagicMock(
         side_effect=[
-            (org_records["ch.bafu"], True),
-            (org_records["ch.swisstopo"], True),
+            (org_records["org_bafu"], True),
+            (org_records["org_swisstopo"], True),
         ]
     )
     mock_human_user.objects.update_or_create = MagicMock(side_effect=_user_update_side_effect())
