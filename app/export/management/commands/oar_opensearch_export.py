@@ -371,9 +371,9 @@ class Command(CustomBaseCommand):
         elif document_type == "organizations":
             # exclude organizations imported from geodienste except the aggregate organization
             for organization in Organization.objects.filter(
-                ~Q(data_source=Organization.DataSource.GEODIENSTE) | Q(organization_id="ch.kgk")
+                ~Q(data_source=Organization.DataSource.GEODIENSTE) | Q(sgid="org_kgk")
             ).all():
-                self.print(f" - {organization.organization_id}")
+                self.print(f" - {organization}")
                 documents.append(self.build_organization_doc(organization))
         elif document_type == "thesauri":
             # only export the eCH-0166 thesaurus at the moment

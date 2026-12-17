@@ -38,6 +38,7 @@ from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
 from thesaurus.utils import ThesaurusLookup
 from utils.command import CustomBaseCommand
 from utils.identifier import (
+    default_unit_sgid_from_organization_sgid,
     distribution_sgid_from_dataset_sgid,
     normalize,
     organization_sgid_from_abbreviation,
@@ -256,20 +257,20 @@ class Command(CustomBaseCommand):
 
         return AGGREGATE_PROVIDER_ID
 
-    def organization_id(self, provider_id: str) -> str:
-        """Returns the organization ID for the given provider ID. This follows the naming scheme
+    def organization_sgid(self, provider_id: str) -> str:
+        """Returns the organization SGID for the given provider ID. This follows the naming scheme
         used for the service-control entities elsewhere (i.e. lowercase with a prefix).
 
-        The organization ID is:
-        - for cantons: "ch.geodienste-lu", "ch.geodienste-be", etc.
-        - for brokers: "ch.bfe", etc.
-        - for aggregate organization: "ch.kgk"
+        The organization SGID is:
+        - for cantons: "org_geodienste-lu", "org_geodienste-be", etc.
+        - for brokers: "org_bfe", etc.
+        - for aggregate organization: "org_kgk"
 
         """
         if provider_id in CANTONAL_PROVIDER_ORGANIZATIONS:
-            return f"ch.geodienste-{slugify(provider_id)}"
+            return f"org_geodienste-{slugify(provider_id)}"
 
-        return f"ch.{slugify(provider_id)}"
+        return f"org_{slugify(provider_id)}"
 
     def attribution_id(self, provider_id: str) -> str:
         """Returns the attribution ID for the given provider ID. This follows the naming scheme
@@ -459,28 +460,23 @@ class Command(CustomBaseCommand):
 
         Organization.objects.remove_external_id(Organization.DataSource.GEODIENSTE, provider_id)
 
-        organization_id = self.organization_id(provider_id)
         org, mapping = mappings.match(provider_id)
         update = mapping.update if mapping else True
         if org:
             self.print(f"Mapping found for provider_id {provider_id}: {org}")
         else:
             org = Organization.objects.filter(
-                organization_id=organization_id,
+                sgid=sgid,
                 data_source=Organization.DataSource.GEODIENSTE,
             ).first()
             if org:
-                self.print(f"Organization with organization_id {organization_id} already exists")
+                self.print(f"Organization with sgid {sgid} already exists")
             else:
                 update = False
                 created = True
-                self.print(
-                    f"Organization with organization_id {organization_id} does not exist"
-                    " yet, creating a new one"
-                )
+                self.print(f"Organization with sgid {sgid} does not exist yet, creating a new one")
                 org = Organization(
                     sgid=sgid,
-                    organization_id=organization_id,
                     data_source=Organization.DataSource.GEODIENSTE,
                     external_ids=[
                         {"source": Organization.DataSource.GEODIENSTE, "id": provider_id}
@@ -644,14 +640,12 @@ class Command(CustomBaseCommand):
         if organization:
             self.print(f"Mapping found for provider_id {provider_id}: {organization}")
         else:
-            organization_id = self.organization_id(provider_id)
+            organization_sgid = self.organization_sgid(provider_id)
             organization = Organization.objects.filter(
-                organization_id=organization_id, data_source=Organization.DataSource.GEODIENSTE
+                sgid=organization_sgid, data_source=Organization.DataSource.GEODIENSTE
             ).first()
         if not organization:
-            self.print(
-                f"Organization with organization_id {organization_id} does not exist, skipping"
-            )
+            self.print(f"Organization with sgid {organization_sgid} does not exist, skipping")
             return 0, 0
 
         contact = Contact.objects.filter(
@@ -762,7 +756,7 @@ class Command(CustomBaseCommand):
                 "role": DatasetToContact.Role.POINT_OF_CONTACT,
             }
             for contact in Contact.objects.filter(
-                organization__organization_id=self.organization_id(self.provider_id())
+                organization__sgid=self.organization_sgid(self.provider_id())
             ).all()
         ]
 
@@ -1065,7 +1059,7 @@ class Command(CustomBaseCommand):
         Returns a tuple (number of created dataset units, number of removed dataset units).
         """
 
-        organization_id = self.organization_id(provider_id)
+        organization_sgid = self.organization_sgid(provider_id)
 
         unit = None
         if role in unit_mappings:
@@ -1080,15 +1074,13 @@ class Command(CustomBaseCommand):
             if organization:
                 self.print(f"Mapping found for provider_id {provider_id}: {organization}")
             else:
-                organization = Organization.objects.filter(organization_id=organization_id).first()
+                organization = Organization.objects.filter(sgid=organization_sgid).first()
             if not organization:
-                self.print_warning(
-                    f"Organization with organization_id {organization_id} does not exist"
-                )
+                self.print_warning(f"Organization with sgid {organization_sgid} does not exist")
                 return 0, 0
 
             unit = Unit.objects.filter(
-                organization=organization, unit_id=Unit.DEFAULT_UNIT_ID
+                sgid=default_unit_sgid_from_organization_sgid(organization.sgid)
             ).first()
             if not unit:
                 self.print_warning(f"Organization {organization} has no default unit")

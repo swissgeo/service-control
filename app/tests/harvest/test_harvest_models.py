@@ -35,32 +35,32 @@ def test_organization_mapping(client, db):
         "abbreviation_fr": "abbreviation_fr",
         "abbreviation_en": "abbreviation_en",
     }
-    Organization(sgid="org_a", organization_id="ch.a", **attributes).save()
-    Organization(sgid="org_b", organization_id="ch.b", **attributes).save()
+    Organization(sgid="org_a", **attributes).save()
+    Organization(sgid="org_b", **attributes).save()
 
-    OrganizationMapping(provider_id_prefix="ch.a.b", organization_id="ch.b").save()
-    OrganizationMapping(provider_id_prefix="ch.a.c", organization_id="ch.c").save()
-    OrganizationMapping(provider_id_prefix="ch.d", organization_id="ch.a").save()
-    OrganizationMapping(provider_id_prefix="ch.e", organization_id="ch.c").save()
+    OrganizationMapping(provider_id_prefix="ch.a.b", organization_sgid="org_b").save()
+    OrganizationMapping(provider_id_prefix="ch.a.c", organization_sgid="org_c").save()
+    OrganizationMapping(provider_id_prefix="ch.d", organization_sgid="org_a").save()
+    OrganizationMapping(provider_id_prefix="ch.e", organization_sgid="org_c").save()
 
     assert OrganizationMapping.objects.get_by_natural_key(
-        provider_id_prefix="ch.a.b", organization_id="ch.b"
+        provider_id_prefix="ch.a.b", organization_sgid="org_b"
     )
     assert OrganizationMapping.objects.get_by_natural_key(
-        provider_id_prefix="ch.a.c", organization_id="ch.c"
+        provider_id_prefix="ch.a.c", organization_sgid="org_c"
     )
     assert OrganizationMapping.objects.get_by_natural_key(
-        provider_id_prefix="ch.d", organization_id="ch.a"
+        provider_id_prefix="ch.d", organization_sgid="org_a"
     )
     assert OrganizationMapping.objects.get_by_natural_key(
-        provider_id_prefix="ch.e", organization_id="ch.c"
+        provider_id_prefix="ch.e", organization_sgid="org_c"
     )
 
     table = OrganizationMapping.table()
 
-    assert table.match("ch.a.b")[0].organization_id == "ch.b"
+    assert table.match("ch.a.b")[0].sgid == "org_b"
     assert table.match("ch.a.c")[0] is None
-    assert table.match("ch.d.e")[0].organization_id == "ch.a"
+    assert table.match("ch.d.e")[0].sgid == "org_a"
     assert table.match("ch.e.f")[0] is None
 
 
@@ -103,66 +103,70 @@ def test_dataset_to_unit_mapping(client, db):
         "abbreviation_en": "abbreviation_en",
     }
 
-    org_a = Organization(sgid="org_a", organization_id="ch.a", **names, **abbreviations)
+    org_a = Organization(sgid="org_a", **names, **abbreviations)
     org_a.save()
-    org_b = Organization(sgid="org_b", organization_id="ch.b", **names, **abbreviations)
+    org_b = Organization(sgid="org_b", **names, **abbreviations)
     org_b.save()
 
-    Unit(unit_id="x", organization=org_a, **names).save()
-    Unit(unit_id="x", organization=org_b, **names).save()
-    Unit(unit_id="y", organization=org_b, **names).save()
+    Unit(sgid="unt_a-x", organization=org_a, **names).save()
+    Unit(sgid="unt_b-x", organization=org_b, **names).save()
+    Unit(sgid="unt_b-y", organization=org_b, **names).save()
 
     role = DatasetToUnit.Role.OWNER
 
-    DatasetToUnitMapping(prefix="d.1", organization_id="ch.a", role=role).save()
+    DatasetToUnitMapping(
+        prefix="d.1", organization_sgid="org_a", unit_sgid="unt_a-default", role=role
+    ).save()
     DatasetToUnitMapping(
         prefix="d.1.1",
-        organization_id="ch.a",
-        unit_id="x",
+        organization_sgid="org_a",
+        unit_sgid="unt_a-x",
         role=role,
     ).save()
-    DatasetToUnitMapping(prefix="d.2", organization_id="ch.a", unit_id="z", role=role).save()
+    DatasetToUnitMapping(
+        prefix="d.2", organization_sgid="org_a", unit_sgid="unt_a-z", role=role
+    ).save()
     DatasetToUnitMapping(
         prefix="d.2.1",
-        organization_id="ch.b",
-        unit_id="y",
+        organization_sgid="org_b",
+        unit_sgid="unt_b-y",
         role=role,
     ).save()
 
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        prefix="d.1", organization_id="ch.a", unit_id="default", role=role
+        prefix="d.1", organization_sgid="org_a", unit_sgid="unt_a-default", role=role
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
         prefix="d.1.1",
-        organization_id="ch.a",
-        unit_id="x",
+        organization_sgid="org_a",
+        unit_sgid="unt_a-x",
         role=role,
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        prefix="d.2", organization_id="ch.a", unit_id="z", role=role
+        prefix="d.2", organization_sgid="org_a", unit_sgid="unt_a-z", role=role
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
         prefix="d.2.1",
-        organization_id="ch.b",
-        unit_id="y",
+        organization_sgid="org_b",
+        unit_sgid="unt_b-y",
         role=role,
     )
 
     table = DatasetToUnitMapping.table()
 
-    assert table[role].match("d.1")[0].unit_id == "default"
-    assert table[role].match("d.1")[0].organization.organization_id == "ch.a"
+    assert table[role].match("d.1")[0].sgid == "unt_a-default"
+    assert table[role].match("d.1")[0].organization.sgid == "org_a"
 
-    assert table[role].match("d.1.1")[0].unit_id == "x"
-    assert table[role].match("d.1.1")[0].organization.organization_id == "ch.a"
+    assert table[role].match("d.1.1")[0].sgid == "unt_a-x"
+    assert table[role].match("d.1.1")[0].organization.sgid == "org_a"
 
-    assert table[role].match("d.1.2")[0].unit_id == "default"
-    assert table[role].match("d.1.2")[0].organization.organization_id == "ch.a"
+    assert table[role].match("d.1.2")[0].sgid == "unt_a-default"
+    assert table[role].match("d.1.2")[0].organization.sgid == "org_a"
 
     assert table[role].match("d.2") == (None, None)
 
-    assert table[role].match("d.2.1")[0].unit_id == "y"
-    assert table[role].match("d.2.1")[0].organization.organization_id == "ch.b"
+    assert table[role].match("d.2.1")[0].sgid == "unt_b-y"
+    assert table[role].match("d.2.1")[0].organization.sgid == "org_b"
 
     assert table[role].match("d.3") == (None, None)
 
@@ -177,9 +181,9 @@ def test_dataset_to_contact_mapping(client, db):
         "abbreviation_fr": "abbreviation_fr",
         "abbreviation_en": "abbreviation_en",
     }
-    org_a = Organization(sgid="org_a", organization_id="ch.a", **attributes)
+    org_a = Organization(sgid="org_a", **attributes)
     org_a.save()
-    org_b = Organization(sgid="org_b", organization_id="ch.b", **attributes)
+    org_b = Organization(sgid="org_b", **attributes)
     org_b.save()
 
     Contact(name_en="x", organization=org_a).save()
@@ -187,29 +191,29 @@ def test_dataset_to_contact_mapping(client, db):
     Contact(name_en="y", organization=org_b).save()
 
     DatasetToContactMapping(
-        prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
+        prefix="d.1", role="owner", organization_sgid="org_a", contact_name_en="x"
     ).save()
     DatasetToContactMapping(
         prefix="d.1.1",
         role="pointOfContact",
-        organization_id="ch.b",
+        organization_sgid="org_b",
         contact_name_en="y",
     ).save()
     DatasetToContactMapping(
-        prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
+        prefix="d.2", role="pointOfContact", organization_sgid="org_b", contact_name_en="z"
     ).save()
 
     assert DatasetToContactMapping.objects.get_by_natural_key(
-        prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
+        prefix="d.1", role="owner", organization_sgid="org_a", contact_name_en="x"
     )
     assert DatasetToContactMapping.objects.get_by_natural_key(
         prefix="d.1.1",
         role="pointOfContact",
-        organization_id="ch.b",
+        organization_sgid="org_b",
         contact_name_en="y",
     )
     assert DatasetToContactMapping.objects.get_by_natural_key(
-        prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
+        prefix="d.2", role="pointOfContact", organization_sgid="org_b", contact_name_en="z"
     )
 
     table = DatasetToContactMapping.table()
@@ -217,16 +221,16 @@ def test_dataset_to_contact_mapping(client, db):
     assert set(table.keys()) == {"owner", "pointOfContact"}
 
     assert table["owner"].match("d.1")[0].name_en == "x"
-    assert table["owner"].match("d.1")[0].organization.organization_id == "ch.a"
+    assert table["owner"].match("d.1")[0].organization.sgid == "org_a"
     assert table["pointOfContact"].match("d.1") == (None, None)
 
     assert table["owner"].match("d.1.1")[0].name_en == "x"
-    assert table["owner"].match("d.1.1")[0].organization.organization_id == "ch.a"
+    assert table["owner"].match("d.1.1")[0].organization.sgid == "org_a"
     assert table["pointOfContact"].match("d.1.1")[0].name_en == "y"
-    assert table["pointOfContact"].match("d.1.1")[0].organization.organization_id == "ch.b"
+    assert table["pointOfContact"].match("d.1.1")[0].organization.sgid == "org_b"
 
     assert table["owner"].match("d.1.2")[0].name_en == "x"
-    assert table["owner"].match("d.1.2")[0].organization.organization_id == "ch.a"
+    assert table["owner"].match("d.1.2")[0].organization.sgid == "org_a"
     assert table["pointOfContact"].match("d.1.2") == (None, None)
 
     assert table["owner"].match("d.2") == (None, None)
