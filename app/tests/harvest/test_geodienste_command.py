@@ -20,7 +20,7 @@ from harvest.models import (
 )
 from legal.models import GeopoliticalEntity
 from organization.models import Attribution, Contact, Organization, Unit
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept, Thesaurus
 
 
 def api_response(services, config=None, capabilities=None):
@@ -2790,7 +2790,7 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
     assert "Installed" in out
 
     concept = Concept.objects.filter(
-        thesaurus__thesaurus_id=ECH0166_THESAURUS_ID, concept_id="imageryBaseMapsEarthCover_Imagery"
+        thesaurus__sgid=ECH0166_THESAURUS_SGID, concept_id="imageryBaseMapsEarthCover_Imagery"
     ).first()
 
     aggregate_dataset = Dataset(
@@ -2883,8 +2883,8 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
     call_command("import_geodienste", concepts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Thesaurus geonetwork.thesaurus.external.theme.gemet created" in out
-    assert "Thesaurus geonetwork.thesaurus.local.theme.geocat.ch created" in out
+    assert "Thesaurus tsr_gemet created" in out
+    assert "Thesaurus tsr_geocat created" in out
     assert "Loading lookup table / RDF from" in out
     assert "www.geocat.ch/geonetwork/srv/api/registries/vocabularies/external.theme.gemet" in out
     assert "www.geocat.ch/geonetwork/srv/api/registries/vocabularies/local.theme.geocat.ch" in out
@@ -2896,7 +2896,7 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
     assert {k.label_fr for k in part_dataset.concepts.all()} == {"Images", "bar fr", "foo fr"}
     assert Thesaurus.objects.count() == 3
 
-    gemet = Thesaurus.objects.get(thesaurus_id="geonetwork.thesaurus.external.theme.gemet")
+    gemet = Thesaurus.objects.get(sgid="tsr_gemet")
     concept = gemet.concept_set.first()
     assert concept.label_de == "foo de"
     assert concept.label_fr == "foo fr"
@@ -2904,7 +2904,7 @@ def test_command_creates_concepts(rdf, mock, client, db):  # noqa: PLR0915
     assert concept.label_it == "foo it"
     assert concept.label_rm is None
 
-    geocat = Thesaurus.objects.get(thesaurus_id="geonetwork.thesaurus.local.theme.geocat.ch")
+    geocat = Thesaurus.objects.get(sgid="tsr_geocat")
     concept = geocat.concept_set.first()
     assert concept.label_de == "bar de"
     assert concept.label_fr == "bar fr"

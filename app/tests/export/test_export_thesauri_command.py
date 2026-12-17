@@ -6,7 +6,7 @@ from django.core.management import call_command
 
 import pytest
 
-from thesaurus.models import ECH0166_THESAURUS_ID, ROOT_CONCEPT_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, ROOT_CONCEPT_ID, Concept, Thesaurus
 
 
 def extract_put_object(session):
@@ -25,7 +25,7 @@ def extract_delete_objects(session):
 
 @pytest.fixture(name="thesaurus")
 def fixture_thesaurus(db):
-    thesaurus = Thesaurus(thesaurus_id=ECH0166_THESAURUS_ID)
+    thesaurus = Thesaurus(sgid=ECH0166_THESAURUS_SGID)
     thesaurus.save()
 
     root = Concept(
@@ -84,21 +84,21 @@ def test_command_exports_thesaurus(session, db, thesaurus):
     call_command("export_thesauri", verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "ech0166 to api/thesauri/ech0166.de.json" in out
-    assert "ech0166 to api/thesauri/ech0166.fr.json" in out
-    assert "ech0166 to api/thesauri/ech0166.it.json" in out
-    assert "ech0166 to api/thesauri/ech0166.rm.json" in out
-    assert "ech0166 to api/thesauri/ech0166.en.json" in out
-    assert "ech0166 to api/thesauri/ech0166.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.de.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.fr.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.it.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.rm.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.en.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.json" in out
     assert "Exported 6 objects to static-thesauri-dev-swissgeo" in out
 
     result = extract_put_object(session)
     assert len(result) == 6
     assert {
         "Bucket": "static-thesauri-dev-swissgeo",
-        "Key": "api/thesauri/ech0166.de.json",
+        "Key": "api/thesauri/tsr_ech0166.de.json",
         "Body": {
-            "thesaurus_id": "ech0166",
+            "id": "tsr_ech0166",
             "concepts": [
                 {"concept_id": "parent_a", "label": "parent a de", "children": []},
                 {
@@ -112,9 +112,9 @@ def test_command_exports_thesaurus(session, db, thesaurus):
     } in result
     assert {
         "Bucket": "static-thesauri-dev-swissgeo",
-        "Key": "api/thesauri/ech0166.fr.json",
+        "Key": "api/thesauri/tsr_ech0166.fr.json",
         "Body": {
-            "thesaurus_id": "ech0166",
+            "id": "tsr_ech0166",
             "concepts": [
                 {"concept_id": "parent_a", "label": "parent a fr", "children": []},
                 {
@@ -128,9 +128,9 @@ def test_command_exports_thesaurus(session, db, thesaurus):
     } in result
     assert {
         "Bucket": "static-thesauri-dev-swissgeo",
-        "Key": "api/thesauri/ech0166.it.json",
+        "Key": "api/thesauri/tsr_ech0166.it.json",
         "Body": {
-            "thesaurus_id": "ech0166",
+            "id": "tsr_ech0166",
             "concepts": [
                 {"concept_id": "parent_a", "label": "parent a it", "children": []},
                 {
@@ -144,9 +144,9 @@ def test_command_exports_thesaurus(session, db, thesaurus):
     } in result
     assert {
         "Bucket": "static-thesauri-dev-swissgeo",
-        "Key": "api/thesauri/ech0166.rm.json",
+        "Key": "api/thesauri/tsr_ech0166.rm.json",
         "Body": {
-            "thesaurus_id": "ech0166",
+            "id": "tsr_ech0166",
             "concepts": [
                 {"concept_id": "parent_a", "label": "parent a rm", "children": []},
                 {
@@ -160,9 +160,9 @@ def test_command_exports_thesaurus(session, db, thesaurus):
     } in result
     assert {
         "Bucket": "static-thesauri-dev-swissgeo",
-        "Key": "api/thesauri/ech0166.en.json",
+        "Key": "api/thesauri/tsr_ech0166.en.json",
         "Body": {
-            "thesaurus_id": "ech0166",
+            "id": "tsr_ech0166",
             "concepts": [
                 {"concept_id": "parent_a", "label": "parent a en", "children": []},
                 {
@@ -183,12 +183,12 @@ def test_command_exports_thesauri_dry(session, db, thesaurus):
     call_command("export_thesauri", dry_run=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "ech0166 to api/thesauri/ech0166.de.json" in out
-    assert "ech0166 to api/thesauri/ech0166.fr.json" in out
-    assert "ech0166 to api/thesauri/ech0166.it.json" in out
-    assert "ech0166 to api/thesauri/ech0166.rm.json" in out
-    assert "ech0166 to api/thesauri/ech0166.en.json" in out
-    assert "ech0166 to api/thesauri/ech0166.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.de.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.fr.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.it.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.rm.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.en.json" in out
+    assert "Uploading tsr_ech0166 to api/thesauri/tsr_ech0166.json" in out
     assert "Exported 6 objects to static-thesauri-dev-swissgeo" in out
 
     assert "DRY RUN" in out
@@ -199,7 +199,7 @@ def test_command_exports_thesauri_dry(session, db, thesaurus):
 
 @patch("export.management.commands.export_thesauri.Session")
 def test_command_skips_non_ech_thesauri(session, db, thesaurus):
-    thesaurus.thesaurus_id = "foo"
+    thesaurus.sgid = "tsr_foo"
     thesaurus.save()
 
     out = StringIO()
