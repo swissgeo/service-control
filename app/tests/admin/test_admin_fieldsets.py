@@ -46,7 +46,7 @@ ADMIN_MODELS = (
 
 @pytest.fixture(name="admin_objects")
 def fixture_admin_objects(organization, unit):
-    thesaurus = Thesaurus.objects.create(thesaurus_id="thesaurus")
+    thesaurus = Thesaurus.objects.create(sgid="tsr_thesaurus")
     dataset = Dataset.objects.create(
         sgid="dat_test",
         title_de="Title (DE)",

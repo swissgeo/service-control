@@ -34,7 +34,7 @@ from export.export_models import (
 )
 from export.opensearch_helper import add_connection_arguments, build_client
 from organization.models import Organization
-from thesaurus.models import ECH0166_THESAURUS_ID, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Thesaurus
 from utils.command import CustomBaseCommand
 
 # OpenSearch index names.
@@ -377,8 +377,8 @@ class Command(CustomBaseCommand):
                 documents.append(self.build_organization_doc(organization))
         elif document_type == "thesauri":
             # only export the eCH-0166 thesaurus at the moment
-            for thesaurus in Thesaurus.objects.filter(thesaurus_id=ECH0166_THESAURUS_ID).all():
-                self.print(f" - {thesaurus.thesaurus_id}")
+            for thesaurus in Thesaurus.objects.filter(sgid=ECH0166_THESAURUS_SGID).all():
+                self.print(f" - {thesaurus}")
                 documents.append(self.build_thesaurus_doc(thesaurus))
         else:
             raise NotImplementedError(f"Document type {document_type} not supported")

@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.core.management import call_command
 
 from dataset.models import Dataset
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept
 
 RESPONSE = b"""<?xml version="1.0" encoding="UTF-8"?>
 <che:CHE_MD_Metadata
@@ -70,16 +70,16 @@ def test_command_updates_dataset_ech_concepts(mock, db):
     out = out.getvalue()
 
     assert "Getting eCH-0166 categories for dataset dat_av" in out
-    assert "Adding ech0166: Environment, Nature to dat_av" in out
-    assert "Adding ech0166: Environmental Protection to dat_av" in out
-    assert "Adding ech0166: Utilities, Communication to dat_av" in out
-    assert "Adding ech0166: Water and Waste Systems to dat_av" in out
+    assert "Adding tsr_ech0166: Environment, Nature to dat_av" in out
+    assert "Adding tsr_ech0166: Environmental Protection to dat_av" in out
+    assert "Adding tsr_ech0166: Utilities, Communication to dat_av" in out
+    assert "Adding tsr_ech0166: Water and Waste Systems to dat_av" in out
 
-    assert {(c.thesaurus.thesaurus_id, c.concept_id) for c in dataset.concepts.all()} == {
-        (ECH0166_THESAURUS_ID, "environment"),
-        (ECH0166_THESAURUS_ID, "environment_EnvironmentalProtection"),
-        (ECH0166_THESAURUS_ID, "utilitiesCommunication"),
-        (ECH0166_THESAURUS_ID, "utilitiesCommunication_Utilities"),
+    assert {(c.thesaurus.sgid, c.concept_id) for c in dataset.concepts.all()} == {
+        (ECH0166_THESAURUS_SGID, "environment"),
+        (ECH0166_THESAURUS_SGID, "environment_EnvironmentalProtection"),
+        (ECH0166_THESAURUS_SGID, "utilitiesCommunication"),
+        (ECH0166_THESAURUS_SGID, "utilitiesCommunication_Utilities"),
     }
 
     # ------
@@ -92,8 +92,8 @@ def test_command_updates_dataset_ech_concepts(mock, db):
     call_command("import_geocat", ech0166=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Adding ech0166: Environment, Nature to dat_av" in out
-    assert "Removing ech0166: Geosciences, Hazards from dat_av" in out
+    assert "Adding tsr_ech0166: Environment, Nature to dat_av" in out
+    assert "Removing tsr_ech0166: Geosciences, Hazards from dat_av" in out
 
     # ------
     # Re-Run

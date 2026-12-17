@@ -122,7 +122,7 @@ def test_dataset_contact(dataset, unit):
 
 
 def test_dataset_concepts(dataset):
-    thesaurus = Thesaurus.objects.create(thesaurus_id="thesaurus")
+    thesaurus = Thesaurus.objects.create(sgid="tsr_thesaurus")
     concept = Concept.objects.create(concept_id="http://example/concept#1", thesaurus=thesaurus)
     dataset.concepts.set([concept])
 
