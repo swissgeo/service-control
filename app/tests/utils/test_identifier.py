@@ -7,6 +7,7 @@ from utils.identifier import (
     nanoid,
     normalize,
     organization_sgid_from_abbreviation,
+    thesaurus_sgid_from_geocat,
 )
 
 
@@ -82,3 +83,12 @@ def test_distribution_sgid_from_dataset_sgid():
 
 def test_organization_sgid_from_abbreviation():
     assert organization_sgid_from_abbreviation("BAFU") == "org_bafu"
+
+
+def test_thesaurus_sgid_from_geocat():
+    assert thesaurus_sgid_from_geocat("geonetwork.thesaurus.external.theme.gemet") == "tsr_gemet"
+
+    assert (
+        thesaurus_sgid_from_geocat("foo.bar.someveryveryverylongword") == "tsr_unknown-f794a4ac654d"
+    )
+    assert thesaurus_sgid_from_geocat("foo.bar.@") == "tsr_unknown-cf8c5d64c612"

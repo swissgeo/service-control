@@ -35,7 +35,7 @@ from harvest.models import (
 from legal.models import GeopoliticalEntity
 from organization.models import Attribution, Organization, Unit
 from organization.models import Contact as ContactModel
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept, Thesaurus
 
 
 @pytest.fixture(name="dynamodb")
@@ -2063,7 +2063,7 @@ def test_command_creates_and_updates_concepts(dynamodb, db):
     assert "Installed" in out
 
     concept = Concept.objects.filter(
-        thesaurus__thesaurus_id=ECH0166_THESAURUS_ID, concept_id="imageryBaseMapsEarthCover_Imagery"
+        thesaurus__sgid=ECH0166_THESAURUS_SGID, concept_id="imageryBaseMapsEarthCover_Imagery"
     ).first()
 
     ds = Dataset(
@@ -2130,9 +2130,9 @@ def test_command_creates_and_updates_concepts(dynamodb, db):
     call_command("import_harvest_tables", concepts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    thesaurus = Thesaurus.objects.exclude(thesaurus_id=ECH0166_THESAURUS_ID).first()
+    thesaurus = Thesaurus.objects.exclude(sgid=ECH0166_THESAURUS_SGID).first()
     assert thesaurus
-    assert thesaurus.thesaurus_id == "geonetwork.thesaurus.external.theme.gemet"
+    assert thesaurus.sgid == "tsr_gemet"
     assert {concept.concept_id for concept in thesaurus.concept_set.all()} == {
         "http://www.eionet.europa.eu/gemet/concept/25",
         "http://www.eionet.europa.eu/gemet/concept/245",

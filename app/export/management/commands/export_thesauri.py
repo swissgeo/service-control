@@ -9,7 +9,7 @@ from django.conf import settings
 from django.core.management.base import CommandParser
 
 from export.export_models import LANGS, Thesaurus
-from thesaurus.models import ECH0166_THESAURUS_ID
+from thesaurus.models import ECH0166_THESAURUS_SGID
 from thesaurus.models import Thesaurus as ThesaurusModel
 from thesaurus.utils import thesaurus_to_skos_jsonld
 from utils.command import CustomBaseCommand
@@ -92,10 +92,10 @@ class Command(CustomBaseCommand):
         self.print_success(f"Exporting thesauri to {self.bucket}...")
 
         nr_objs = 0
-        for thesaurus in ThesaurusModel.objects.filter(thesaurus_id=ECH0166_THESAURUS_ID).all():
+        for thesaurus in ThesaurusModel.objects.filter(sgid=ECH0166_THESAURUS_SGID).all():
             # Simple JSON
             for lang in LANGS:
-                key = f"{KEY_PREFIX}/{thesaurus.thesaurus_id}.{lang}.json"
+                key = f"{KEY_PREFIX}/{thesaurus.sgid}.{lang}.json"
                 dump = Thesaurus.from_thesaurus(thesaurus, lang=lang).model_dump(
                     exclude_none=True, by_alias=True
                 )
@@ -110,7 +110,7 @@ class Command(CustomBaseCommand):
                 nr_objs += 1
 
             # SKOS JSON-LD
-            key = f"{KEY_PREFIX}/{thesaurus.thesaurus_id}.json"
+            key = f"{KEY_PREFIX}/{thesaurus.sgid}.json"
             content = thesaurus_to_skos_jsonld(thesaurus=thesaurus)
             self.print(
                 f" - {'[DRY RUN]: ' if options['dry_run'] else ''}Uploading {thesaurus} to {key}"

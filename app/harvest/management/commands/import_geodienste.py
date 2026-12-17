@@ -34,13 +34,14 @@ from harvest.utils import (
 )
 from legal.models import GeopoliticalEntity
 from organization.models import Attribution, Contact, Organization, Unit
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept, Thesaurus
 from thesaurus.utils import ThesaurusLookup
 from utils.command import CustomBaseCommand
 from utils.identifier import (
     distribution_sgid_from_dataset_sgid,
     normalize,
     organization_sgid_from_abbreviation,
+    thesaurus_sgid_from_geocat,
 )
 
 # Note: The services API only supports German, French and Italian - no English. Also two kind of
@@ -1257,12 +1258,12 @@ class Command(CustomBaseCommand):
             concepts = gemet_concepts + geocat_concepts
             if aggregate and update_aggregate:
                 concepts_ech = list(
-                    aggregate.concepts.filter(thesaurus__thesaurus_id=ECH0166_THESAURUS_ID).all()
+                    aggregate.concepts.filter(thesaurus__sgid=ECH0166_THESAURUS_SGID).all()
                 )
                 aggregate.concepts.set(concepts + concepts_ech)
             if part and update_part:
                 concepts_ech = list(
-                    part.concepts.filter(thesaurus__thesaurus_id=ECH0166_THESAURUS_ID).all()
+                    part.concepts.filter(thesaurus__sgid=ECH0166_THESAURUS_SGID).all()
                 )
                 part.concepts.set(concepts + concepts_ech)
 
@@ -1275,9 +1276,15 @@ class Command(CustomBaseCommand):
 
         Return a tuple with the thesaurus, lookup and if the thesaurus has been created.
         """
-        thesaurus, created = Thesaurus.objects.get_or_create(thesaurus_id=thesaurus_id)
+        thesaurus, created = Thesaurus.objects.get_or_create(
+            sgid=thesaurus_sgid_from_geocat(thesaurus_id),
+            defaults={
+                "data_source": Thesaurus.DataSource.GEOCAT,
+                "external_ids": [{"source": Thesaurus.DataSource.GEOCAT, "id": thesaurus_id}],
+            },
+        )
         if created:
-            self.print(f"Thesaurus {thesaurus_id} created")
+            self.print(f"Thesaurus {thesaurus} created")
 
         self.print(f"Loading lookup table / RDF from {url}")
         lookup = ThesaurusLookup.build(url)
