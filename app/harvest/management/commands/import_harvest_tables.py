@@ -42,6 +42,7 @@ from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
 from utils.command import CustomBaseCommand
 from utils.identifier import (
     dataset_sgid_from_dataset_id,
+    default_unit_sgid_from_organization_sgid,
     distribution_sgid_from_dataset_sgid,
     organization_sgid_from_abbreviation,
 )
@@ -204,9 +205,6 @@ class Command(CustomBaseCommand):
             return None, "failed", 0, 0, set()
 
         provider_id = import_org.provider_id
-        Organization.objects.remove_external_id(
-            Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id
-        )
 
         state = "unchanged"
         update = True
@@ -215,13 +213,22 @@ class Command(CustomBaseCommand):
             self.print(f"Mapping found for provider_id {provider_id} : {org}")
             update = mapping.update if mapping else True
         else:
-            try:
-                org = Organization.objects.get(
-                    organization_id=provider_id,
+            org = (
+                Organization.objects.filter(
+                    external_ids__contains=[
+                        {
+                            "source": Organization.DataSource.BOD_CONTACT_ORGANIZATION,
+                            "id": provider_id,
+                        }
+                    ],
                     data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
                 )
+                .order_by("pk")
+                .first()
+            )
+            if org:
                 self.print(f"Organization with provider_id {provider_id} already exists")
-            except Organization.DoesNotExist:
+            else:
                 self.print(
                     f"Organization with provider_id {provider_id} does not exist"
                     " yet, creating a new one."
@@ -232,6 +239,12 @@ class Command(CustomBaseCommand):
                     sgid=organization_sgid_from_abbreviation(import_org.acronym_de),
                     data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
                     geopolitical_entity=geopolitical_entity,
+                    external_ids=[
+                        {
+                            "source": Organization.DataSource.BOD_CONTACT_ORGANIZATION,
+                            "id": provider_id,
+                        }
+                    ],
                     **import_org.model_dump(by_alias=True, exclude={"attributions"}),
                 )
 
@@ -249,6 +262,9 @@ class Command(CustomBaseCommand):
                 state = "updated"
                 org.geopolitical_entity = geopolitical_entity
 
+        Organization.objects.remove_external_id(
+            Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id
+        )
         org.add_external_id(Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id)
         org.save()
 
@@ -353,8 +369,7 @@ class Command(CustomBaseCommand):
         2. Resolve the target organization:
         - If a mapping exists for the provider ID and points to an existing organization,
             reuse that organization and determine whether its fields need updating.
-        - Otherwise, look for an organization where
-            ``provider_id == organization_id``.
+        - Otherwise, look for an organization where `provider_id` is in the list of `external_ids`.
         - If no matching organization exists, create a new one.
         3. Update organization fields as needed.
         4. Reassign the provider ID reference to the resolved organization.
@@ -599,13 +614,26 @@ class Command(CustomBaseCommand):
                         self.print_warning(f"Dataset {ds} has no provider")
                         continue
 
-                    org_id = import_ds.provider[0]
-                    if not (org := Organization.objects.filter(organization_id=org_id).first()):
-                        self.print_warning(f"No organization {org_id}")
+                    provider_id = import_ds.provider[0]
+                    if not (
+                        org := Organization.objects.filter(
+                            external_ids__contains=[
+                                {
+                                    "source": Organization.DataSource.BOD_CONTACT_ORGANIZATION,
+                                    "id": provider_id,
+                                }
+                            ],
+                        ).first()
+                    ):
+                        self.print_warning(f"No organization {provider_id}")
                         continue
 
-                    if not (unit := org.unit_set.filter(unit_id=Unit.DEFAULT_UNIT_ID).first()):
-                        self.print_warning(f"Organization {org_id} has no default unit")
+                    if not (
+                        unit := Unit.objects.filter(
+                            sgid=default_unit_sgid_from_organization_sgid(org.sgid)
+                        ).first()
+                    ):
+                        self.print_warning(f"Organization {org} has no default unit")
                         continue
 
                 DatasetToUnit.objects.filter(dataset=ds, role=DatasetToUnit.Role.OWNER).delete()

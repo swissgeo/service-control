@@ -2,7 +2,7 @@
     {
         "fields": {
             "description": "Used to map the geodienste broker BFE to the organization created by the BOD provider ch.bfe",
-            "organization_id": "ch.bfe",
+            "organization_sgid": "org_bfe",
             "provider_id_prefix": "BFE",
             "update": false
         },
@@ -11,7 +11,7 @@
     {
         "fields": {
             "description": "Used to map BFE to the organization created by the geodienste broker BFE",
-            "organization_id": "ch.bfe",
+            "organization_sgid": "org_bfe",
             "provider_id_prefix": "ch.bfe",
             "update": true
         },
