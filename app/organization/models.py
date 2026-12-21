@@ -25,7 +25,8 @@ ORGANIZATION_SGID_REGEX = r"^org_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class OrganizationManager(ExternalIdsManagerMixin, models.Manager):
-    pass
+    def get_by_natural_key(self, sgid: str) -> Organization:
+        return self.get(sgid=sgid)
 
 
 class Organization(ExternalIdsModelMixin, models.Model):
@@ -178,6 +179,9 @@ class Organization(ExternalIdsModelMixin, models.Model):
             vp_client.delete_policy(self.vp_org_admin_policy_id)
 
         return result
+
+    def natural_key(self) -> tuple:
+        return (self.sgid,)
 
 
 class UnitManager(models.Manager):
@@ -406,7 +410,8 @@ class Contact(ExternalIdsModelMixin, models.Model):
 
 
 class AttributionManager(ExternalIdsManagerMixin, models.Manager):
-    pass
+    def get_by_natural_key(self, attribution_id: str) -> Attribution:
+        return self.get(attribution_id=attribution_id)
 
 
 class Attribution(ExternalIdsModelMixin, models.Model):
@@ -489,3 +494,6 @@ class Attribution(ExternalIdsModelMixin, models.Model):
 
     def __str__(self) -> str:
         return str(self.attribution_id)
+
+    def natural_key(self) -> tuple:
+        return (self.attribution_id,)

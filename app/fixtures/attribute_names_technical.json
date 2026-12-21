@@ -1,0 +1,626 @@
+[
+  {
+    "model": "organization.organization",
+    "fields": {
+      "sgid": "org_sgid-attribute-names-technical",
+      "organization_id": "organization.organization_id",
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "organization.external_ids"
+        }
+      ],
+      "geopolitical_entity": null,
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "organization.name_de",
+      "name_fr": "organization.name_fr",
+      "name_en": "organization.name_en",
+      "name_it": "organization.name_it",
+      "name_rm": "organization.name_rm",
+      "abbreviation_de": "organization.abbreviation_de",
+      "abbreviation_fr": "organization.abbreviation_fr",
+      "abbreviation_en": "organization.abbreviation_en",
+      "abbreviation_it": "organization.abbreviation_it",
+      "abbreviation_rm": "organization.abbreviation_rm",
+      "vp_org_admin_policy_id": null
+    }
+  },
+  {
+    "model": "organization.attribution",
+    "fields": {
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "attribution.external_ids"
+        }
+      ],
+      "attribution_id": "attribution.attribution_id",
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "abbreviation_de": "attribution.abbreviation_de",
+      "abbreviation_fr": "attribution.abbreviation_fr",
+      "abbreviation_en": "attribution.abbreviation_en",
+      "abbreviation_it": "attribution.abbreviation_it",
+      "abbreviation_rm": "attribution.abbreviation_rm",
+      "name_de": "attribution.name_de",
+      "name_fr": "attribution.name_fr",
+      "name_en": "attribution.name_en",
+      "name_it": "attribution.name_it",
+      "name_rm": "attribution.name_rm",
+      "url_de": "https://example.com/attribution.url_de",
+      "url_fr": "https://example.com/attribution.url_fr",
+      "url_en": "https://example.com/attribution.url_en",
+      "url_it": "https://example.com/attribution.url_it",
+      "url_rm": "https://example.com/attribution.url_rm",
+      "organization": [
+        "org_sgid-attribute-names-technical"
+      ]
+    }
+  },
+  {
+    "model": "dataset.dataset",
+    "fields": {
+      "sgid": "dat_sgid-attribute-names-technical",
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "dataset.external_ids"
+        }
+      ],
+      "status": "published",
+      "title_de": "dataset.title_de",
+      "title_fr": "dataset.title_fr",
+      "title_en": "dataset.title_en",
+      "title_it": "dataset.title_it",
+      "title_rm": "dataset.title_rm",
+      "title_short_de": "dataset.title_short_de",
+      "title_short_fr": "dataset.title_short_fr",
+      "title_short_en": "dataset.title_short_en",
+      "title_short_it": "dataset.title_short_it",
+      "title_short_rm": "dataset.title_short_rm",
+      "description_de": "dataset.description_de",
+      "description_fr": "dataset.description_fr",
+      "description_en": "dataset.description_en",
+      "description_it": "dataset.description_it",
+      "description_rm": "dataset.description_rm",
+      "additional_search_text_de": [
+        "dataset.additional_search_text_de"
+      ],
+      "additional_search_text_fr": [
+        "dataset.additional_search_text_fr"
+      ],
+      "additional_search_text_en": [
+        "dataset.additional_search_text_en"
+      ],
+      "additional_search_text_it": [
+        "dataset.additional_search_text_it"
+      ],
+      "additional_search_text_rm": [
+        "dataset.additional_search_text_rm"
+      ],
+      "geocat_id": "dataset.geocat_id",
+      "preferred_distribution_de": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "preferred_distribution_fr": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "preferred_distribution_en": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "preferred_distribution_it": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "preferred_distribution_rm": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "attribution": [
+        "attribution.attribution_id"
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z",
+      "legacy_contacts": [
+        {
+          "org_name": "dataset.legacy_contacts.org_name",
+          "org_name_de": "dataset.legacy_contacts.org_name_de",
+          "org_name_fr": "dataset.legacy_contacts.org_name_fr",
+          "org_name_en": "dataset.legacy_contacts.org_name_en",
+          "org_name_it": "dataset.legacy_contacts.org_name_it",
+          "org_name_rm": "dataset.legacy_contacts.org_name_rm",
+          "position_name_de": "dataset.legacy_contacts.position_name_de",
+          "position_name_fr": "dataset.legacy_contacts.position_name_fr",
+          "position_name_en": "dataset.legacy_contacts.position_name_en",
+          "position_name_it": "dataset.legacy_contacts.position_name_it",
+          "position_name_rm": "dataset.legacy_contacts.position_name_rm",
+          "contact_voice": "dataset.legacy_contacts.contact_voice",
+          "contact_facsimile": "dataset.legacy_contacts.contact_facsimile",
+          "contact_sms": "dataset.legacy_contacts.contact_sms",
+          "contact_delivery_point": "dataset.legacy_contacts.contact_delivery_point",
+          "contact_city": "dataset.legacy_contacts.contact_city",
+          "contact_administrative_area": "dataset.legacy_contacts.contact_administrative_area",
+          "contact_postal_code": "dataset.legacy_contacts.contact_postal_code",
+          "contact_country": "dataset.legacy_contacts.contact_country",
+          "role": "dataset.legacy_contacts.role",
+          "contact_electronic_mail_addresses": [
+            "dataset.legacy_contacts.contact_electronic_mail_addresses@example.com"
+          ],
+          "online_resources": [
+            {
+              "url": "https://example.com/dataset.legacy_contacts.online_resources.url",
+              "url_de": "https://example.com/dataset.legacy_contacts.online_resources.url_de",
+              "url_fr": "https://example.com/dataset.legacy_contacts.online_resources.url_fr",
+              "url_en": "https://example.com/dataset.legacy_contacts.online_resources.url_en",
+              "url_it": "https://example.com/dataset.legacy_contacts.online_resources.url_it",
+              "url_rm": "https://example.com/dataset.legacy_contacts.online_resources.url_rm",
+              "name_de": "dataset.legacy_contacts.online_resources.name_de",
+              "name_fr": "dataset.legacy_contacts.online_resources.name_fr",
+              "name_en": "dataset.legacy_contacts.online_resources.name_en",
+              "name_it": "dataset.legacy_contacts.online_resources.name_it",
+              "name_rm": "dataset.legacy_contacts.online_resources.name_rm"
+            }
+          ]
+        }
+      ],
+      "legacy_part_info_url_de": "https://example.com/dataset.legacy_part_info_url_de",
+      "legacy_part_info_url_fr": "https://example.com/dataset.legacy_part_info_url_fr",
+      "legacy_part_info_url_it": "https://example.com/dataset.legacy_part_info_url_it"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wmsdataservice"
+      ],
+      "sgid": "srv_sgid-wms-attribute-names-technical",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "wmsdataservice.external_ids"
+        }
+      ],
+      "title": "wmsdataservice.title",
+      "openapi_spec_url": "https://example.com/wmsdataservice.openapi_spec_url",
+      "documentation_url_de": "https://example.com/wmsdataservice.documentation_url_de",
+      "documentation_url_fr": "https://example.com/wmsdataservice.documentation_url_fr",
+      "documentation_url_en": "https://example.com/wmsdataservice.documentation_url_en",
+      "documentation_url_it": "https://example.com/wmsdataservice.documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wmsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wms-attribute-names-technical"
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "en",
+        "it"
+      ],
+      "default_language": "de",
+      "capabilities_url": "https://example.com/wmsdataservice.capabilities_url"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wmtsdataservice"
+      ],
+      "sgid": "srv_sgid-wmts-attribute-names-technical",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "wmtsdataservice.external_ids"
+        }
+      ],
+      "title": "wmtsdataservice.title",
+      "openapi_spec_url": "https://example.com/wmtsdataservice.openapi_spec_url",
+      "documentation_url_de": "https://example.com/wmtsdataservice.documentation_url_de",
+      "documentation_url_fr": "https://example.com/wmtsdataservice.documentation_url_fr",
+      "documentation_url_en": "https://example.com/wmtsdataservice.documentation_url_en",
+      "documentation_url_it": "https://example.com/wmtsdataservice.documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wmtsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wmts-attribute-names-technical"
+      ],
+      "variable_epsg_list": [
+        2056
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "en",
+        "it"
+      ],
+      "default_language": "de",
+      "capabilities_url": "https://example.com/wmtsdataservice.capabilities_url"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wfsdataservice"
+      ],
+      "sgid": "srv_sgid-wfs-attribute-names-technical",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "wfsdataservice.external_ids"
+        }
+      ],
+      "title": "wfsdataservice.title",
+      "openapi_spec_url": "https://example.com/wfsdataservice.openapi_spec_url",
+      "documentation_url_de": "https://example.com/wfsdataservice.documentation_url_de",
+      "documentation_url_fr": "https://example.com/wfsdataservice.documentation_url_fr",
+      "documentation_url_en": "https://example.com/wfsdataservice.documentation_url_en",
+      "documentation_url_it": "https://example.com/wfsdataservice.documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wfsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wfs-attribute-names-technical"
+      ]
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "ogcapifeaturesdataservice"
+      ],
+      "sgid": "srv_sgid-ogcapifeatures-attribute-names-technical",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "ogcapifeaturesdataservice.external_ids"
+        }
+      ],
+      "title": "ogcapifeaturesdataservice.title",
+      "openapi_spec_url": "https://example.com/ogcapifeaturesdataservice.openapi_spec_url",
+      "documentation_url_de": "https://example.com/ogcapifeaturesdataservice.documentation_url_de",
+      "documentation_url_fr": "https://example.com/ogcapifeaturesdataservice.documentation_url_fr",
+      "documentation_url_en": "https://example.com/ogcapifeaturesdataservice.documentation_url_en",
+      "documentation_url_it": "https://example.com/ogcapifeaturesdataservice.documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.ogcapifeaturesdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-ogcapifeatures-attribute-names-technical"
+      ]
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "geoadminfeaturesdataservice"
+      ],
+      "sgid": "srv_sgid-geoadminfeatures-attribute-names-technical",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "geoadminfeaturesdataservice.external_ids"
+        }
+      ],
+      "title": "geoadminfeaturesdataservice.title",
+      "openapi_spec_url": "https://example.com/geoadminfeaturesdataservice.openapi_spec_url",
+      "documentation_url_de": "https://example.com/geoadminfeaturesdataservice.documentation_url_de",
+      "documentation_url_fr": "https://example.com/geoadminfeaturesdataservice.documentation_url_fr",
+      "documentation_url_en": "https://example.com/geoadminfeaturesdataservice.documentation_url_en",
+      "documentation_url_it": "https://example.com/geoadminfeaturesdataservice.documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.geoadminfeaturesdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-geoadminfeatures-attribute-names-technical"
+      ],
+      "landing_page_url": "https://example.com/geoadminfeaturesdataservice.landing_page_url"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalwmsdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-wms-attribute-names-technical",
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "title_de": "externalwmsdistribution.title_de",
+      "title_fr": "externalwmsdistribution.title_fr",
+      "title_en": "externalwmsdistribution.title_en",
+      "title_it": "externalwmsdistribution.title_it",
+      "title_rm": "externalwmsdistribution.title_rm",
+      "description_de": "externalwmsdistribution.description_de",
+      "description_fr": "externalwmsdistribution.description_fr",
+      "description_en": "externalwmsdistribution.description_en",
+      "description_it": "externalwmsdistribution.description_it",
+      "description_rm": "externalwmsdistribution.description_rm",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "externalwmsdistribution.external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalwmsdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-wms-attribute-names-technical"
+      ],
+      "dataservice": [
+        "srv_sgid-wms-attribute-names-technical"
+      ],
+      "opacity": "1.00",
+      "gutter": 0
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalwmtsdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-wmts-attribute-names-technical",
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "title_de": "externalwmtsdistribution.title_de",
+      "title_fr": "externalwmtsdistribution.title_fr",
+      "title_en": "externalwmtsdistribution.title_en",
+      "title_it": "externalwmtsdistribution.title_it",
+      "title_rm": "externalwmtsdistribution.title_rm",
+      "description_de": "externalwmtsdistribution.description_de",
+      "description_fr": "externalwmtsdistribution.description_fr",
+      "description_en": "externalwmtsdistribution.description_en",
+      "description_it": "externalwmtsdistribution.description_it",
+      "description_rm": "externalwmtsdistribution.description_rm",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "externalwmtsdistribution.external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalwmtsdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-wmts-attribute-names-technical"
+      ],
+      "dataservice": [
+        "srv_sgid-wmts-attribute-names-technical"
+      ],
+      "opacity": "1.00"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalstacdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-stac-attribute-names-technical",
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "title_de": "externalstacdistribution.title_de",
+      "title_fr": "externalstacdistribution.title_fr",
+      "title_en": "externalstacdistribution.title_en",
+      "title_it": "externalstacdistribution.title_it",
+      "title_rm": "externalstacdistribution.title_rm",
+      "description_de": "externalstacdistribution.description_de",
+      "description_fr": "externalstacdistribution.description_fr",
+      "description_en": "externalstacdistribution.description_en",
+      "description_it": "externalstacdistribution.description_it",
+      "description_rm": "externalstacdistribution.description_rm",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "externalstacdistribution.external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalstacdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-stac-attribute-names-technical"
+      ],
+      "dataservice": [
+        "srv_stac-api-landingpage"
+      ]
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalgeojsondistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-geojson-attribute-names-technical",
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "title_de": "externalgeojsondistribution.title_de",
+      "title_fr": "externalgeojsondistribution.title_fr",
+      "title_en": "externalgeojsondistribution.title_en",
+      "title_it": "externalgeojsondistribution.title_it",
+      "title_rm": "externalgeojsondistribution.title_rm",
+      "description_de": "externalgeojsondistribution.description_de",
+      "description_fr": "externalgeojsondistribution.description_fr",
+      "description_en": "externalgeojsondistribution.description_en",
+      "description_it": "externalgeojsondistribution.description_it",
+      "description_rm": "externalgeojsondistribution.description_rm",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "externalgeojsondistribution.external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalgeojsondistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-geojson-attribute-names-technical"
+      ],
+      "geojson_url_de": "https://example.com/externalgeojsondistribution.geojson_url_de",
+      "geojson_url_fr": "https://example.com/externalgeojsondistribution.geojson_url_fr",
+      "geojson_url_it": "https://example.com/externalgeojsondistribution.geojson_url_it",
+      "geojson_url_en": "https://example.com/externalgeojsondistribution.geojson_url_en",
+      "geojson_url_rm": "https://example.com/externalgeojsondistribution.geojson_url_rm",
+      "style_url": null,
+      "geojson_legend_de": "https://example.com/externalgeojsondistribution.geojson_legend_de",
+      "geojson_legend_fr": "https://example.com/externalgeojsondistribution.geojson_legend_fr",
+      "geojson_legend_it": "https://example.com/externalgeojsondistribution.geojson_legend_it",
+      "geojson_legend_en": "https://example.com/externalgeojsondistribution.geojson_legend_en",
+      "geojson_legend_rm": "https://example.com/externalgeojsondistribution.geojson_legend_rm"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalgeoadminfeaturesdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-geoadminfeatures-attribute-names-technical",
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "title_de": "externalgeoadminfeaturesdistribution.title_de",
+      "title_fr": "externalgeoadminfeaturesdistribution.title_fr",
+      "title_en": "externalgeoadminfeaturesdistribution.title_en",
+      "title_it": "externalgeoadminfeaturesdistribution.title_it",
+      "title_rm": "externalgeoadminfeaturesdistribution.title_rm",
+      "description_de": "externalgeoadminfeaturesdistribution.description_de",
+      "description_fr": "externalgeoadminfeaturesdistribution.description_fr",
+      "description_en": "externalgeoadminfeaturesdistribution.description_en",
+      "description_it": "externalgeoadminfeaturesdistribution.description_it",
+      "description_rm": "externalgeoadminfeaturesdistribution.description_rm",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "externalgeoadminfeaturesdistribution.external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalgeoadminfeaturesdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-geoadminfeatures-attribute-names-technical"
+      ],
+      "dataservice": [
+        "srv_sgid-geoadminfeatures-attribute-names-technical"
+      ],
+      "queryable": true,
+      "renderable": true
+    }
+  }
+]
