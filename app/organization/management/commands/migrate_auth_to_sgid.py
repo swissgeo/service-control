@@ -57,7 +57,7 @@ class Command(CustomBaseCommand):
             try:
                 self._migrate_org(org)
             except Exception as e:  # noqa: BLE001
-                self.print_error(e)
+                self.print_error(f"{org} ({org.sgid}) failed: {e}")
 
         self.print_success("Migration completed")
 
@@ -75,7 +75,8 @@ class Command(CustomBaseCommand):
         for machine_user in MachineUser.objects.filter(organization=org):
             new_id = self.vp.create_machine_user_policy(machine_user.sub, org.sgid)
             MachineUser.objects.filter(pk=machine_user.pk).update(vp_machine_user_policy_id=new_id)
-            self.vp.delete_policy(machine_user.vp_machine_user_policy_id)
+            if machine_user.vp_machine_user_policy_id is not None:
+                self.vp.delete_policy(machine_user.vp_machine_user_policy_id)
             self.print_success(f"{machine_user} migrated")
 
         # Migrate units
@@ -87,13 +88,15 @@ class Command(CustomBaseCommand):
             Unit.objects.filter(pk=unit.pk).update(
                 vp_dataset_admin_policy_id=new_dataset_admin_policy_id
             )
-            self.vp.delete_policy(unit.vp_dataset_admin_policy_id)
+            if unit.vp_dataset_admin_policy_id is not None:
+                self.vp.delete_policy(unit.vp_dataset_admin_policy_id)
             new_dataset_contributor_policy_id = self.vp.create_dataset_contributor_policy(new_unit)
             # Update without using the model save()
             Unit.objects.filter(pk=unit.pk).update(
                 vp_dataset_contributor_policy_id=new_dataset_contributor_policy_id
             )
-            self.vp.delete_policy(unit.vp_dataset_contributor_policy_id)
+            if unit.vp_dataset_contributor_policy_id is not None:
+                self.vp.delete_policy(unit.vp_dataset_contributor_policy_id)
             self.print_success(f"{unit} migrated")
 
         self.print_success(f"{org} migrated")
