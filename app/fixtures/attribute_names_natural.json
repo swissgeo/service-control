@@ -1,0 +1,707 @@
+[
+  {
+    "model": "organization.organization",
+    "fields": {
+      "sgid": "org_sgid-attribute-names-natural",
+      "organization_id": "organization_id",
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "geopolitical_entity": null,
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "Organization: Deutscher Name",
+      "name_fr": "Organization: Nom français",
+      "name_en": "Organization: English name",
+      "name_it": "Organization: Nome italiano",
+      "name_rm": "Organization: Num rumantsch",
+      "abbreviation_de": "Organization: Deutsche Abkürzung",
+      "abbreviation_fr": "Organization: Abréviation française",
+      "abbreviation_en": "Organization: English abbreviation",
+      "abbreviation_it": "Organization: Abbreviazione italiana",
+      "abbreviation_rm": "Organization: Abreviaziun rumantscha",
+      "vp_org_admin_policy_id": null
+    }
+  },
+  {
+    "model": "organization.unit",
+    "fields": {
+      "organization": [
+        "org_sgid-attribute-names-natural"
+      ],
+      "sgid": "unt_sgid-attribute-names-natural-germa",
+      "unit_id": "unit_id",
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "Unit: Deutscher Name",
+      "name_fr": "Unit: Nom français",
+      "name_en": "Unit: English name",
+      "name_it": "Unit: Nome italiano",
+      "name_rm": "Unit: Num rumantsch",
+      "vp_dataset_admin_policy_id": null,
+      "vp_dataset_contributor_policy_id": null
+    }
+  },
+  {
+    "model": "organization.contact",
+    "fields": {
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "organization": [
+        "org_sgid-attribute-names-natural"
+      ],
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "Contact: Deutscher Name",
+      "name_fr": "Contact: Nom français",
+      "name_en": "Contact: English name",
+      "name_it": "Contact: Nome italiano",
+      "name_rm": "Contact: Num rumantsch",
+      "emails": [
+        "emails@example.com"
+      ],
+      "phone": "phone",
+      "address_administrative_area": "address_administrative_area",
+      "address_delivery_point": "address_delivery_point",
+      "address_postal_code": "address_postal_code",
+      "address_city": "address_city",
+      "address_country": "CH",
+      "url_de": "https://example.com/url_de",
+      "url_fr": "https://example.com/url_fr",
+      "url_en": "https://example.com/url_en",
+      "url_it": "https://example.com/url_it",
+      "url_rm": "https://example.com/url_rm",
+      "legacy_contact": "legacy_contact"
+    }
+  },
+  {
+    "model": "organization.attribution",
+    "fields": {
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "attribution_id": "attribution_id",
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "abbreviation_de": "Attribution: Deutsche Abkürzung",
+      "abbreviation_fr": "Attribution: Abréviation française",
+      "abbreviation_en": "Attribution: English abbreviation",
+      "abbreviation_it": "Attribution: Abbreviazione italiana",
+      "abbreviation_rm": "Attribution: Abreviaziun rumantscha",
+      "name_de": "Attribution: Deutscher Name",
+      "name_fr": "Attribution: Nom français",
+      "name_en": "Attribution: English name",
+      "name_it": "Attribution: Nome italiano",
+      "name_rm": "Attribution: Num rumantsch",
+      "url_de": "https://example.com/url_de",
+      "url_fr": "https://example.com/url_fr",
+      "url_en": "https://example.com/url_en",
+      "url_it": "https://example.com/url_it",
+      "url_rm": "https://example.com/url_rm",
+      "organization": [
+        "org_sgid-attribute-names-natural"
+      ]
+    }
+  },
+  {
+    "model": "dataset.dataset",
+    "fields": {
+      "sgid": "dat_sgid-attribute-names-natural",
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "status": "published",
+      "title_de": "Dataset: Deutscher Titel",
+      "title_fr": "Dataset: Titre français",
+      "title_en": "Dataset: English title",
+      "title_it": "Dataset: Titolo italiano",
+      "title_rm": "Dataset: Titel rumantsch",
+      "title_short_de": "Dataset: Deutscher Kurztitel",
+      "title_short_fr": "Dataset: Titre court français",
+      "title_short_en": "Dataset: English short title",
+      "title_short_it": "Dataset: Titolo breve italiano",
+      "title_short_rm": "Dataset: Titel curt rumantsch",
+      "description_de": "Dataset: Deutsche Beschreibung",
+      "description_fr": "Dataset: Description française",
+      "description_en": "Dataset: English description",
+      "description_it": "Dataset: Descrizione italiana",
+      "description_rm": "Dataset: Descripziun rumantscha",
+      "additional_search_text_de": [
+        "Dataset: Deutscher Suchbegriff"
+      ],
+      "additional_search_text_fr": [
+        "Dataset: Terme de recherche français"
+      ],
+      "additional_search_text_en": [
+        "Dataset: English search term"
+      ],
+      "additional_search_text_it": [
+        "Dataset: Termine di ricerca italiano"
+      ],
+      "additional_search_text_rm": [
+        "Dataset: Term da tschertga rumantsch"
+      ],
+      "geocat_id": "geocat_id",
+      "preferred_distribution_de": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "preferred_distribution_fr": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "preferred_distribution_en": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "preferred_distribution_it": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "preferred_distribution_rm": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "attribution": [
+        "attribution_id"
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z",
+      "legacy_contacts": [
+        {
+          "org_name": "org_name",
+          "org_name_de": "Dataset: Deutscher Name der Organisation",
+          "org_name_fr": "Dataset: Nom français de l'organisation",
+          "org_name_en": "Dataset: English organization name",
+          "org_name_it": "Dataset: Nome italiano dell'organizzazione",
+          "org_name_rm": "Dataset: Num rumantsch da l'organisaziun",
+          "position_name_de": "Dataset: Deutsche Funktionsbezeichnung",
+          "position_name_fr": "Dataset: Fonction en français",
+          "position_name_en": "Dataset: English position name",
+          "position_name_it": "Dataset: Funzione in italiano",
+          "position_name_rm": "Dataset: Funcziun en rumantsch",
+          "contact_voice": "contact_voice",
+          "contact_facsimile": "contact_facsimile",
+          "contact_sms": "contact_sms",
+          "contact_delivery_point": "contact_delivery_point",
+          "contact_city": "contact_city",
+          "contact_administrative_area": "contact_administrative_area",
+          "contact_postal_code": "contact_postal_code",
+          "contact_country": "contact_country",
+          "role": "role",
+          "contact_electronic_mail_addresses": [
+            "contact_electronic_mail_addresses@example.com"
+          ],
+          "online_resources": [
+            {
+              "url": "https://example.com/url",
+              "url_de": "https://example.com/url_de",
+              "url_fr": "https://example.com/url_fr",
+              "url_en": "https://example.com/url_en",
+              "url_it": "https://example.com/url_it",
+              "url_rm": "https://example.com/url_rm",
+              "name_de": "Dataset: Deutscher Linktitel",
+              "name_fr": "Dataset: Titre du lien en français",
+              "name_en": "Dataset: English link title",
+              "name_it": "Dataset: Titolo del link in italiano",
+              "name_rm": "Dataset: Titel da la colliaziun en rumantsch"
+            }
+          ]
+        }
+      ],
+      "legacy_part_info_url_de": "https://example.com/legacy_part_info_url_de",
+      "legacy_part_info_url_fr": "https://example.com/legacy_part_info_url_fr",
+      "legacy_part_info_url_it": "https://example.com/legacy_part_info_url_it"
+    }
+  },
+  {
+    "model": "dataset.datasettounit",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "unit": [
+        "unt_sgid-attribute-names-natural-germa"
+      ],
+      "role": "owner"
+    }
+  },
+  {
+    "model": "dataset.datasettocontact",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "contact": [
+        "org_sgid-attribute-names-natural",
+        "Contact: Deutscher Name"
+      ],
+      "role": "pointOfContact"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wmsdataservice"
+      ],
+      "sgid": "srv_sgid-wms-attribute-names-natural",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "external_ids"
+        }
+      ],
+      "title": "title",
+      "openapi_spec_url": "https://example.com/openapi_spec_url",
+      "documentation_url_de": "https://example.com/documentation_url_de",
+      "documentation_url_fr": "https://example.com/documentation_url_fr",
+      "documentation_url_en": "https://example.com/documentation_url_en",
+      "documentation_url_it": "https://example.com/documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wmsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wms-attribute-names-natural"
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "en",
+        "it"
+      ],
+      "default_language": "de",
+      "capabilities_url": "https://example.com/capabilities_url"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wmtsdataservice"
+      ],
+      "sgid": "srv_sgid-wmts-attribute-names-natural",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "external_ids"
+        }
+      ],
+      "title": "title",
+      "openapi_spec_url": "https://example.com/openapi_spec_url",
+      "documentation_url_de": "https://example.com/documentation_url_de",
+      "documentation_url_fr": "https://example.com/documentation_url_fr",
+      "documentation_url_en": "https://example.com/documentation_url_en",
+      "documentation_url_it": "https://example.com/documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wmtsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wmts-attribute-names-natural"
+      ],
+      "variable_epsg_list": [
+        2056
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "en",
+        "it"
+      ],
+      "default_language": "de",
+      "capabilities_url": "https://example.com/capabilities_url"
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "wfsdataservice"
+      ],
+      "sgid": "srv_sgid-wfs-attribute-names-natural",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "external_ids"
+        }
+      ],
+      "title": "title",
+      "openapi_spec_url": "https://example.com/openapi_spec_url",
+      "documentation_url_de": "https://example.com/documentation_url_de",
+      "documentation_url_fr": "https://example.com/documentation_url_fr",
+      "documentation_url_en": "https://example.com/documentation_url_en",
+      "documentation_url_it": "https://example.com/documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.wfsdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-wfs-attribute-names-natural"
+      ]
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "ogcapifeaturesdataservice"
+      ],
+      "sgid": "srv_sgid-ogcapifeatures-attribute-names-natural",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "external_ids"
+        }
+      ],
+      "title": "title",
+      "openapi_spec_url": "https://example.com/openapi_spec_url",
+      "documentation_url_de": "https://example.com/documentation_url_de",
+      "documentation_url_fr": "https://example.com/documentation_url_fr",
+      "documentation_url_en": "https://example.com/documentation_url_en",
+      "documentation_url_it": "https://example.com/documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.ogcapifeaturesdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-ogcapifeatures-attribute-names-natural"
+      ]
+    }
+  },
+  {
+    "model": "dataservice.dataservice",
+    "fields": {
+      "polymorphic_ctype": [
+        "dataservice",
+        "geoadminfeaturesdataservice"
+      ],
+      "sgid": "srv_sgid-geoadminfeatures-attribute-names-natural",
+      "data_source": "fixture",
+      "external_ids": [
+        {
+          "source": "fixture",
+          "id": "external_ids"
+        }
+      ],
+      "title": "title",
+      "openapi_spec_url": "https://example.com/openapi_spec_url",
+      "documentation_url_de": "https://example.com/documentation_url_de",
+      "documentation_url_fr": "https://example.com/documentation_url_fr",
+      "documentation_url_en": "https://example.com/documentation_url_en",
+      "documentation_url_it": "https://example.com/documentation_url_it",
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "dataservice.geoadminfeaturesdataservice",
+    "fields": {
+      "dataservice_ptr": [
+        "srv_sgid-geoadminfeatures-attribute-names-natural"
+      ],
+      "landing_page_url": "https://example.com/landing_page_url"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalwmsdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-wms-attribute-names-natural",
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "title_de": "ExternalWMSDistribution: Deutscher Titel",
+      "title_fr": "ExternalWMSDistribution: Titre français",
+      "title_en": "ExternalWMSDistribution: English title",
+      "title_it": "ExternalWMSDistribution: Titolo italiano",
+      "title_rm": "ExternalWMSDistribution: Titel rumantsch",
+      "description_de": "ExternalWMSDistribution: Deutsche Beschreibung",
+      "description_fr": "ExternalWMSDistribution: Description française",
+      "description_en": "ExternalWMSDistribution: English description",
+      "description_it": "ExternalWMSDistribution: Descrizione italiana",
+      "description_rm": "ExternalWMSDistribution: Descripziun rumantscha",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalwmsdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-wms-attribute-names-natural"
+      ],
+      "dataservice": [
+        "srv_sgid-wms-attribute-names-natural"
+      ],
+      "opacity": "1.00",
+      "gutter": 0
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalwmtsdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-wmts-attribute-names-natural",
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "title_de": "ExternalWMTSDistribution: Deutscher Titel",
+      "title_fr": "ExternalWMTSDistribution: Titre français",
+      "title_en": "ExternalWMTSDistribution: English title",
+      "title_it": "ExternalWMTSDistribution: Titolo italiano",
+      "title_rm": "ExternalWMTSDistribution: Titel rumantsch",
+      "description_de": "ExternalWMTSDistribution: Deutsche Beschreibung",
+      "description_fr": "ExternalWMTSDistribution: Description française",
+      "description_en": "ExternalWMTSDistribution: English description",
+      "description_it": "ExternalWMTSDistribution: Descrizione italiana",
+      "description_rm": "ExternalWMTSDistribution: Descripziun rumantscha",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalwmtsdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-wmts-attribute-names-natural"
+      ],
+      "dataservice": [
+        "srv_sgid-wmts-attribute-names-natural"
+      ],
+      "opacity": "1.00"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalstacdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-stac-attribute-names-natural",
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "title_de": "ExternalStacDistribution: Deutscher Titel",
+      "title_fr": "ExternalStacDistribution: Titre français",
+      "title_en": "ExternalStacDistribution: English title",
+      "title_it": "ExternalStacDistribution: Titolo italiano",
+      "title_rm": "ExternalStacDistribution: Titel rumantsch",
+      "description_de": "ExternalStacDistribution: Deutsche Beschreibung",
+      "description_fr": "ExternalStacDistribution: Description française",
+      "description_en": "ExternalStacDistribution: English description",
+      "description_it": "ExternalStacDistribution: Descrizione italiana",
+      "description_rm": "ExternalStacDistribution: Descripziun rumantscha",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalstacdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-stac-attribute-names-natural"
+      ],
+      "dataservice": [
+        "srv_stac-api-landingpage"
+      ]
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalgeojsondistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-geojson-attribute-names-natural",
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "title_de": "ExternalGeoJSONDistribution: Deutscher Titel",
+      "title_fr": "ExternalGeoJSONDistribution: Titre français",
+      "title_en": "ExternalGeoJSONDistribution: English title",
+      "title_it": "ExternalGeoJSONDistribution: Titolo italiano",
+      "title_rm": "ExternalGeoJSONDistribution: Titel rumantsch",
+      "description_de": "ExternalGeoJSONDistribution: Deutsche Beschreibung",
+      "description_fr": "ExternalGeoJSONDistribution: Description française",
+      "description_en": "ExternalGeoJSONDistribution: English description",
+      "description_it": "ExternalGeoJSONDistribution: Descrizione italiana",
+      "description_rm": "ExternalGeoJSONDistribution: Descripziun rumantscha",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalgeojsondistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-geojson-attribute-names-natural"
+      ],
+      "geojson_url_de": "https://example.com/geojson_url_de",
+      "geojson_url_fr": "https://example.com/geojson_url_fr",
+      "geojson_url_it": "https://example.com/geojson_url_it",
+      "geojson_url_en": "https://example.com/geojson_url_en",
+      "geojson_url_rm": "https://example.com/geojson_url_rm",
+      "style_url": null,
+      "geojson_legend_de": "https://example.com/geojson_legend_de",
+      "geojson_legend_fr": "https://example.com/geojson_legend_fr",
+      "geojson_legend_it": "https://example.com/geojson_legend_it",
+      "geojson_legend_en": "https://example.com/geojson_legend_en",
+      "geojson_legend_rm": "https://example.com/geojson_legend_rm"
+    }
+  },
+  {
+    "model": "distribution.distribution",
+    "fields": {
+      "polymorphic_ctype": [
+        "distribution",
+        "externalgeoadminfeaturesdistribution"
+      ],
+      "supported_languages": [
+        "de",
+        "fr",
+        "en",
+        "it",
+        "rm"
+      ],
+      "sgid": "dst_sgid-geoadminfeatures-attribute-names-natural",
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "title_de": "ExternalGeoadminFeaturesDistribution: Deutscher Titel",
+      "title_fr": "ExternalGeoadminFeaturesDistribution: Titre français",
+      "title_en": "ExternalGeoadminFeaturesDistribution: English title",
+      "title_it": "ExternalGeoadminFeaturesDistribution: Titolo italiano",
+      "title_rm": "ExternalGeoadminFeaturesDistribution: Titel rumantsch",
+      "description_de": "ExternalGeoadminFeaturesDistribution: Deutsche Beschreibung",
+      "description_fr": "ExternalGeoadminFeaturesDistribution: Description française",
+      "description_en": "ExternalGeoadminFeaturesDistribution: English description",
+      "description_it": "ExternalGeoadminFeaturesDistribution: Descrizione italiana",
+      "description_rm": "ExternalGeoadminFeaturesDistribution: Descripziun rumantscha",
+      "meta_information": false,
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "created_at": "2026-11-16T00:00:00Z",
+      "updated_at": "2026-11-16T00:00:00Z"
+    }
+  },
+  {
+    "model": "distribution.externalgeoadminfeaturesdistribution",
+    "fields": {
+      "distribution_ptr": [
+        "dst_sgid-geoadminfeatures-attribute-names-natural"
+      ],
+      "dataservice": [
+        "srv_sgid-geoadminfeatures-attribute-names-natural"
+      ],
+      "queryable": true,
+      "renderable": true
+    }
+  }
+]

@@ -49,7 +49,6 @@ def test_command_updates_dataset_ech_concepts(mock, db):
 
     dataset = Dataset(
         sgid="dat_av",
-        dataset_id="ch.kgk.av",
         description_de="Abstract DE",
         description_en="Abstract EN",
         description_fr="Abstract FR",
@@ -70,11 +69,11 @@ def test_command_updates_dataset_ech_concepts(mock, db):
     call_command("import_geocat", ech0166=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Getting eCH-0166 categories for dataset ch.kgk.av" in out
-    assert "Adding ech0166: Environment, Nature to ch.kgk.av" in out
-    assert "Adding ech0166: Environmental Protection to ch.kgk.av" in out
-    assert "Adding ech0166: Utilities, Communication to ch.kgk.av" in out
-    assert "Adding ech0166: Water and Waste Systems to ch.kgk.av" in out
+    assert "Getting eCH-0166 categories for dataset dat_av" in out
+    assert "Adding ech0166: Environment, Nature to dat_av" in out
+    assert "Adding ech0166: Environmental Protection to dat_av" in out
+    assert "Adding ech0166: Utilities, Communication to dat_av" in out
+    assert "Adding ech0166: Water and Waste Systems to dat_av" in out
 
     assert {(c.thesaurus.thesaurus_id, c.concept_id) for c in dataset.concepts.all()} == {
         (ECH0166_THESAURUS_ID, "environment"),
@@ -93,8 +92,8 @@ def test_command_updates_dataset_ech_concepts(mock, db):
     call_command("import_geocat", ech0166=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Adding ech0166: Environment, Nature to ch.kgk.av" in out
-    assert "Removing ech0166: Geosciences, Hazards from ch.kgk.av" in out
+    assert "Adding ech0166: Environment, Nature to dat_av" in out
+    assert "Removing ech0166: Geosciences, Hazards from dat_av" in out
 
     # ------
     # Re-Run

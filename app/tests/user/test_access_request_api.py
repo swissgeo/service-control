@@ -7,7 +7,7 @@ def test_create_access_request_unauthorized(organization, client, user_headers):
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["anonymous"],
     )
     assert response.status_code == 401
@@ -19,7 +19,7 @@ def test_create_access_request_for_user_who_belongs_to_organization(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user"],
     )
     assert response.status_code == 409
@@ -36,7 +36,7 @@ def test_create_access_request_for_user_who_already_has_pending_access_request(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -45,7 +45,7 @@ def test_create_access_request_for_user_who_already_has_pending_access_request(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 409
@@ -59,13 +59,13 @@ def test_create_access_request_success(organization, user_without_org, client, u
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
     assert response.json() == {
         "id": response.json()["id"],  # check id is returned
-        "organization_id": organization.organization_id,
+        "organization_sgid": organization.sgid,
         "organization_abbreviation": organization.abbreviation_en,
         "organization_name": organization.name_en,
         "state": "PENDING",
@@ -84,7 +84,7 @@ def test_list_access_requests_for_user_without_org(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -95,7 +95,7 @@ def test_list_access_requests_for_user_without_org(
         "items": [
             {
                 "id": response.json()["items"][0]["id"],  # check id is returned
-                "organization_id": organization.organization_id,
+                "organization_sgid": organization.sgid,
                 "organization_abbreviation": organization.abbreviation_en,
                 "organization_name": organization.name_en,
                 "state": "PENDING",
@@ -110,7 +110,7 @@ def test_cancel_access_request(organization, user_without_org, client, user_head
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -126,7 +126,7 @@ def test_cancel_access_request(organization, user_without_org, client, user_head
     assert response.status_code == 200
     assert response.json() == {
         "id": access_request_id,
-        "organization_id": organization.organization_id,
+        "organization_sgid": organization.sgid,
         "organization_abbreviation": organization.abbreviation_en,
         "organization_name": organization.name_en,
         "state": "CANCELLED",
@@ -140,7 +140,7 @@ def test_cancel_access_request(organization, user_without_org, client, user_head
         "items": [
             {
                 "id": access_request_id,
-                "organization_id": organization.organization_id,
+                "organization_sgid": organization.sgid,
                 "organization_abbreviation": organization.abbreviation_en,
                 "organization_name": organization.name_en,
                 "state": "CANCELLED",
@@ -155,7 +155,7 @@ def test_cancel_access_request_wrong_state(organization, user_without_org, clien
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -181,7 +181,7 @@ def test_cancel_access_request_wrong_state(organization, user_without_org, clien
         "items": [
             {
                 "id": access_request_id,
-                "organization_id": organization.organization_id,
+                "organization_sgid": organization.sgid,
                 "organization_abbreviation": organization.abbreviation_en,
                 "organization_name": organization.name_en,
                 "state": "PENDING",
@@ -196,7 +196,7 @@ def test_list_access_requests_for_org_admin(organization, user_without_org, clie
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -204,7 +204,7 @@ def test_list_access_requests_for_org_admin(organization, user_without_org, clie
 
     # List access requests as org admin
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests",
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 200
@@ -212,7 +212,7 @@ def test_list_access_requests_for_org_admin(organization, user_without_org, clie
         "items": [
             {
                 "id": access_request_id,
-                "organization_id": organization.organization_id,
+                "organization_sgid": organization.sgid,
                 "organization_abbreviation": organization.abbreviation_en,
                 "organization_name": organization.name_en,
                 "state": "PENDING",
@@ -234,7 +234,7 @@ def test_decline_access_request(organization, user_without_org, client, user_hea
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -242,15 +242,15 @@ def test_decline_access_request(organization, user_without_org, client, user_hea
 
     # Decline access request as org admin
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "DECLINED", "roles": [], "unit_id": None},
+        data={"state": "DECLINED", "roles": [], "unit_sgid": None},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 200
     assert response.json() == {
         "id": access_request_id,
-        "organization_id": organization.organization_id,
+        "organization_sgid": organization.sgid,
         "organization_abbreviation": organization.abbreviation_en,
         "organization_name": organization.name_en,
         "state": "DECLINED",
@@ -281,7 +281,7 @@ def test_approve_access_request(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -289,15 +289,15 @@ def test_approve_access_request(
 
     # Approve access request as org admin
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_id": unit.unit_id},
+        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 200
     assert response.json() == {
         "id": access_request_id,
-        "organization_id": organization.organization_id,
+        "organization_sgid": organization.sgid,
         "organization_abbreviation": organization.abbreviation_en,
         "organization_name": organization.name_en,
         "state": "APPROVED",
@@ -317,7 +317,7 @@ def test_approve_access_request(
                 }
             ],
             "unit": {
-                "id": unit.unit_id,
+                "sgid": unit.sgid,
                 "name": unit.name_en,
                 "name_translations": {
                     "de": unit.name_de,
@@ -326,7 +326,7 @@ def test_approve_access_request(
                     "it": unit.name_it,
                     "rm": unit.name_rm,
                 },
-                "organization_id": unit.organization.organization_id,
+                "organization_sgid": unit.organization.sgid,
             },
         },
     }
@@ -335,9 +335,9 @@ def test_approve_access_request(
     access_request = AccessRequest.objects.get(access_request_id=access_request_id)
     assert access_request.state == "APPROVED"
     user_without_org.refresh_from_db()
-    assert user_without_org.organization.organization_id == organization.organization_id
+    assert user_without_org.organization.sgid == organization.sgid
     assert user_without_org.roles == ["dataset_contributor"]
-    assert user_without_org.unit.unit_id == unit.unit_id
+    assert user_without_org.unit.sgid == unit.sgid
 
 
 @patch("user.models.Client")
@@ -348,7 +348,7 @@ def test_approve_access_request_status_not_pending(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -356,18 +356,18 @@ def test_approve_access_request_status_not_pending(
 
     # Approve access request as org admin
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_id": unit.unit_id},
+        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 200
 
     # Try to approve access request without pending status
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_id": unit.unit_id},
+        data={"state": "APPROVED", "roles": ["dataset_contributor"], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 409
@@ -384,7 +384,7 @@ def test_approve_access_request_to_bad_status(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -392,9 +392,9 @@ def test_approve_access_request_to_bad_status(
 
     # Approve access request as org admin
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "PENDING", "roles": ["dataset_contributor"], "unit_id": unit.unit_id},
+        data={"state": "PENDING", "roles": ["dataset_contributor"], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 400
@@ -405,9 +405,9 @@ def test_approve_access_request_to_bad_status(
 
     # Try to approve access request without pending status
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "CANCELLED", "roles": ["dataset_contributor"], "unit_id": unit.unit_id},
+        data={"state": "CANCELLED", "roles": ["dataset_contributor"], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 400
@@ -424,7 +424,7 @@ def test_approve_access_request_without_roles(
     response = client.post(
         "/api/v1/accessrequests",
         content_type="application/json",
-        data={"organization_id": organization.organization_id},
+        data={"organization_sgid": organization.sgid},
         headers=user_headers["user_without_org"],
     )
     assert response.status_code == 201
@@ -432,9 +432,9 @@ def test_approve_access_request_without_roles(
 
     # Approve access request as org admin
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}/accessrequests/{access_request_id}",
+        f"/api/v1/organizations/{organization.sgid}/accessrequests/{access_request_id}",
         content_type="application/json",
-        data={"state": "APPROVED", "roles": [], "unit_id": unit.unit_id},
+        data={"state": "APPROVED", "roles": [], "unit_sgid": unit.sgid},
         headers=user_headers["organization_admin"],
     )
     assert response.status_code == 400

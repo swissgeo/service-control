@@ -53,9 +53,11 @@ class DistributionAdmin(PolymorphicParentModelAdmin):
 
     search_fields = (
         "sgid",
-        "dataset__dataset_id",
+        "external_ids",
+        "dataset__sgid",
         "dataset__title_de",
         "dataset__title_short_de",
+        "dataset__external_ids",
     )
 
     def get_readonly_fields(
@@ -187,12 +189,6 @@ class ExternalStacDistributionAdmin(DistributionChildAdmin):
     """Admin View for ExternalStacDistribution"""
 
     fieldsets = distribution_fieldsets(("dataservice",))
-    search_fields = (
-        "sgid",
-        "dataset__dataset_id",
-        "dataset__title_de",
-        "dataset__title_short_de",
-    )
     list_filter = (
         # DatasetFilter,
         "data_source",
@@ -218,12 +214,6 @@ class ExternalGeoJSONDistributionAdmin(DistributionChildAdmin):
             "geojson_legend_it",
             "geojson_legend_rm",
         )
-    )
-    search_fields = (
-        "sgid",
-        "dataset__dataset_id",
-        "dataset__title_de",
-        "dataset__title_short_de",
     )
     list_filter = (
         # DatasetFilter,

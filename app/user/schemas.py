@@ -70,16 +70,16 @@ class UserListSchema(Schema):
 
 class UpdateUserSchema(Schema):
     roles: list[str]
-    unit_id: str | None = None
+    unit_sgid: str | None = None
 
 
 class CreateAccessRequestSchema(Schema):
-    organization_id: str
+    organization_sgid: str
 
 
 class UserAccessRequestSchema(Schema):
     id: str = Field(alias="access_request_id")
-    organization_id: str = Field(alias="organization.organization_id")
+    organization_sgid: str = Field(alias="organization.sgid")
     organization_abbreviation: str
     organization_name: str
     state: AccessRequest.AccessRequestState
@@ -111,7 +111,7 @@ class UserAccessRequestListSchema(Schema):
 class UpdateAccessRequestSchema(Schema):
     state: AccessRequest.AccessRequestState
     roles: list[str] | None = None  # Only needed when approving an access request
-    unit_id: str | None = None  # Only needed when approving an access request
+    unit_sgid: str | None = None  # Only needed when approving an access request
 
 
 class AccessRequestSchema(UserAccessRequestSchema):

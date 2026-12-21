@@ -32,7 +32,7 @@ class UserSeed(TypedDict):
     first_name: str
     last_name: str
     email: str
-    organization_id: str | None
+    organization_sgid: str | None
     roles: list[str]
 
 
@@ -74,7 +74,7 @@ USERS: list[UserSeed] = [
         "first_name": "Super",
         "last_name": "User",
         "email": "superuser@example.org",
-        "organization_id": None,
+        "organization_sgid": None,
         "roles": [],
     },
     {
@@ -83,7 +83,7 @@ USERS: list[UserSeed] = [
         "first_name": "Admin",
         "last_name": "Bafu",
         "email": "admin.bafu@example.org",
-        "organization_id": "ch.bafu",
+        "organization_sgid": "org_bafu",
         "roles": [VPRole.ORG_ADMIN.value],
     },
     {
@@ -92,7 +92,7 @@ USERS: list[UserSeed] = [
         "first_name": "User",
         "last_name": "Bafu",
         "email": "user.bafu@example.org",
-        "organization_id": "ch.bafu",
+        "organization_sgid": "org_bafu",
         "roles": [VPRole.DATASET_ADMIN.value],
     },
     {
@@ -101,7 +101,7 @@ USERS: list[UserSeed] = [
         "first_name": "Admin",
         "last_name": "Swisstopo",
         "email": "admin.swisstopo@example.org",
-        "organization_id": "ch.swisstopo",
+        "organization_sgid": "org_swisstopo",
         "roles": [VPRole.ORG_ADMIN.value],
     },
     {
@@ -110,7 +110,7 @@ USERS: list[UserSeed] = [
         "first_name": "User",
         "last_name": "Swisstopo",
         "email": "user.swisstopo@example.org",
-        "organization_id": "ch.swisstopo",
+        "organization_sgid": "org_swisstopo",
         "roles": [VPRole.DATASET_ADMIN.value],
     },
 ]
@@ -152,12 +152,12 @@ class Command(CustomBaseCommand):
         for user in USERS:
             sub = self._ensure_cognito_user(cognito_client, user)
             organization = None
-            if user["organization_id"] is not None:
-                organization = organizations[user["organization_id"]]
+            if user["organization_sgid"] is not None:
+                organization = organizations[user["organization_sgid"]]
                 self._ensure_cognito_group_membership(
                     cognito_client,
                     username=user["username"],
-                    organization_id=organization.organization_id,
+                    organization_sgid=organization.sgid,
                 )
             self._ensure_human_user(sub=sub, user=user, organization=organization)
 
@@ -198,10 +198,10 @@ class Command(CustomBaseCommand):
                 )
 
         for org_data in ORGANIZATIONS:
-            org_id = org_data["organization_id"]
-            deleted_orgs, _ = Organization.objects.filter(organization_id=org_id).delete()
+            sgid = org_data["sgid"]
+            deleted_orgs, _ = Organization.objects.filter(sgid=sgid).delete()
             if deleted_orgs:
-                self.print("Deleted organization %s", org_id)
+                self.print("Deleted organization %s", sgid)
 
         self.print_success("Reset complete, applying seed data")
 
@@ -233,9 +233,9 @@ class Command(CustomBaseCommand):
             self.print(
                 "%s organization %s",
                 "Created" if created else "Updated",
-                organization.organization_id,
+                organization.sgid,
             )
-            organizations[organization.organization_id] = organization
+            organizations[organization.sgid] = organization
         return organizations
 
     def _ensure_cognito_user(self, cognito_client: CognitoClient, user: UserSeed) -> str:
@@ -293,9 +293,9 @@ class Command(CustomBaseCommand):
         self,
         cognito_client: CognitoClient,
         username: str,
-        organization_id: str,
+        organization_sgid: str,
     ) -> None:
-        group = OrganizationGroup(organization_id)
+        group = OrganizationGroup(organization_sgid)
         if cognito_client.create_group(group):
             self.print("Created cognito group %s", group.name)
         cognito_client.add_user_to_group(username=username, group=group)
@@ -323,7 +323,7 @@ class Command(CustomBaseCommand):
             "%s local user %s (%s)",
             "Created" if created else "Updated",
             human_user.cognito_username,
-            organization.organization_id if organization else "No organization",
+            organization.sgid if organization else "No organization",
         )
 
     @staticmethod

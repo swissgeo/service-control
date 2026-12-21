@@ -10,7 +10,6 @@ from distribution.models import Distribution
 def fixture_dataset(db):
     return Dataset.objects.create(
         sgid="dat_dataset",
-        dataset_id="dataset.id",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",

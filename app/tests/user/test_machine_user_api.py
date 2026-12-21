@@ -14,7 +14,7 @@ def test_get_machine_users_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.get(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers",
         headers=user_headers[username],
     )
 
@@ -24,7 +24,7 @@ def test_get_machine_users_unauthorized(
 @pytest.mark.parametrize("username", ["superuser", "organization_admin"])
 def test_get_machine_users_returns_expected(username, user_headers, machine_user, client):
     response = client.get(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers",
         headers=user_headers[username],
     )
 
@@ -51,7 +51,7 @@ def test_create_machine_user_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.post(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers",
         content_type="application/json",
         headers=user_headers[username],
         data={"name": "machine name"},
@@ -73,7 +73,7 @@ def test_create_machine_user_creates_as_expected(
     boto_client.return_value.create_app_client.return_value = mock_client
 
     response = client.post(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers",
         content_type="application/json",
         headers=user_headers[username],
         data={"name": "machine name"},
@@ -99,7 +99,7 @@ def test_create_machine_user_fails_if_already_exists(
     boto_client.return_value.create_app_client.return_value = mock_client
 
     response = client.post(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers",
         content_type="application/json",
         headers=user_headers["superuser"],
         data={"name": "Machine 1"},
@@ -126,7 +126,7 @@ def test_delete_machine_user_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.delete(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers/{machine_user.sub}",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers/{machine_user.sub}",
         headers=user_headers[username],
     )
 
@@ -143,7 +143,7 @@ def test_delete_machine_user_deletes_as_expected(
     ssm_client, boto_client, username, user_headers, machine_user, client
 ):
     response = client.delete(
-        f"/api/v1/organizations/{machine_user.organization.organization_id}/machineusers/{machine_user.sub}",
+        f"/api/v1/organizations/{machine_user.organization.sgid}/machineusers/{machine_user.sub}",
         headers=user_headers[username],
     )
 

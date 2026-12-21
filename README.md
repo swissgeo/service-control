@@ -62,7 +62,7 @@ app/manage.py migrate --redirect-std-to-logger
 
 Prerequisites on host for development and build:
 
-- python version 3.14
+- python version 3.15
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - `docker` and `docker compose`
 
@@ -195,6 +195,30 @@ To import from
 
 - INT, use `swisstopo-swissgeo` profile and `--target-env int`
 - DEV, use `swisstopo-swissgeo-dev` profile and `--target-env dev`
+
+### Attribute Name Test Fixtures
+
+For testing, two fixtures contain an organization, an attribution, a dataset, dataservices and
+distributions (one per type) whose attribute values are set to the attribute names:
+
+- `app/fixtures/attribute_names_natural.json`: values are the plain attribute names (e.g.
+  `geocat_id` = `"geocat_id"`). Localized texts contain descriptive content in the respective
+  language prefixed with the model name instead (e.g. `title_short_de` =
+  `"Dataset: Deutscher Kurztitel"`). sgids end with `-attribute-names-natural`.
+- `app/fixtures/attribute_names_technical.json`: values are the technical attribute names
+  prefixed with the model name (e.g. `title_short_de` = `"dataset.title_short_de"`). sgids end
+  with `-attribute-names-technical`.
+
+Load them with:
+
+```bash
+app/manage.py loaddata app/fixtures/dataservice.json  # or dataservice_<env>.json
+app/manage.py loaddata app/fixtures/attribute_names_natural.json
+app/manage.py loaddata app/fixtures/attribute_names_technical.json
+```
+
+These fixtures are meant for local, DEV and INT only, never load them on PROD. Loading them
+repeatedly is safe, the records are matched by their sgid.
 
 ### Importing from geodienste.ch
 

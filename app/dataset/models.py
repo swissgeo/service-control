@@ -7,7 +7,6 @@ from django.db.models import QuerySet
 from django.utils.translation import pgettext_lazy as _
 
 from thesaurus.models import Concept
-from utils.fields import CustomSlugField
 from utils.model import ExternalIdsManagerMixin, ExternalIdsModelMixin
 
 logger = logging.getLogger(__name__)
@@ -17,7 +16,8 @@ DATASET_SGID_REGEX = r"^dat_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class DatasetManager(ExternalIdsManagerMixin, models.Manager):
-    pass
+    def get_by_natural_key(self, sgid: str) -> Dataset:
+        return self.get(sgid=sgid)
 
 
 class Dataset(ExternalIdsModelMixin, models.Model):
@@ -30,8 +30,6 @@ class Dataset(ExternalIdsModelMixin, models.Model):
         unique=True,
         validators=[RegexValidator(DATASET_SGID_REGEX)],
     )
-
-    dataset_id = CustomSlugField(_(_context, "External ID"), unique=True, max_length=100)
 
     class DataSource(models.TextChoices):
         BOD_DATASET = "bod-dataset", _("Dataset DataSource", "BOD (dataset)")
@@ -228,7 +226,10 @@ class Dataset(ExternalIdsModelMixin, models.Model):
         )
 
     def __str__(self) -> str:
-        return self.dataset_id
+        return self.sgid
+
+    def natural_key(self) -> tuple:
+        return (self.sgid,)
 
     def related_datasets(
         self, role: DatasetToDataset.Role, reverse: bool = False
@@ -292,6 +293,13 @@ class DatasetToUnitManager(models.Manager):
     def get_queryset(self) -> QuerySet[DatasetToUnit]:
         return super().get_queryset().select_related("dataset", "unit")
 
+    def get_by_natural_key(self, dataset_sgid: str, unit_sgid: str, role: str) -> DatasetToUnit:
+        return self.get(
+            dataset__sgid=dataset_sgid,
+            unit__sgid=unit_sgid,
+            role=role,
+        )
+
 
 class DatasetToUnit(models.Model):
     """Each dataset can be associated with organizational units in different roles."""
@@ -316,10 +324,25 @@ class DatasetToUnit(models.Model):
     def __str__(self) -> str:
         return f"{self.unit} as {self.role} in {self.dataset}"
 
+    def natural_key(self) -> tuple:
+        return (*self.dataset.natural_key(), *self.unit.natural_key(), self.role)
+
+    natural_key.dependencies = ["dataset.dataset", "organization.unit"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]
+
 
 class DatasetToContactManager(models.Manager):
     def get_queryset(self) -> QuerySet[DatasetToContact]:
         return super().get_queryset().select_related("dataset", "contact")
+
+    def get_by_natural_key(
+        self, dataset_sgid: str, organization_sgid: str, contact_name_de: str | None, role: str
+    ) -> DatasetToContact:
+        return self.get(
+            dataset__sgid=dataset_sgid,
+            contact__organization__sgid=organization_sgid,
+            contact__name_de=contact_name_de,
+            role=role,
+        )
 
 
 class DatasetToContact(models.Model):
@@ -369,3 +392,8 @@ class DatasetToContact(models.Model):
 
     def __str__(self) -> str:
         return f"{self.contact} as {self.role} in {self.dataset}"
+
+    def natural_key(self) -> tuple:
+        return (*self.dataset.natural_key(), *self.contact.natural_key(), self.role)
+
+    natural_key.dependencies = ["dataset.dataset", "organization.contact"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]

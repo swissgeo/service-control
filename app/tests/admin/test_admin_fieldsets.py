@@ -49,7 +49,6 @@ def fixture_admin_objects(organization, unit):
     thesaurus = Thesaurus.objects.create(thesaurus_id="thesaurus")
     dataset = Dataset.objects.create(
         sgid="dat_test",
-        dataset_id="dataset.test",
         title_de="Title (DE)",
         title_fr="Title (FR)",
         title_en="Title (EN)",

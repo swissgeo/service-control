@@ -29,33 +29,18 @@ def normalize(value: str) -> str:
     return value.strip("-")
 
 
-def dataset_sgid_from_dataset_id(dataset_id: str, data_source: str) -> str:
-    """Creates the dataset sgid from a dataset ID.
-
-    Removes the organization prefix, but appends organizations postfixes for
-    - geodienste.ch broker datasets ("kgk")
-    - geodienste.ch waldreservate dataset ("kgk")
-    - geodienste.ch part datasets ("<canton>")
-
-    Normalizes the rest of the name.
-    """
-
-    provider = None
-    if data_source == "geodienste":
-        if dataset_id.startswith("ch.geodienste-"):
-            provider = dataset_id[len("ch.geodienste-") :].split(".")[0]  # noqa: PLC0207
-        elif not dataset_id.startswith("ch.kgk") or "waldreservate" in dataset_id:
-            provider = "kgk"
+def dataset_sgid_from_dataset_id(dataset_id: str) -> str:
+    """Creates the dataset sgid from a geoadmin/BOD dataset ID."""
 
     parts = dataset_id.split(".")
     body = ".".join(parts[2:]) if len(parts) > 2 else dataset_id  # noqa: PLR2004
     body = normalize(body)
-    return f"dat_{body}-{provider}" if provider else f"dat_{body}"
+    return f"dat_{body}"
 
 
 def distribution_sgid_from_dataset_sgid(dataset_sgid: str) -> str:
     """Creates the distribution sgid from a dataset sgid."""
-    dataset_body = dataset_sgid.replace("dat_", "")
+    dataset_body = dataset_sgid.removeprefix("dat_")
     return f"dst_{dataset_body}-{nanoid(5)}"
 
 
@@ -68,3 +53,15 @@ def organization_sgid_from_abbreviation(abbreviation_de: str, cantonal_org: bool
     if cantonal_org:
         return f"org_geodienste-{normalize(abbreviation_de)}"
     return f"org_{normalize(abbreviation_de)}"
+
+
+def unit_sgid_from_organization_sgid(organization_sgid: str) -> str:
+    """Create the unit sgid from an organization sgid."""
+    organization_body = organization_sgid.removeprefix("org_")
+    return f"unt_{organization_body}-{nanoid(5)}"
+
+
+def default_unit_sgid_from_organization_sgid(organization_sgid: str) -> str:
+    """Create the default unit sgid from an organization sgid."""
+    organization_body = organization_sgid.removeprefix("org_")
+    return f"unt_{organization_body}-default"

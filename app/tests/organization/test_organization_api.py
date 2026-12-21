@@ -14,7 +14,7 @@ def test_get_organization_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers[username],
     )
 
@@ -26,13 +26,13 @@ def test_get_organization_returns_existing_organization_with_default_language(
     username, user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers[username],
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Federal Office for the Environment",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -56,13 +56,13 @@ def test_get_organization_returns_organization_with_language_from_query(
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}?lang=de",
+        f"/api/v1/organizations/{organization.sgid}?lang=de",
         headers=user_headers["superuser"],
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Bundesamt für Umwelt",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -100,13 +100,13 @@ def test_get_organization_skips_translations_that_are_not_available(
     organization.save()
 
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers["superuser"],
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Federal Office for the Environment",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -126,13 +126,13 @@ def test_get_organization_returns_organization_with_language_from_header(
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers["superuser"] | {"Accept-Language": "de"},
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Bundesamt für Umwelt",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -156,13 +156,13 @@ def test_get_organization_returns_organization_with_language_from_query_param_ev
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}?lang=fr",
+        f"/api/v1/organizations/{organization.sgid}?lang=fr",
         headers=user_headers["superuser"] | {"Accept-Language": "de"},
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Office fédéral de l'environnement",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -186,13 +186,13 @@ def test_get_organization_returns_organization_with_default_language_if_header_e
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers["superuser"] | {"Accept-Language": ""},
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Federal Office for the Environment",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -216,13 +216,13 @@ def test_get_organization_returns_organization_with_first_known_language_from_he
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers["superuser"] | {"Accept-Language": "cn, *, de-DE, en"},
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Bundesamt für Umwelt",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -246,13 +246,13 @@ def test_get_organization_returns_with_first_known_language_from_header_ignoring
     user_headers, organization, client
 ):
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         headers=user_headers["superuser"] | {"Accept-Language": "fr;q=0.9, de;q=0.8"},
     )
 
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Office fédéral de l'environnement",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
@@ -298,7 +298,7 @@ def test_get_organizations_returns_single_organization_with_given_language(
     assert response.json() == {
         "items": [
             {
-                "id": "ch.bafu",
+                "sgid": "org_bafu",
                 "name": "Office fédéral de l'environnement",
                 "name_translations": {
                     "de": "Bundesamt für Umwelt",
@@ -336,7 +336,7 @@ def test_get_organizations_skips_translations_that_are_not_available(
     assert response.json() == {
         "items": [
             {
-                "id": "ch.bafu",
+                "sgid": "org_bafu",
                 "name": "Federal Office for the Environment",
                 "name_translations": {
                     "de": "Bundesamt für Umwelt",
@@ -365,7 +365,7 @@ def test_get_organizations_returns_organization_with_language_from_header(
     assert response.json() == {
         "items": [
             {
-                "id": "ch.bafu",
+                "sgid": "org_bafu",
                 "name": "Bundesamt für Umwelt",
                 "name_translations": {
                     "de": "Bundesamt für Umwelt",
@@ -412,7 +412,7 @@ def test_get_organizations_returns_all_organizations_ordered_by_id_with_given_la
     assert response.json() == {
         "items": [
             {
-                "id": "ch.bafu",
+                "sgid": "org_bafu",
                 "name": "Office fédéral de l'environnement",
                 "name_translations": {
                     "de": "Bundesamt für Umwelt",
@@ -431,7 +431,7 @@ def test_get_organizations_returns_all_organizations_ordered_by_id_with_given_la
                 },
             },
             {
-                "id": "ch.bav",
+                "sgid": "org_bav",
                 "name": "Office fédéral des transports",
                 "name_translations": {
                     "de": "Bundesamt für Verkehr",
@@ -464,7 +464,7 @@ def test_create_organization_unauthorized(
     boto_client, username, status_code, user_headers, client, db
 ):
     data = {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFS",
@@ -495,7 +495,7 @@ def test_create_organization_creates_organization_as_expected(
     boto_client, user_headers, client, db
 ):
     data = {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation_translations": {
             "de": "BFS",
             "fr": "OFS",
@@ -520,7 +520,7 @@ def test_create_organization_creates_organization_as_expected(
 
     assert response.status_code == 201
     assert response.json() == {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation": "FSO",
         "abbreviation_translations": {
             "de": "BFS",
@@ -539,7 +539,7 @@ def test_create_organization_creates_organization_as_expected(
         },
     }
     actual = Organization.objects.last()
-    assert actual.organization_id == data["id"]
+    assert actual.sgid == data["sgid"]
     assert actual.name_de == data["name_translations"]["de"]
     assert actual.name_fr == data["name_translations"]["fr"]
     assert actual.name_en == data["name_translations"]["en"]
@@ -556,7 +556,7 @@ def test_create_organization_creates_organization_as_expected(
 @patch("organization.models.Client")
 def test_create_organization_required_only(boto_client, user_headers, client, db):
     data = {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation_translations": {
             "de": "BFS",
             "fr": "OFS",
@@ -577,7 +577,7 @@ def test_create_organization_required_only(boto_client, user_headers, client, db
 
     assert response.status_code == 201
     assert response.json() == {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation": "FSO",
         "abbreviation_translations": {
             "de": "BFS",
@@ -612,9 +612,9 @@ def test_create_organization_missing_required(user_headers, client, db):
         headers=user_headers["superuser"],
         data=data,
     )
-    assert response.status_code == 400
+    assert response.status_code == 409
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name_translations": {
             "de": "Bundesamt für Umwelt",
             "fr": "Office fédéral de l'environnement",
@@ -629,7 +629,7 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFEV",
@@ -644,28 +644,9 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "fr": "OFEV",
-            "en": "FOEN",
-        },
-        "name_translations": {
-            "de": "Bundesamt für Umwelt",
-            "fr": "Office fédéral de l'environnement",
-            "en": "Federal Office for the Environment",
-        },
-    }
-    response = client.post(
-        "/api/v1/organizations",
-        content_type="application/json",
-        headers=user_headers["superuser"],
-        data=data,
-    )
-    assert response.status_code == 400
-    data = {
-        "id": "ch.bafu",
-        "abbreviation_translations": {
-            "de": "BAFU",
             "en": "FOEN",
         },
         "name_translations": {
@@ -682,7 +663,26 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
+        "abbreviation_translations": {
+            "de": "BAFU",
+            "en": "FOEN",
+        },
+        "name_translations": {
+            "de": "Bundesamt für Umwelt",
+            "fr": "Office fédéral de l'environnement",
+            "en": "Federal Office for the Environment",
+        },
+    }
+    response = client.post(
+        "/api/v1/organizations",
+        content_type="application/json",
+        headers=user_headers["superuser"],
+        data=data,
+    )
+    assert response.status_code == 400
+    data = {
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFEV",
@@ -701,7 +701,7 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFEV",
@@ -720,7 +720,7 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFEV",
@@ -739,7 +739,7 @@ def test_create_organization_missing_required(user_headers, client, db):
     )
     assert response.status_code == 400
     data = {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "abbreviation_translations": {
             "de": "BAFU",
             "fr": "OFEV",
@@ -762,7 +762,7 @@ def test_create_organization_missing_required(user_headers, client, db):
 @patch("organization.models.Client")
 def test_create_organization_already_exists(boto_client, user_headers, client, db):
     data = {
-        "id": "ch.bfs",
+        "sgid": "org_bfs",
         "abbreviation_translations": {
             "de": "BFS",
             "fr": "OFS",
@@ -798,7 +798,6 @@ def test_create_organization_already_exists(boto_client, user_headers, client, d
         "code": 409,
         "description": [
             "Organization with this Sgid already exists.",
-            "Organization with this External ID already exists.",
         ],
     }
 
@@ -829,7 +828,7 @@ def test_update_organization_unauthorized(
         },
     }
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         content_type="application/json",
         headers=user_headers[username],
         data=data,
@@ -858,14 +857,14 @@ def test_update_organization_updates_organization_as_expected(
         },
     }
     response = client.put(
-        f"/api/v1/organizations/{organization.organization_id}",
+        f"/api/v1/organizations/{organization.sgid}",
         content_type="application/json",
         headers=user_headers[username],
         data=data,
     )
     assert response.status_code == 200
     assert response.json() == {
-        "id": "ch.bafu",
+        "sgid": "org_bafu",
         "name": "Name EN",
         "name_translations": {
             "de": "Name DE",

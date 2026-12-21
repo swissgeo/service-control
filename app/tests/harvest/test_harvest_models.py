@@ -73,24 +73,24 @@ def test_dataset_mapping(db):
         "description_fr": "description_fr",
         "description_en": "description_en",
     }
-    Dataset(sgid="dat_a", dataset_id="ch.a", geocat_id="ch.a", **attributes).save()
-    Dataset(sgid="dat_b", dataset_id="ch.b", geocat_id="ch.b", **attributes).save()
+    Dataset(sgid="dat_a", **attributes).save()
+    Dataset(sgid="dat_b", **attributes).save()
 
-    DatasetMapping(dataset_id_prefix="ch.a.b", dataset_id="ch.b").save()
-    DatasetMapping(dataset_id_prefix="ch.a.c", dataset_id="ch.c").save()
-    DatasetMapping(dataset_id_prefix="ch.d", dataset_id="ch.a").save()
-    DatasetMapping(dataset_id_prefix="ch.e", dataset_id="ch.c").save()
+    DatasetMapping(prefix="ch.a.b", sgid="dat_b").save()
+    DatasetMapping(prefix="ch.a.c", sgid="dat_c").save()
+    DatasetMapping(prefix="ch.d", sgid="dat_a").save()
+    DatasetMapping(prefix="ch.e", sgid="dat_c").save()
 
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.a.b", dataset_id="ch.b")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.a.c", dataset_id="ch.c")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.d", dataset_id="ch.a")
-    assert DatasetMapping.objects.get_by_natural_key(dataset_id_prefix="ch.e", dataset_id="ch.c")
+    assert DatasetMapping.objects.get_by_natural_key(prefix="ch.a.b", sgid="dat_b")
+    assert DatasetMapping.objects.get_by_natural_key(prefix="ch.a.c", sgid="dat_c")
+    assert DatasetMapping.objects.get_by_natural_key(prefix="ch.d", sgid="dat_a")
+    assert DatasetMapping.objects.get_by_natural_key(prefix="ch.e", sgid="dat_c")
 
     table = DatasetMapping.table()
 
-    assert table.match("ch.a.b")[0].dataset_id == "ch.b"
+    assert table.match("ch.a.b")[0].sgid == "dat_b"
     assert table.match("ch.a.c")[0] is None
-    assert table.match("ch.d.e")[0].dataset_id == "ch.a"
+    assert table.match("ch.d.e")[0].sgid == "dat_a"
     assert table.match("ch.e.f")[0] is None
 
 
@@ -114,37 +114,35 @@ def test_dataset_to_unit_mapping(client, db):
 
     role = DatasetToUnit.Role.OWNER
 
-    DatasetToUnitMapping(dataset_id_prefix="d.1", organization_id="ch.a", role=role).save()
+    DatasetToUnitMapping(prefix="d.1", organization_id="ch.a", role=role).save()
     DatasetToUnitMapping(
-        dataset_id_prefix="d.1.1",
+        prefix="d.1.1",
         organization_id="ch.a",
         unit_id="x",
         role=role,
     ).save()
+    DatasetToUnitMapping(prefix="d.2", organization_id="ch.a", unit_id="z", role=role).save()
     DatasetToUnitMapping(
-        dataset_id_prefix="d.2", organization_id="ch.a", unit_id="z", role=role
-    ).save()
-    DatasetToUnitMapping(
-        dataset_id_prefix="d.2.1",
+        prefix="d.2.1",
         organization_id="ch.b",
         unit_id="y",
         role=role,
     ).save()
 
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.1", organization_id="ch.a", unit_id="default", role=role
+        prefix="d.1", organization_id="ch.a", unit_id="default", role=role
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.1.1",
+        prefix="d.1.1",
         organization_id="ch.a",
         unit_id="x",
         role=role,
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.2", organization_id="ch.a", unit_id="z", role=role
+        prefix="d.2", organization_id="ch.a", unit_id="z", role=role
     )
     assert DatasetToUnitMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.2.1",
+        prefix="d.2.1",
         organization_id="ch.b",
         unit_id="y",
         role=role,
@@ -189,29 +187,29 @@ def test_dataset_to_contact_mapping(client, db):
     Contact(name_en="y", organization=org_b).save()
 
     DatasetToContactMapping(
-        dataset_id_prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
+        prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
     ).save()
     DatasetToContactMapping(
-        dataset_id_prefix="d.1.1",
+        prefix="d.1.1",
         role="pointOfContact",
         organization_id="ch.b",
         contact_name_en="y",
     ).save()
     DatasetToContactMapping(
-        dataset_id_prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
+        prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
     ).save()
 
     assert DatasetToContactMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
+        prefix="d.1", role="owner", organization_id="ch.a", contact_name_en="x"
     )
     assert DatasetToContactMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.1.1",
+        prefix="d.1.1",
         role="pointOfContact",
         organization_id="ch.b",
         contact_name_en="y",
     )
     assert DatasetToContactMapping.objects.get_by_natural_key(
-        dataset_id_prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
+        prefix="d.2", role="pointOfContact", organization_id="ch.b", contact_name_en="z"
     )
 
     table = DatasetToContactMapping.table()

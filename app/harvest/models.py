@@ -44,12 +44,10 @@ class OrganizationMapping(models.Model):
         max_length=100,
         help_text=_(
             _context,
-            "<br>".join(  # noqa:FLY002
-                (
-                    "Prefix used for matching:",
-                    "- Provider ID during import of organizations from harvest table/BOD",
-                    "- Canton/Broker during import of geodienste organizations, contacts, datasets",
-                )
+            (
+                "Prefix used for matching:<br>"
+                "- Provider ID during import of organizations from harvest table/BOD<br>"
+                "- Canton/Broker during import of geodienste organizations, contacts, datasets<br>"
             ),
         ),
     )
@@ -101,10 +99,10 @@ class OrganizationMapping(models.Model):
 
 
 class DatasetMappingManager(models.Manager):
-    def get_by_natural_key(self, dataset_id_prefix: str, dataset_id: str) -> DatasetMapping:
+    def get_by_natural_key(self, prefix: str, sgid: str) -> DatasetMapping:
         return self.get(
-            dataset_id_prefix=dataset_id_prefix,
-            dataset_id=dataset_id,
+            prefix=prefix,
+            sgid=sgid,
         )
 
 
@@ -113,29 +111,24 @@ class DatasetMapping(models.Model):
 
     _context = "DatasetMapping Model"
 
-    dataset_id_prefix = models.CharField(
+    prefix = models.CharField(
         _(_context, "Prefix"),
         max_length=100,
         help_text=_(
             _context,
-            "<br>".join(  # noqa:FLY002
-                (
-                    "Prefix used for matching:",
-                    "- Dataset ID during import of datasets from harvest table/BOD (if enabled)",
-                    "- Layer ID during import of distributions from harvest table/BOD (if enabled)",
-                    (
-                        "- STAC Collection ID during syncing distributions from capabilities "
-                        "(if enabled)"
-                    ),
-                    "- Base topic during import of datasets from geodienste",
-                )
+            (
+                "Prefix used for matching:<br>"
+                "- Dataset ID during import of datasets from harvest table/BOD (if enabled)<br>"
+                "- Layer ID during import of distributions from harvest table/BOD (if enabled)<br>"
+                "- STAC Collection ID during syncing from capabilities (if enabled)<br>"
+                "- '{Provider}.{Base Topic}' during import of datasets from geodienste<br>"
             ),
         ),
     )
-    dataset_id = models.CharField(
-        _(_context, "Dataset ID"),
-        max_length=100,
-        help_text=_(_context, "The ID of the dataset in this database"),
+    sgid = models.CharField(
+        _(_context, "Dataset SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the dataset in this database"),
     )
     enabled_for_bod_dataset = models.BooleanField(
         _(_context, "Datasets"),
@@ -181,16 +174,16 @@ class DatasetMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["dataset_id_prefix", "dataset_id"],
+                fields=["prefix", "sgid"],
                 name="unique_datasetmapping_prefix_ds",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.dataset_id_prefix} -> {self.dataset_id}"
+        return f"{self.prefix} -> {self.sgid}"
 
     def natural_key(self) -> tuple[str, str]:
-        return (self.dataset_id_prefix, self.dataset_id)
+        return (self.prefix, self.sgid)
 
     @classmethod
     def table(cls) -> PrefixLookupTable[Dataset, DatasetMapping]:
@@ -200,11 +193,11 @@ class DatasetMapping(models.Model):
         """
         return PrefixLookupTable(
             {
-                mapping.dataset_id_prefix: (dataset, mapping)
+                mapping.prefix: (dataset, mapping)
                 for mapping in DatasetMapping.objects.all()
                 if (
                     dataset := Dataset.objects.filter(
-                        dataset_id=mapping.dataset_id,
+                        sgid=mapping.sgid,
                     ).first()
                 )
             }
@@ -213,10 +206,10 @@ class DatasetMapping(models.Model):
 
 class DatasetToUnitMappingManager(models.Manager):
     def get_by_natural_key(
-        self, dataset_id_prefix: str, organization_id: str, unit_id: str, role: str
+        self, prefix: str, organization_id: str, unit_id: str, role: str
     ) -> DatasetToUnitMapping:
         return self.get(
-            dataset_id_prefix=dataset_id_prefix,
+            prefix=prefix,
             organization_id=organization_id,
             unit_id=unit_id,
             role=role,
@@ -228,17 +221,15 @@ class DatasetToUnitMapping(models.Model):
 
     _context = "DatasetToUnitMapping Model"
 
-    dataset_id_prefix = models.CharField(
+    prefix = models.CharField(
         _(_context, "Prefix"),
         max_length=100,
         help_text=_(
             _context,
-            "<br>".join(  # noqa:FLY002
-                (
-                    "Prefix used for matching:",
-                    "- Dataset ID during import of dataset units from harvest/BOD",
-                    "- Dataset ID during import of dataset units from geodienste",
-                )
+            (
+                "Prefix used for matching:<br>"
+                "- Dataset ID during import of dataset units from harvest/BOD<br>"
+                "- '{Provider}.{Base Topic}' during import of datasets from geodienste<br>"
             ),
         ),
     )
@@ -269,16 +260,16 @@ class DatasetToUnitMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["dataset_id_prefix", "organization_id", "unit_id", "role"],
+                fields=["prefix", "organization_id", "unit_id", "role"],
                 name="unique_datasettounitmapping",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.dataset_id_prefix}-{self.role} -> {self.organization_id}: {self.unit_id}"
+        return f"{self.prefix}-{self.role} -> {self.organization_id}: {self.unit_id}"
 
     def natural_key(self) -> tuple[str, str, str, str]:
-        return (self.dataset_id_prefix, self.organization_id, self.unit_id, self.role)
+        return (self.prefix, self.organization_id, self.unit_id, self.role)
 
     @classmethod
     def table(cls) -> dict[str, PrefixLookupTable[Unit, DatasetToUnitMapping]]:
@@ -293,17 +284,17 @@ class DatasetToUnitMapping(models.Model):
                 organization__organization_id=mapping.organization_id,
             ).first():
                 mappings.setdefault(mapping.role, {})
-                mappings[mapping.role][mapping.dataset_id_prefix] = (unit, mapping)
+                mappings[mapping.role][mapping.prefix] = (unit, mapping)
 
         return {role: PrefixLookupTable(mapping) for role, mapping in mappings.items()}
 
 
 class DatasetToContactMappingManager(models.Manager):
     def get_by_natural_key(
-        self, dataset_id_prefix: str, role: str, organization_id: str, contact_name_en: str
+        self, prefix: str, role: str, organization_id: str, contact_name_en: str
     ) -> DatasetToContactMapping:
         return self.get(
-            dataset_id_prefix=dataset_id_prefix,
+            prefix=prefix,
             role=role,
             organization_id=organization_id,
             contact_name_en=contact_name_en,
@@ -315,17 +306,15 @@ class DatasetToContactMapping(models.Model):
 
     _context = "DatasetToContactMapping Model"
 
-    dataset_id_prefix = models.CharField(
+    prefix = models.CharField(
         _(_context, "Dataset ID Prefix"),
         max_length=100,
         help_text=_(
             _context,
-            "<br>".join(  # noqa:FLY002
-                (
-                    "Prefix used for matching:",
-                    "- Dataset ID during import of dataset contacts from harvest/geocat",
-                    "- Dataset ID during import of dataset contacts from geodienste",
-                )
+            (
+                "Prefix used for matching:<br>"
+                "- Dataset ID during import of dataset contacts from harvest/geocat<br>"
+                "- '{Provider}.{Base Topic}' during import of dataset contacts from geodienste<br>"
             ),
         ),
     )
@@ -355,19 +344,16 @@ class DatasetToContactMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["dataset_id_prefix", "role", "organization_id", "contact_name_en"],
+                fields=["prefix", "role", "organization_id", "contact_name_en"],
                 name="unique_datasettocontactmapping",
             ),
         )
 
     def __str__(self) -> str:
-        return (
-            f"{self.dataset_id_prefix}: {self.role} -> "
-            f"{self.organization_id}: {self.contact_name_en}"
-        )
+        return f"{self.prefix}: {self.role} -> {self.organization_id}: {self.contact_name_en}"
 
     def natural_key(self) -> tuple[str, str, str, str | None]:
-        return (self.dataset_id_prefix, self.role, self.organization_id, self.contact_name_en)
+        return (self.prefix, self.role, self.organization_id, self.contact_name_en)
 
     @classmethod
     def table(cls) -> dict[str, PrefixLookupTable[Contact, DatasetToContactMapping]]:
@@ -382,6 +368,6 @@ class DatasetToContactMapping(models.Model):
                 organization__organization_id=mapping.organization_id,
             ).first():
                 mappings.setdefault(mapping.role, {})
-                mappings[mapping.role][mapping.dataset_id_prefix] = (contact, mapping)
+                mappings[mapping.role][mapping.prefix] = (contact, mapping)
 
         return {role: PrefixLookupTable(mapping) for role, mapping in mappings.items()}

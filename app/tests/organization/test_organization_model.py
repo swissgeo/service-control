@@ -20,7 +20,6 @@ def test_object_stored_as_expected_for_valid_input(vp_client, client, db):
     )
     organization_in = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für Umwelt",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -57,12 +56,12 @@ def test_object_stored_as_expected_for_valid_input(vp_client, client, db):
     assert vp_client.return_value.create_org_admin_policy.called
     group_arg = vp_client.return_value.create_org_admin_policy.call_args.args[0]
     assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "ch.bafu"
-    assert group_arg.name == "O_ch.bafu"
+    assert group_arg.resource_id == "org_bafu"
+    assert group_arg.name == "org_bafu"
 
     default_unit = Unit.objects.first()
     assert default_unit is not None
-    assert default_unit.unit_id == default_unit.DEFAULT_UNIT_ID
+    assert default_unit.sgid == "unt_bafu-default"
     assert default_unit.organization == actual
 
 
@@ -76,7 +75,6 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, db):
     )
     organization_in = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für Umwelt",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -95,7 +93,7 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, db):
     assert len(organizations) == 1
 
     actual = Organization.objects.last()
-    assert actual.organization_id == organization_in["organization_id"]
+    assert actual.sgid == organization_in["sgid"]
 
     assert actual.name_de == organization_in["name_de"]
     assert actual.name_fr == organization_in["name_fr"]
@@ -114,12 +112,12 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, db):
     assert vp_client.return_value.create_org_admin_policy.called
     group_arg = vp_client.return_value.create_org_admin_policy.call_args.args[0]
     assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "ch.bafu"
-    assert group_arg.name == "O_ch.bafu"
+    assert group_arg.resource_id == "org_bafu"
+    assert group_arg.name == "org_bafu"
 
     default_unit = Unit.objects.first()
     assert default_unit is not None
-    assert default_unit.unit_id == default_unit.DEFAULT_UNIT_ID
+    assert default_unit.sgid == "unt_bafu-default"
     assert default_unit.organization == actual
 
 
