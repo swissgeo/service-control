@@ -1,7 +1,7 @@
+from io import StringIO
 from unittest.mock import MagicMock, patch
 
 from pystac import Collection
-from six import StringIO
 
 from django.core.management import call_command
 
