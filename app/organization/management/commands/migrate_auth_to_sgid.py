@@ -1,4 +1,8 @@
+import re
+from collections.abc import Callable
 from typing import Any
+
+from botocore.exceptions import ClientError
 
 from django.core.management.base import CommandParser
 
@@ -8,6 +12,10 @@ from organization.models import Organization, Unit
 from user.models import HumanUser, MachineUser
 from utils.command import CustomBaseCommand
 from verified_permissions.utils.client import Client as VPClient
+
+# Verified Permissions rejects duplicate template-linked policies with e.g.:
+# "An identical template-linked policy with id BbQzTet4JBhAHzbdnory9v already exists ..."
+EXISTING_POLICY_RE = re.compile(r"identical template-linked policy with id (\w+) already exists")
 
 
 class LegacyOrganizationGroup(CognitoUserGroup):
@@ -65,41 +73,71 @@ class Command(CustomBaseCommand):
         self._migrate_cognito_org_group(org)
 
         # Migrate verified permissions
-        new_policy_id = self.vp.create_org_admin_policy(OrganizationGroup(org.sgid))
-        # Update without using the model save()
-        Organization.objects.filter(pk=org.pk).update(vp_org_admin_policy_id=new_policy_id)
-        if org.vp_org_admin_policy_id is not None:
-            self.vp.delete_policy(org.vp_org_admin_policy_id)
+        self._replace_policy(
+            lambda: self.vp.create_org_admin_policy(OrganizationGroup(org.sgid)),
+            org.vp_org_admin_policy_id,
+            # Update without using the model save()
+            lambda new_id: Organization.objects.filter(pk=org.pk).update(
+                vp_org_admin_policy_id=new_id
+            ),
+        )
 
         # Migrate machine user policies
         for machine_user in MachineUser.objects.filter(organization=org):
-            new_id = self.vp.create_machine_user_policy(machine_user.sub, org.sgid)
-            MachineUser.objects.filter(pk=machine_user.pk).update(vp_machine_user_policy_id=new_id)
-            if machine_user.vp_machine_user_policy_id is not None:
-                self.vp.delete_policy(machine_user.vp_machine_user_policy_id)
+            self._replace_policy(
+                lambda mu=machine_user: self.vp.create_machine_user_policy(mu.sub, org.sgid),
+                machine_user.vp_machine_user_policy_id,
+                lambda new_id, mu=machine_user: MachineUser.objects.filter(pk=mu.pk).update(
+                    vp_machine_user_policy_id=new_id
+                ),
+            )
             self.print_success(f"{machine_user} migrated")
 
         # Migrate units
         for unit in org.unit_set.all():  # ty: ignore[missing-attribute]
             new_unit = UnitGroup(resource_id=unit.sgid)
             self._migrate_cognito_unit_group(unit)
-            new_dataset_admin_policy_id = self.vp.create_dataset_admin_policy(new_unit)
-            # Update without using the model save()
-            Unit.objects.filter(pk=unit.pk).update(
-                vp_dataset_admin_policy_id=new_dataset_admin_policy_id
+            self._replace_policy(
+                lambda g=new_unit: self.vp.create_dataset_admin_policy(g),
+                unit.vp_dataset_admin_policy_id,
+                # Update without using the model save()
+                lambda new_id, u=unit: Unit.objects.filter(pk=u.pk).update(
+                    vp_dataset_admin_policy_id=new_id
+                ),
             )
-            if unit.vp_dataset_admin_policy_id is not None:
-                self.vp.delete_policy(unit.vp_dataset_admin_policy_id)
-            new_dataset_contributor_policy_id = self.vp.create_dataset_contributor_policy(new_unit)
-            # Update without using the model save()
-            Unit.objects.filter(pk=unit.pk).update(
-                vp_dataset_contributor_policy_id=new_dataset_contributor_policy_id
+            self._replace_policy(
+                lambda g=new_unit: self.vp.create_dataset_contributor_policy(g),
+                unit.vp_dataset_contributor_policy_id,
+                # Update without using the model save()
+                lambda new_id, u=unit: Unit.objects.filter(pk=u.pk).update(
+                    vp_dataset_contributor_policy_id=new_id
+                ),
             )
-            if unit.vp_dataset_contributor_policy_id is not None:
-                self.vp.delete_policy(unit.vp_dataset_contributor_policy_id)
             self.print_success(f"{unit} migrated")
 
         self.print_success(f"{org} migrated")
+
+    def _replace_policy(
+        self,
+        create: Callable[[], str],
+        old_policy_id: str | None,
+        save: Callable[[str], Any],
+    ) -> None:
+        """Create the new policy, store its id and delete the old policy.
+
+        Safe to re-run: if an identical template-linked policy already exists (e.g. created by a
+        previous, interrupted run), its id is reused instead of failing.
+        """
+        try:
+            new_policy_id = create()
+        except ClientError as e:
+            match = EXISTING_POLICY_RE.search(str(e))
+            if e.response.get("Error", {}).get("Code") != "ValidationException" or not match:
+                raise
+            new_policy_id = match.group(1)
+        save(new_policy_id)
+        if old_policy_id is not None and old_policy_id != new_policy_id:
+            self.vp.delete_policy(old_policy_id)
 
     def _migrate_cognito_org_group(self, org: Organization) -> None:
         old_group = LegacyOrganizationGroup(org.organization_id)
