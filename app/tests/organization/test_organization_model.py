@@ -5,7 +5,6 @@ from django.forms import ModelForm
 
 import pytest
 
-from cognito.utils.client import OrganizationGroup
 from organization.models import Contact, Organization, Unit
 from user.models import CustomUser
 
@@ -55,9 +54,7 @@ def test_object_stored_as_expected_for_valid_input(vp_client, client, db):
     assert client.return_value.create_group.called
     assert vp_client.return_value.create_org_admin_policy.called
     group_arg = vp_client.return_value.create_org_admin_policy.call_args.args[0]
-    assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "org_bafu"
-    assert group_arg.name == "org_bafu"
+    assert group_arg == actual.sgid
 
     default_unit = Unit.objects.first()
     assert default_unit is not None
@@ -111,9 +108,7 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, db):
     assert client.return_value.create_group.called
     assert vp_client.return_value.create_org_admin_policy.called
     group_arg = vp_client.return_value.create_org_admin_policy.call_args.args[0]
-    assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "org_bafu"
-    assert group_arg.name == "org_bafu"
+    assert group_arg == actual.sgid
 
     default_unit = Unit.objects.first()
     assert default_unit is not None
@@ -134,7 +129,6 @@ def test_form_valid_for_blank_optional_field(db):
 
     data = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "data_source": Organization.DataSource.USER_INPUT,
         "name_de": "Bundesamt für Umwelt",
         "name_fr": "Office fédéral de l'environnement",
@@ -156,7 +150,6 @@ def test_form_invalid_for_blank_mandatory_field(db):
 
     data = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für Umwelt",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -179,7 +172,6 @@ def test_raises_exception_for_existing_slug(vp_client, client, db):
     )
     Organization.objects.create(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -189,7 +181,7 @@ def test_raises_exception_for_existing_slug(vp_client, client, db):
     )
     with pytest.raises(ValidationError):
         Organization.objects.create(
-            organization_id="ch.bafu",
+            sgid="org_bafu",
             name_de="XXX",
             name_fr="YYY",
             name_en="ZZZ",
@@ -213,7 +205,6 @@ def test_save_updates_records(vp_client, client, db):
     )
     model_fields = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -237,7 +228,7 @@ def test_save_updates_records(vp_client, client, db):
 
     with pytest.raises(ValidationError):
         Organization.objects.create(
-            organization_id="ch.bafu",
+            sgid="org_bafu",
             name_de="XXX",
             name_fr="YYY",
             name_en="ZZZ",
@@ -261,7 +252,6 @@ def test_delete_deletes_records(vp_client, client, db):
     )
     model_fields = {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -297,7 +287,6 @@ def test_delete_deletes_related_records(
     )
     unit_in = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "Fauna",
@@ -362,7 +351,6 @@ def test_organiaztion_sgid(client, db, sgid, valid):
     if valid:
         Organization(
             sgid=sgid,
-            organization_id="ch.bafu",
             name_de="Bundesamt für Umwelt",
             name_fr="Office fédéral de l'environnement",
             name_en="Federal Office for the Environment",
@@ -375,7 +363,6 @@ def test_organiaztion_sgid(client, db, sgid, valid):
         with pytest.raises(ValidationError):
             Organization(
                 sgid=sgid,
-                organization_id="ch.bafu",
                 name_de="Bundesamt für Umwelt",
                 name_fr="Office fédéral de l'environnement",
                 name_en="Federal Office for the Environment",

@@ -1,6 +1,5 @@
-from abc import ABC, abstractmethod
 from functools import lru_cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NewType
 
 from boto3 import client
 from pydantic import BaseModel
@@ -30,45 +29,8 @@ class CognitoUser(BaseModel):
     org_uid: str | None
 
 
-class CognitoUserGroup(ABC):
-    """
-    Base class for Cognito user groups. The group name is derived from the resource with a
-    prefix. This allows to easily identify the type of the group (e.g. organization or unit) and
-    avoid name clashes.
-    """
-
-    # The identifier of the resource this group relates to, e.g. organization_id or unit_id.
-    resource_id: str
-    prefix: str
-
-    def __init__(self, resource_id: str) -> None:
-        self.resource_id = resource_id
-
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """Return the name of the cognito user group."""
-
-
-class OrganizationGroup(CognitoUserGroup):
-    """
-    Cognito groups that relate to an organization are named by the organization sgid, so no prefix
-    is needed.
-    """
-
-    @property
-    def name(self) -> str:
-        return self.resource_id
-
-
-class UnitGroup(CognitoUserGroup):
-    """
-    Cognito groups that relate to a unit are named by the unit sgid, so no prefix is needed.
-    """
-
-    @property
-    def name(self) -> str:
-        return self.resource_id
+OrganizationGroup = NewType("OrganizationGroup", str)
+UnitGroup = NewType("UnitGroup", str)
 
 
 @lru_cache(maxsize=1)
@@ -84,14 +46,14 @@ class Client:
         self.user_pool_id = settings.COGNITO_POOL_ID
         self.client = _get_client(self.endpoint_url)
 
-    def create_group(self, group: CognitoUserGroup) -> bool:
+    def create_group(self, group: OrganizationGroup | UnitGroup) -> bool:
         """Create a new cognito user group.
 
         Returns False if the group already exists.
         """
         try:
             self.client.create_group(
-                GroupName=group.name,
+                GroupName=group,
                 UserPoolId=self.user_pool_id,
                 Description="Managed by service-control",
             )
@@ -99,31 +61,31 @@ class Client:
             return False
         return True
 
-    def delete_group(self, name: str) -> bool:
+    def delete_group(self, group: OrganizationGroup | UnitGroup) -> bool:
         """Delete the cognito user group.
 
         Returns False id the group does not exist.
         """
         try:
-            self.client.delete_group(GroupName=name, UserPoolId=self.user_pool_id)
+            self.client.delete_group(GroupName=group, UserPoolId=self.user_pool_id)
         except self.client.exceptions.ResourceNotFoundException:
             return False
         return True
 
-    def add_user_to_group(self, username: str, group: CognitoUserGroup) -> None:
+    def add_user_to_group(self, username: str, group: OrganizationGroup | UnitGroup) -> None:
         """Add a user to a cognito user group."""
         self.client.admin_add_user_to_group(
             UserPoolId=self.user_pool_id,
             Username=username,
-            GroupName=group.name,
+            GroupName=group,
         )
 
-    def remove_user_from_group(self, username: str, group: CognitoUserGroup) -> None:
+    def remove_user_from_group(self, username: str, group: OrganizationGroup | UnitGroup) -> None:
         """Remove a user from a cognito user group."""
         self.client.admin_remove_user_from_group(
             UserPoolId=self.user_pool_id,
             Username=username,
-            GroupName=group.name,
+            GroupName=group,
         )
 
     def create_app_client(self, name: str, token_duration_mins: int | None) -> CreateClientResponse:

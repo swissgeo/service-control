@@ -78,7 +78,7 @@ class AttributionImport(DynamoDBParsableModel):
 
 
 class OrganizationImport(DynamoDBParsableModel):
-    provider_id: str = Field(serialization_alias="organization_id")
+    provider_id: str
     name_de: str
     name_fr: str
     name_en: str

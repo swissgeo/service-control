@@ -392,7 +392,6 @@ def test_get_organizations_returns_all_organizations_ordered_by_id_with_given_la
 ):
     organization = {
         "sgid": "org_bav",
-        "organization_id": "ch.bav",
         "name_de": "Bundesamt für Verkehr",
         "name_fr": "Office fédéral des transports",
         "name_en": "Federal Office of Transport",

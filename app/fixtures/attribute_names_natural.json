@@ -3,7 +3,6 @@
     "model": "organization.organization",
     "fields": {
       "sgid": "org_sgid-attribute-names-natural",
-      "organization_id": "organization_id",
       "data_source": "user-input",
       "external_ids": [
         {
@@ -34,7 +33,6 @@
         "org_sgid-attribute-names-natural"
       ],
       "sgid": "unt_sgid-attribute-names-natural-germa",
-      "unit_id": "unit_id",
       "created": "2026-11-16T00:00:00Z",
       "updated": "2026-11-16T00:00:00Z",
       "name_de": "Unit: Deutscher Name",

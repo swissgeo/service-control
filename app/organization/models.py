@@ -43,15 +43,6 @@ class Organization(ExternalIdsModelMixin, models.Model):
         validators=[RegexValidator(ORGANIZATION_SGID_REGEX)],
     )
 
-    organization_id = CustomSlugField(
-        _(_context, "External ID"),
-        max_length=100,
-        unique=True,
-        db_index=True,
-        null=True,
-        blank=True,
-    )
-
     class DataSource(models.TextChoices):
         BOD_CONTACT_ORGANIZATION = (
             "bod-contact-organization",
@@ -135,7 +126,7 @@ class Organization(ExternalIdsModelMixin, models.Model):
             if not cognito_client.create_group(user_group):
                 logger.warning(
                     "cognito user group '%s' already exists, not created",
-                    user_group.name,
+                    user_group,
                 )
             policy_id = vp_client.create_org_admin_policy(user_group)
             self.vp_org_admin_policy_id = policy_id
@@ -153,7 +144,6 @@ class Organization(ExternalIdsModelMixin, models.Model):
             # Create initial unit for the organization
             Unit.objects.create(
                 organization=self,
-                unit_id=Unit.DEFAULT_UNIT_ID,  # still needed by harvesting
                 sgid=default_unit_sgid_from_organization_sgid(self.sgid),
                 name_de="Default",
                 name_fr="Default",
@@ -179,9 +169,9 @@ class Organization(ExternalIdsModelMixin, models.Model):
         result = super().delete(using=using, keep_parents=keep_parents)
 
         client = Client()
-        if not client.delete_group(OrganizationGroup(self.sgid).name):
+        if not client.delete_group(OrganizationGroup(self.sgid)):
             logger.warning(
-                "cognito user group '%s' not found, not deleted", OrganizationGroup(self.sgid).name
+                "cognito user group '%s' not found, not deleted", OrganizationGroup(self.sgid)
             )
 
         vp_client = VPClient()
@@ -205,8 +195,6 @@ class UnitManager(models.Manager):
 class Unit(models.Model):
     _context = "Organization Unit model"
 
-    DEFAULT_UNIT_ID = "default"
-
     sgid = models.CharField(
         max_length=128,
         unique=True,
@@ -214,13 +202,6 @@ class Unit(models.Model):
     )
 
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
-    unit_id = CustomSlugField(
-        _(_context, "External ID"),
-        max_length=100,
-        db_index=True,
-        null=True,
-        blank=True,
-    )
     created = models.DateTimeField(_(_context, "Created"), auto_now_add=True)
     updated = models.DateTimeField(_(_context, "Updated"), auto_now=True)
 
@@ -247,12 +228,6 @@ class Unit(models.Model):
 
     class Meta:
         constraints: ClassVar = [
-            models.UniqueConstraint(
-                fields=["organization", "unit_id"],
-                name="unique_unit_id_per_org",
-                violation_error_code="unique",
-                violation_error_message="Unit with this External ID already exists.",
-            ),
             models.CheckConstraint(
                 condition=models.Q(sgid__regex=UNIT_SGID_REGEX),
                 name="unit_sgid_format",
@@ -282,7 +257,7 @@ class Unit(models.Model):
             if not client.create_group(user_group):
                 logger.warning(
                     "cognito user group '%s' already exists, not created",
-                    user_group.name,
+                    user_group,
                 )
             self.vp_dataset_admin_policy_id = vp_client.create_dataset_admin_policy(user_group)
             self.vp_dataset_contributor_policy_id = vp_client.create_dataset_contributor_policy(
@@ -307,10 +282,8 @@ class Unit(models.Model):
         """Deletes from the database and cognito."""
         client = Client()
         result = super().delete(using=using, keep_parents=keep_parents)
-        if not client.delete_group(UnitGroup(self.sgid).name):
-            logger.warning(
-                "cognito user group '%s' not found, not deleted", UnitGroup(self.sgid).name
-            )
+        if not client.delete_group(UnitGroup(self.sgid)):
+            logger.warning("cognito user group '%s' not found, not deleted", UnitGroup(self.sgid))
 
         vp_client = VPClient()
         if self.vp_dataset_admin_policy_id is not None:
@@ -445,7 +418,7 @@ class Contact(ExternalIdsModelMixin, models.Model):
     objects = ContactManager()
 
     class Meta:
-        ordering = ("organization__organization_id", "name_en")
+        ordering = ("organization__sgid", "name_en")
 
     def __str__(self) -> str:
         return f"{self.organization} ({self.name_en or self.name_de or self.name_fr})"

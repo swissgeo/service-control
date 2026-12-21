@@ -25,11 +25,11 @@ def test_create_user_group_organization(mock_boto3):
 @patch("cognito.utils.client._get_client")
 def test_create_user_group_unit(mock_boto3):
     client = Client()
-    response = client.create_group(UnitGroup("test_unit_id"))
+    response = client.create_group(UnitGroup("unt_test-id"))
     assert response is True
     assert (
         call().create_group(
-            GroupName="test_unit_id",
+            GroupName="unt_test-id",
             UserPoolId=client.user_pool_id,
             Description="Managed by service-control",
         )
@@ -64,7 +64,7 @@ def test_create_user_group_already_exists(mock_boto3):
 @patch("cognito.utils.client._get_client")
 def test_delete_user_group(mock_boto3):
     client = Client()
-    response = client.delete_group(name="test group name")
+    response = client.delete_group(group="test group name")
     assert response is True
     assert (
         call().delete_group(
@@ -87,7 +87,7 @@ def test_delete_user_group_not_found(mock_boto3):
     )
 
     client = Client()
-    response = client.delete_group(name="group not found")
+    response = client.delete_group(group="group not found")
     assert response is False
     assert (
         call().delete_group(

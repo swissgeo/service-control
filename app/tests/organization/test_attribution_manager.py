@@ -7,7 +7,6 @@ from organization.models import Attribution, Organization
 def test_external_ids(client, db):
     organization = Organization(
         sgid="org_a",
-        organization_id="a",
         name_de="name_de",
         name_fr="name_fr",
         name_en="name_en",
