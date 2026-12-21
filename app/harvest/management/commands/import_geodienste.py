@@ -257,20 +257,23 @@ class Command(CustomBaseCommand):
 
         return AGGREGATE_PROVIDER_ID
 
-    def organization_sgid(self, provider_id: str) -> str:
-        """Returns the organization SGID for the given provider ID. This follows the naming scheme
-        used for the service-control entities elsewhere (i.e. lowercase with a prefix).
+    def get_organization(self, external_id: str) -> Organization | None:
+        """Returns the geodienste organization with the given external ID, or None.
 
-        The organization SGID is:
-        - for cantons: "org_geodienste-lu", "org_geodienste-be", etc.
-        - for brokers: "org_bfe", etc.
-        - for aggregate organization: "org_kgk"
-
+        External IDs should be unique per source across all organizations. This is maintained by
+        removing the external ID from all organizations before adding it to one, but it is not
+        enforced by a database constraint as uniqueness of JSON list elements is not possible.
+        Use get() to fail loudly if there are duplicates.
         """
-        if provider_id in CANTONAL_PROVIDER_ORGANIZATIONS:
-            return f"org_geodienste-{slugify(provider_id)}"
-
-        return f"org_{slugify(provider_id)}"
+        try:
+            return Organization.objects.get(
+                external_ids__contains=[
+                    {"source": Organization.DataSource.GEODIENSTE, "id": external_id}
+                ],
+                data_source=Organization.DataSource.GEODIENSTE,
+            )
+        except Organization.DoesNotExist:
+            return None
 
     def attribution_id(self, provider_id: str) -> str:
         """Returns the attribution ID for the given provider ID. This follows the naming scheme
@@ -446,7 +449,7 @@ class Command(CustomBaseCommand):
     def import_organization(
         self,
         sgid: str,
-        provider_id: str,
+        external_id: str,
         attributes: dict,
         mappings: PrefixLookupTable,
         geopolitical_entity: GeopoliticalEntity | None = None,
@@ -458,28 +461,29 @@ class Command(CustomBaseCommand):
 
         created, updated = False, False
 
-        Organization.objects.remove_external_id(Organization.DataSource.GEODIENSTE, provider_id)
-
-        org, mapping = mappings.match(provider_id)
+        org, mapping = mappings.match(external_id)
         update = mapping.update if mapping else True
         if org:
-            self.print(f"Mapping found for provider_id {provider_id}: {org}")
+            self.print(f"Mapping found for external_id {external_id}: {org}")
         else:
-            org = Organization.objects.filter(
-                sgid=sgid,
-                data_source=Organization.DataSource.GEODIENSTE,
-            ).first()
+            org = self.get_organization(external_id)
             if org:
-                self.print(f"Organization with sgid {sgid} already exists")
+                self.print(
+                    f"Organization with external_id {external_id} / source "
+                    f"{Organization.DataSource.GEODIENSTE} already exists"
+                )
             else:
                 update = False
                 created = True
-                self.print(f"Organization with sgid {sgid} does not exist yet, creating a new one")
+                self.print(
+                    f"Organization with external_id {external_id} / source "
+                    f"{Organization.DataSource.GEODIENSTE} does not exist yet, creating a new one"
+                )
                 org = Organization(
                     sgid=sgid,
                     data_source=Organization.DataSource.GEODIENSTE,
                     external_ids=[
-                        {"source": Organization.DataSource.GEODIENSTE, "id": provider_id}
+                        {"source": Organization.DataSource.GEODIENSTE, "id": external_id}
                     ],
                     geopolitical_entity=geopolitical_entity,
                     **attributes,
@@ -501,7 +505,8 @@ class Command(CustomBaseCommand):
                 org.save()
                 self.print(f"Organization {org} updated")
 
-        org.add_external_id(Organization.DataSource.GEODIENSTE, provider_id)
+        Organization.objects.remove_external_id(Organization.DataSource.GEODIENSTE, external_id)
+        org.add_external_id(Organization.DataSource.GEODIENSTE, external_id)
         org.save()
 
         return org, 1 if created else 0, 1 if updated else 0
@@ -640,12 +645,12 @@ class Command(CustomBaseCommand):
         if organization:
             self.print(f"Mapping found for provider_id {provider_id}: {organization}")
         else:
-            organization_sgid = self.organization_sgid(provider_id)
-            organization = Organization.objects.filter(
-                sgid=organization_sgid, data_source=Organization.DataSource.GEODIENSTE
-            ).first()
+            organization = self.get_organization(provider_id)
         if not organization:
-            self.print(f"Organization with sgid {organization_sgid} does not exist, skipping")
+            self.print(
+                f"Organization with provider_id {provider_id} / source "
+                f"{Organization.DataSource.GEODIENSTE} does not exist, skipping"
+            )
             return 0, 0
 
         contact = Contact.objects.filter(
@@ -756,7 +761,12 @@ class Command(CustomBaseCommand):
                 "role": DatasetToContact.Role.POINT_OF_CONTACT,
             }
             for contact in Contact.objects.filter(
-                organization__sgid=self.organization_sgid(self.provider_id())
+                organization__external_ids__contains=[
+                    {
+                        "source": Organization.DataSource.GEODIENSTE,
+                        "id": self.provider_id(),
+                    }
+                ],
             ).all()
         ]
 
@@ -1059,8 +1069,6 @@ class Command(CustomBaseCommand):
         Returns a tuple (number of created dataset units, number of removed dataset units).
         """
 
-        organization_sgid = self.organization_sgid(provider_id)
-
         unit = None
         if role in unit_mappings:
             unit, _ = unit_mappings[role].match(external_id)
@@ -1074,9 +1082,12 @@ class Command(CustomBaseCommand):
             if organization:
                 self.print(f"Mapping found for provider_id {provider_id}: {organization}")
             else:
-                organization = Organization.objects.filter(sgid=organization_sgid).first()
+                organization = self.get_organization(provider_id)
             if not organization:
-                self.print_warning(f"Organization with sgid {organization_sgid} does not exist")
+                self.print_warning(
+                    f"Organization with provider_id {provider_id} / source "
+                    f"{Organization.DataSource.GEODIENSTE} does not exist"
+                )
                 return 0, 0
 
             unit = Unit.objects.filter(

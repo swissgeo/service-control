@@ -86,7 +86,7 @@ def test_command_creates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk does not exist yet, creating a new one" in out
+    assert "Organization with external_id KGK / source geodienste does not exist yet" in out
     assert "Attribution with attribution_id ch.kgk does not exist yet, creating a new one" in out
 
     org = Organization.objects.get(sgid="org_kgk")
@@ -126,7 +126,7 @@ def test_command_creates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Attribution with attribution_id ch.kgk already exists" in out
 
 
@@ -141,7 +141,7 @@ def test_command_aggregate_organization_federal_political_entity_not_existing(mo
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk does not exist yet, creating a new one" in out
+    assert "Organization with external_id KGK / source geodienste does not exist yet" in out
     assert "Federal geopolitical entity is None! Import geopolitical entities first" in out
 
     org = Organization.objects.get(sgid="org_kgk")
@@ -222,7 +222,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Organization org_kgk updated" in out
     assert "Attribution with attribution_id ch.kgk already exists" in out
     assert "Attribution ch.kgk updated" in out
@@ -263,7 +263,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Organization org_kgk updated" not in out
 
 
@@ -303,7 +303,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
     assert "Organization org_kgk-cgc updated" not in out
 
     org.refresh_from_db()
@@ -319,7 +319,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
     assert "Organization org_kgk-cgc updated" in out
 
     org.refresh_from_db()
@@ -338,7 +338,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
     assert "Organization org_kgk-cgc updated" not in out
 
 
@@ -364,7 +364,7 @@ def test_command_creates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_geodienste-lu does not exist yet, creating a new one" in out
+    assert "Organization with external_id LU / source geodienste does not exist yet" in out
 
     org = Organization.objects.filter(sgid="org_geodienste-lu").first()
     assert org.sgid == "org_geodienste-lu"
@@ -386,7 +386,7 @@ def test_command_creates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -428,7 +428,7 @@ def test_command_updates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
     assert "Organization org_geodienste-lu updated" in out
 
     org.refresh_from_db()
@@ -450,7 +450,7 @@ def test_command_updates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -464,7 +464,7 @@ def test_command_creates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_bfe does not exist yet, creating a new one" in out
+    assert "Organization with external_id BFE / source geodienste does not exist yet" in out
 
     org = Organization.objects.filter(sgid="org_bfe").first()
     assert org.name_de == "BFE"
@@ -510,7 +510,7 @@ def test_command_updates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_bfe already exists" in out
+    assert "Organization with external_id BFE / source geodienste already exists" in out
     assert "Organization org_bfe updated" in out
 
     org.refresh_from_db()
@@ -532,7 +532,7 @@ def test_command_updates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_bfe already exists" in out
+    assert "Organization with external_id BFE / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -557,7 +557,7 @@ def test_command_creates_organization_from_file(client, db, tmp_path):
     )
     out = out.getvalue()
 
-    assert "Organization with sgid org_bfe does not exist yet, creating a new one" in out
+    assert "Organization with external_id BFE / source geodienste does not exist yet" in out
 
 
 @patch("organization.models.Client")
@@ -612,7 +612,7 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Mapping found for external_id LU: org_geodienste-lu-new" in out
     assert "Organization org_geodienste-lu-new updated" not in out
 
     org_1.refresh_from_db()
@@ -633,7 +633,7 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Mapping found for external_id LU: org_geodienste-lu-new" in out
     assert "Organization org_geodienste-lu-new updated" in out
 
     org_1.refresh_from_db()
@@ -734,7 +734,7 @@ def test_command_skips_aggregate_contact_if_no_org(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk does not exist, skipping" in out
+    assert "Organization with provider_id KGK / source geodienste does not exist, skipping" in out
 
 
 @patch("organization.models.Client")
@@ -1023,6 +1023,7 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org.save()
     Contact(
@@ -1083,7 +1084,9 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
         in out
     )
     assert "Contact LU for organization org_geodienste-lu already exists" in out
-    assert "Organization with sgid org_missing does not exist, skipping" in out
+    assert (
+        "Organization with provider_id missing / source geodienste does not exist, skipping" in out
+    )
 
     assert "Contacts with removed external IDs found: removed" in out
     assert "Obsolete contacts found: org_geodienste-lu (obsolete)" in out
@@ -1251,6 +1254,8 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
         abbreviation_en="KGK",
         abbreviation_it="CGC",
         abbreviation_rm="CGC",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "KGK"}],
     )
     org.save()
 
@@ -1465,6 +1470,8 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
         abbreviation_en="KGK",
         abbreviation_it="CGC",
         abbreviation_rm="CGC",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "KGK"}],
     )
     org.save()
 
@@ -1489,6 +1496,8 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
         abbreviation_de="BFE",
         abbreviation_fr="BFE",
         abbreviation_en="BFE",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "BFE"}],
     )
     broker.save()
 
@@ -2094,8 +2103,8 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with sgid org_kgk does not exist" in out
-    assert "Organization with sgid org_geodienste-lu does not exist" in out
+    assert "Organization with provider_id KGK / source geodienste does not exist" in out
+    assert "Organization with provider_id LU / source geodienste does not exist" in out
 
     # ------
     # Create
@@ -2130,6 +2139,7 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org_part.save()
 
@@ -2489,6 +2499,7 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org_part.save()
     contact_part_org = Contact(

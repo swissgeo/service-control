@@ -707,9 +707,7 @@ def test_command_cleans_organizations(client, dynamodb, db):
         abbreviation_it="x",
         abbreviation_rm="x",
         data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
-        external_ids=[
-            {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "ch.bafu"}
-        ],
+        external_ids=[],
     ).save()
 
     org_in = OrganizationImport(

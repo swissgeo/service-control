@@ -213,8 +213,12 @@ class Command(CustomBaseCommand):
             self.print(f"Mapping found for provider_id {provider_id} : {org}")
             update = mapping.update if mapping else True
         else:
-            org = (
-                Organization.objects.filter(
+            # External IDs should be unique per source across all organizations. This is maintained
+            # by removing all external id before adding external id on this org, but it is not
+            # enforced on the database as constraint as uniqueness on JSON list elements is not
+            # possible. Use get() to fail loudly if there are duplicates.
+            try:
+                org = Organization.objects.get(
                     external_ids__contains=[
                         {
                             "source": Organization.DataSource.BOD_CONTACT_ORGANIZATION,
@@ -223,9 +227,8 @@ class Command(CustomBaseCommand):
                     ],
                     data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
                 )
-                .order_by("pk")
-                .first()
-            )
+            except Organization.DoesNotExist:
+                org = None
             if org:
                 self.print(f"Organization with provider_id {provider_id} already exists")
             else:
