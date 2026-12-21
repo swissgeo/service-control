@@ -6,9 +6,9 @@ from django.db import models
 import pytest
 
 from dataservice.models import Dataservice
-from dataset.models import Dataset
+from dataset.models import Dataset, DatasetToContact, DatasetToUnit
 from distribution.models import Distribution
-from organization.models import Attribution, Organization
+from organization.models import Attribution, Contact, Organization, Unit
 
 NATURAL = "natural"
 TECHNICAL = "technical"
@@ -29,6 +29,8 @@ NOT_SELF_NAMED = {
     "updated_at",
     "geopolitical_entity",
     "vp_org_admin_policy_id",
+    "vp_dataset_admin_policy_id",
+    "vp_dataset_contributor_policy_id",
     "preferred_distribution_de",
     "preferred_distribution_fr",
     "preferred_distribution_en",
@@ -49,6 +51,7 @@ NOT_SELF_NAMED = {
     "variable_epsg_list",
     "style_url",
     "supported_languages",
+    "address_country",
 }
 
 # In the natural fixture, localized texts contain descriptive content in the respective language
@@ -81,6 +84,10 @@ def _attribution_id(variant: str) -> str:
     return "attribution_id" if variant == NATURAL else "attribution.attribution_id"
 
 
+def _unit_id(variant: str) -> str:
+    return "unit_id" if variant == NATURAL else "unit.unit_id"
+
+
 def _assert_self_named(obj: models.Model, variant: str) -> None:
     model_name = obj._meta.model_name  # noqa: SLF001
     for field in obj._meta.concrete_fields:  # noqa: SLF001
@@ -93,6 +100,8 @@ def _assert_self_named(obj: models.Model, variant: str) -> None:
         base, _, lang = name.rpartition("_")
         if name == "external_ids":
             assert [entry["id"] for entry in value] == [expected], label
+        elif name == "emails":
+            assert value == [f"{expected}@example.com"], label
         elif variant == NATURAL and base in LOCALIZED_TEXT and lang in LANGUAGES:
             texts = value if isinstance(value, list) else [value]
             assert texts, label
@@ -129,11 +138,18 @@ def test_fixture_loads(stac_dataservice, variant):
     _load(variant)
 
     organization = Organization.objects.get(sgid=_sgid("org_sgid", variant))
+    unit = Unit.objects.get(organization=organization, unit_id=_unit_id(variant))
     attribution = Attribution.objects.get(attribution_id=_attribution_id(variant))
     dataset = Dataset.objects.get(sgid=_sgid("dat_sgid", variant))
+    owner = DatasetToUnit.objects.get(dataset=dataset, role=DatasetToUnit.Role.OWNER)
+    contact = Contact.objects.get(organization=organization)
+    dataset_contact = DatasetToContact.objects.get(dataset=dataset)
     dataservices = Dataservice.objects.filter(sgid__endswith=_sgid("", variant))
     distributions = Distribution.objects.filter(dataset=dataset)
 
+    assert owner.unit == unit
+    assert dataset_contact.contact == contact
+    assert dataset_contact.role == DatasetToContact.Role.POINT_OF_CONTACT
     assert attribution.organization == organization
     assert dataset.attribution == attribution
     for lang in LANGUAGES:
@@ -142,7 +158,8 @@ def test_fixture_loads(stac_dataservice, variant):
     assert dataservices.count() == 5
     assert distributions.count() == 5
 
-    for obj in [organization, attribution, dataset, *dataservices, *distributions]:
+    records = [organization, unit, contact, attribution, dataset, *dataservices, *distributions]
+    for obj in records:
         _assert_self_named(obj, variant)
 
     if variant == TECHNICAL:
@@ -152,6 +169,10 @@ def test_fixture_loads(stac_dataservice, variant):
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_fixture_is_idempotent(stac_dataservice, variant):
     organization_count = Organization.objects.count()
+    unit_count = Unit.objects.count()
+    dataset_to_unit_count = DatasetToUnit.objects.count()
+    contact_count = Contact.objects.count()
+    dataset_to_contact_count = DatasetToContact.objects.count()
     distribution_count = Distribution.objects.count()
 
     _load(variant)
@@ -159,6 +180,10 @@ def test_fixture_is_idempotent(stac_dataservice, variant):
     _load(variant)
 
     assert Organization.objects.count() == organization_count + 1
+    assert Unit.objects.count() == unit_count + 1
+    assert DatasetToUnit.objects.count() == dataset_to_unit_count + 1
+    assert Contact.objects.count() == contact_count + 1
+    assert DatasetToContact.objects.count() == dataset_to_contact_count + 1
     assert Distribution.objects.count() == distribution_count + 5
     assert Dataset.objects.get(sgid=_sgid("dat_sgid", variant)).pk == dataset_pk
 
@@ -180,6 +205,11 @@ def test_fixtures_can_be_loaded_together(stac_dataservice):
         dataset = Dataset.objects.get(sgid=_sgid("dat_sgid", variant))
         assert dataset.attribution.attribution_id == _attribution_id(variant)
         assert dataset.attribution.organization.sgid == _sgid("org_sgid", variant)
+        owner = DatasetToUnit.objects.get(dataset=dataset, role=DatasetToUnit.Role.OWNER)
+        assert owner.unit.unit_id == _unit_id(variant)
+        assert owner.unit.organization.sgid == _sgid("org_sgid", variant)
+        dataset_contact = DatasetToContact.objects.get(dataset=dataset)
+        assert dataset_contact.contact.organization.sgid == _sgid("org_sgid", variant)
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
@@ -191,6 +221,8 @@ def test_fixture_can_be_exported(stac_dataservice, tmp_path, variant):
     dataset = _sgid("dat_sgid", variant)
     dataservice = _sgid("srv_sgid-wms", variant)
     distribution = _sgid("dst_sgid-geojson", variant)
-    assert (tmp_path / "swissgeo-catalog" / f"{dataset}.json").is_file()
+    dataset_file = tmp_path / "swissgeo-catalog" / f"{dataset}.json"
+    assert dataset_file.is_file()
+    assert _sgid("org_sgid", variant) in dataset_file.read_text()
     assert (tmp_path / "geoadmin-services" / f"{dataservice}.json").is_file()
     assert (tmp_path / "swissgeo-distributions" / f"{distribution}.json").is_file()

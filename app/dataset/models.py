@@ -293,6 +293,16 @@ class DatasetToUnitManager(models.Manager):
     def get_queryset(self) -> QuerySet[DatasetToUnit]:
         return super().get_queryset().select_related("dataset", "unit")
 
+    def get_by_natural_key(
+        self, dataset_sgid: str, organization_sgid: str, unit_id: str, role: str
+    ) -> DatasetToUnit:
+        return self.get(
+            dataset__sgid=dataset_sgid,
+            unit__organization__sgid=organization_sgid,
+            unit__unit_id=unit_id,
+            role=role,
+        )
+
 
 class DatasetToUnit(models.Model):
     """Each dataset can be associated with organizational units in different roles."""
@@ -317,10 +327,25 @@ class DatasetToUnit(models.Model):
     def __str__(self) -> str:
         return f"{self.unit} as {self.role} in {self.dataset}"
 
+    def natural_key(self) -> tuple:
+        return (*self.dataset.natural_key(), *self.unit.natural_key(), self.role)
+
+    natural_key.dependencies = ["dataset.dataset", "organization.unit"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]
+
 
 class DatasetToContactManager(models.Manager):
     def get_queryset(self) -> QuerySet[DatasetToContact]:
         return super().get_queryset().select_related("dataset", "contact")
+
+    def get_by_natural_key(
+        self, dataset_sgid: str, organization_sgid: str, contact_name_de: str | None, role: str
+    ) -> DatasetToContact:
+        return self.get(
+            dataset__sgid=dataset_sgid,
+            contact__organization__sgid=organization_sgid,
+            contact__name_de=contact_name_de,
+            role=role,
+        )
 
 
 class DatasetToContact(models.Model):
@@ -370,3 +395,8 @@ class DatasetToContact(models.Model):
 
     def __str__(self) -> str:
         return f"{self.contact} as {self.role} in {self.dataset}"
+
+    def natural_key(self) -> tuple:
+        return (*self.dataset.natural_key(), *self.contact.natural_key(), self.role)
+
+    natural_key.dependencies = ["dataset.dataset", "organization.contact"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]

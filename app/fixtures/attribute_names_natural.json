@@ -28,6 +28,61 @@
     }
   },
   {
+    "model": "organization.unit",
+    "fields": {
+      "organization": [
+        "org_sgid-attribute-names-natural"
+      ],
+      "unit_id": "unit_id",
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "Unit: Deutscher Name",
+      "name_fr": "Unit: Nom français",
+      "name_en": "Unit: English name",
+      "name_it": "Unit: Nome italiano",
+      "name_rm": "Unit: Num rumantsch",
+      "vp_dataset_admin_policy_id": null,
+      "vp_dataset_contributor_policy_id": null
+    }
+  },
+  {
+    "model": "organization.contact",
+    "fields": {
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "external_ids"
+        }
+      ],
+      "organization": [
+        "org_sgid-attribute-names-natural"
+      ],
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "Contact: Deutscher Name",
+      "name_fr": "Contact: Nom français",
+      "name_en": "Contact: English name",
+      "name_it": "Contact: Nome italiano",
+      "name_rm": "Contact: Num rumantsch",
+      "emails": [
+        "emails@example.com"
+      ],
+      "phone": "phone",
+      "address_administrative_area": "address_administrative_area",
+      "address_delivery_point": "address_delivery_point",
+      "address_postal_code": "address_postal_code",
+      "address_city": "address_city",
+      "address_country": "CH",
+      "url_de": "https://example.com/url_de",
+      "url_fr": "https://example.com/url_fr",
+      "url_en": "https://example.com/url_en",
+      "url_it": "https://example.com/url_it",
+      "url_rm": "https://example.com/url_rm",
+      "legacy_contact": "legacy_contact"
+    }
+  },
+  {
     "model": "organization.attribution",
     "fields": {
       "data_source": "user-input",
@@ -168,6 +223,32 @@
       "legacy_part_info_url_de": "https://example.com/legacy_part_info_url_de",
       "legacy_part_info_url_fr": "https://example.com/legacy_part_info_url_fr",
       "legacy_part_info_url_it": "https://example.com/legacy_part_info_url_it"
+    }
+  },
+  {
+    "model": "dataset.datasettounit",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "unit": [
+        "org_sgid-attribute-names-natural",
+        "unit_id"
+      ],
+      "role": "owner"
+    }
+  },
+  {
+    "model": "dataset.datasettocontact",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-natural"
+      ],
+      "contact": [
+        "org_sgid-attribute-names-natural",
+        "Contact: Deutscher Name"
+      ],
+      "role": "pointOfContact"
     }
   },
   {

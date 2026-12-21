@@ -28,6 +28,61 @@
     }
   },
   {
+    "model": "organization.unit",
+    "fields": {
+      "organization": [
+        "org_sgid-attribute-names-technical"
+      ],
+      "unit_id": "unit.unit_id",
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "unit.name_de",
+      "name_fr": "unit.name_fr",
+      "name_en": "unit.name_en",
+      "name_it": "unit.name_it",
+      "name_rm": "unit.name_rm",
+      "vp_dataset_admin_policy_id": null,
+      "vp_dataset_contributor_policy_id": null
+    }
+  },
+  {
+    "model": "organization.contact",
+    "fields": {
+      "data_source": "user-input",
+      "external_ids": [
+        {
+          "source": "user-input",
+          "id": "contact.external_ids"
+        }
+      ],
+      "organization": [
+        "org_sgid-attribute-names-technical"
+      ],
+      "created": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T00:00:00Z",
+      "name_de": "contact.name_de",
+      "name_fr": "contact.name_fr",
+      "name_en": "contact.name_en",
+      "name_it": "contact.name_it",
+      "name_rm": "contact.name_rm",
+      "emails": [
+        "contact.emails@example.com"
+      ],
+      "phone": "contact.phone",
+      "address_administrative_area": "contact.address_administrative_area",
+      "address_delivery_point": "contact.address_delivery_point",
+      "address_postal_code": "contact.address_postal_code",
+      "address_city": "contact.address_city",
+      "address_country": "CH",
+      "url_de": "https://example.com/contact.url_de",
+      "url_fr": "https://example.com/contact.url_fr",
+      "url_en": "https://example.com/contact.url_en",
+      "url_it": "https://example.com/contact.url_it",
+      "url_rm": "https://example.com/contact.url_rm",
+      "legacy_contact": "contact.legacy_contact"
+    }
+  },
+  {
     "model": "organization.attribution",
     "fields": {
       "data_source": "user-input",
@@ -168,6 +223,32 @@
       "legacy_part_info_url_de": "https://example.com/dataset.legacy_part_info_url_de",
       "legacy_part_info_url_fr": "https://example.com/dataset.legacy_part_info_url_fr",
       "legacy_part_info_url_it": "https://example.com/dataset.legacy_part_info_url_it"
+    }
+  },
+  {
+    "model": "dataset.datasettounit",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "unit": [
+        "org_sgid-attribute-names-technical",
+        "unit.unit_id"
+      ],
+      "role": "owner"
+    }
+  },
+  {
+    "model": "dataset.datasettocontact",
+    "fields": {
+      "dataset": [
+        "dat_sgid-attribute-names-technical"
+      ],
+      "contact": [
+        "org_sgid-attribute-names-technical",
+        "contact.name_de"
+      ],
+      "role": "pointOfContact"
     }
   },
   {
