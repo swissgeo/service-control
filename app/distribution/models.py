@@ -22,7 +22,8 @@ DISTRIBUTION_SGID_REGEX = r"^dst_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class DistributionManager(ExternalIdsManagerMixin, PolymorphicManager):
-    pass
+    def get_by_natural_key(self, sgid: str) -> models.Model:
+        return self.get(sgid=sgid)
 
 
 class Distribution(ExternalIdsModelMixin, PolymorphicModel):
@@ -117,6 +118,9 @@ class Distribution(ExternalIdsModelMixin, PolymorphicModel):
 
     def __str__(self) -> str:
         return self.sgid
+
+    def natural_key(self) -> tuple:
+        return (self.sgid,)
 
     @property
     @abstractmethod

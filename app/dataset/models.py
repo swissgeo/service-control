@@ -16,7 +16,8 @@ DATASET_SGID_REGEX = r"^dat_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class DatasetManager(ExternalIdsManagerMixin, models.Manager):
-    pass
+    def get_by_natural_key(self, sgid: str) -> Dataset:
+        return self.get(sgid=sgid)
 
 
 class Dataset(ExternalIdsModelMixin, models.Model):
@@ -226,6 +227,9 @@ class Dataset(ExternalIdsModelMixin, models.Model):
 
     def __str__(self) -> str:
         return self.sgid
+
+    def natural_key(self) -> tuple:
+        return (self.sgid,)
 
     def related_datasets(
         self, role: DatasetToDataset.Role, reverse: bool = False
