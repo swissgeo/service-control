@@ -188,6 +188,9 @@ class UnitManager(models.Manager):
     def get_queryset(self) -> QuerySet[Unit]:
         return super().get_queryset().select_related("organization")
 
+    def get_by_natural_key(self, organization_sgid: str, unit_id: str) -> Unit:
+        return self.get(organization__sgid=organization_sgid, unit_id=unit_id)
+
 
 class Unit(models.Model):
     _context = "Organization Unit model"
@@ -292,10 +295,18 @@ class Unit(models.Model):
 
         return result
 
+    def natural_key(self) -> tuple:
+        return (*self.organization.natural_key(), self.unit_id)
+
+    natural_key.dependencies = ["organization.organization"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]
+
 
 class ContactManager(ExternalIdsManagerMixin, models.Manager):
     def get_queryset(self) -> QuerySet[Contact]:
         return super().get_queryset().select_related("organization")
+
+    def get_by_natural_key(self, organization_sgid: str, name_de: str | None) -> Contact:
+        return self.get(organization__sgid=organization_sgid, name_de=name_de)
 
 
 class Contact(ExternalIdsModelMixin, models.Model):
@@ -407,6 +418,14 @@ class Contact(ExternalIdsModelMixin, models.Model):
 
     def __str__(self) -> str:
         return f"{self.organization} ({self.name_en or self.name_de or self.name_fr})"
+
+    def natural_key(self) -> tuple:
+        # Note that this currently doesn't necessarily produce a unique value!
+        # Validation rules for Contacts (e.g. which fields are necessary) along
+        # with defining unique identifiers need refinement!
+        return (*self.organization.natural_key(), self.name_de)
+
+    natural_key.dependencies = ["organization.organization"]  # noqa: RUF012, RUF100  # ty:ignore[missing-attribute]
 
 
 class AttributionManager(ExternalIdsManagerMixin, models.Manager):
