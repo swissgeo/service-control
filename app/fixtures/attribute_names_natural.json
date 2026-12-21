@@ -33,6 +33,7 @@
       "organization": [
         "org_sgid-attribute-names-natural"
       ],
+      "sgid": "unt_sgid-attribute-names-natural-germa",
       "unit_id": "unit_id",
       "created": "2026-11-16T00:00:00Z",
       "updated": "2026-11-16T00:00:00Z",
@@ -232,8 +233,7 @@
         "dat_sgid-attribute-names-natural"
       ],
       "unit": [
-        "org_sgid-attribute-names-natural",
-        "unit_id"
+        "unt_sgid-attribute-names-natural-germa"
       ],
       "role": "owner"
     }

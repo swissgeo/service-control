@@ -84,8 +84,12 @@ def _attribution_id(variant: str) -> str:
     return "attribution_id" if variant == NATURAL else "attribution.attribution_id"
 
 
-def _unit_id(variant: str) -> str:
-    return "unit_id" if variant == NATURAL else "unit.unit_id"
+def _unit_sgid(variant: str) -> str:
+    return (
+        "unt_sgid-attribute-names-natural-germa"
+        if variant == NATURAL
+        else "unt_sgid-attribute-names-technical-unit"
+    )
 
 
 def _assert_self_named(obj: models.Model, variant: str) -> None:
@@ -138,7 +142,7 @@ def test_fixture_loads(stac_dataservice, variant):
     _load(variant)
 
     organization = Organization.objects.get(sgid=_sgid("org_sgid", variant))
-    unit = Unit.objects.get(organization=organization, unit_id=_unit_id(variant))
+    unit = Unit.objects.get(organization=organization, sgid=_unit_sgid(variant))
     attribution = Attribution.objects.get(attribution_id=_attribution_id(variant))
     dataset = Dataset.objects.get(sgid=_sgid("dat_sgid", variant))
     owner = DatasetToUnit.objects.get(dataset=dataset, role=DatasetToUnit.Role.OWNER)
@@ -206,7 +210,7 @@ def test_fixtures_can_be_loaded_together(stac_dataservice):
         assert dataset.attribution.attribution_id == _attribution_id(variant)
         assert dataset.attribution.organization.sgid == _sgid("org_sgid", variant)
         owner = DatasetToUnit.objects.get(dataset=dataset, role=DatasetToUnit.Role.OWNER)
-        assert owner.unit.unit_id == _unit_id(variant)
+        assert owner.unit.sgid == _unit_sgid(variant)
         assert owner.unit.organization.sgid == _sgid("org_sgid", variant)
         dataset_contact = DatasetToContact.objects.get(dataset=dataset)
         assert dataset_contact.contact.organization.sgid == _sgid("org_sgid", variant)

@@ -16,7 +16,7 @@ def test_get_human_users_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.get(
-        f"/api/v1/organizations/{organization.organization_id}/users",
+        f"/api/v1/organizations/{organization.sgid}/users",
         headers=user_headers[username],
     )
 
@@ -27,7 +27,7 @@ def test_get_human_users_unauthorized(
 @pytest.mark.parametrize("username", ["superuser", "organization_admin"])
 def test_get_human_users_returns_expected(username, user_headers, user, client):
     response = client.get(
-        f"/api/v1/organizations/{user.organization.organization_id}/users",
+        f"/api/v1/organizations/{user.organization.sgid}/users",
         headers=user_headers[username],
     )
 
@@ -48,7 +48,7 @@ def test_get_human_users_returns_expected(username, user_headers, user, client):
                 "last_name": "Norris",
                 "roles": [],
                 "unit": {
-                    "id": "ch.bafu.fauna",
+                    "sgid": "unt_bafu-fauna",
                     "name": "Fauna",
                     "name_translations": {
                         "de": "Fauna",
@@ -57,7 +57,7 @@ def test_get_human_users_returns_expected(username, user_headers, user, client):
                         "it": "Fauna",
                         "rm": "Fauna",
                     },
-                    "organization_id": "ch.bafu",
+                    "organization_sgid": "org_bafu",
                 },
             },
             {
@@ -81,10 +81,10 @@ def test_update_human_user_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.put(
-        f"/api/v1/organizations/{user.organization.organization_id}/users/{user.sub}",
+        f"/api/v1/organizations/{user.organization.sgid}/users/{user.sub}",
         content_type="application/json",
         headers=user_headers[username],
-        data={"unit_id": "some_unit_id", "roles": []},
+        data={"unit_sgid": "some_unit_id", "roles": []},
     )
 
     assert response.status_code == status_code
@@ -98,10 +98,10 @@ def test_update_human_user_updates_as_expected(
     vp_client, ssm_client, boto_client, username, user_headers, user, client
 ):
     response = client.put(
-        f"/api/v1/organizations/{user.organization.organization_id}/users/{user.sub}",
+        f"/api/v1/organizations/{user.organization.sgid}/users/{user.sub}",
         content_type="application/json",
         headers=user_headers[username],
-        data={"unit_id": None, "roles": [VPRole.ORG_ADMIN.value]},
+        data={"unit_sgid": None, "roles": [VPRole.ORG_ADMIN.value]},
     )
 
     assert response.status_code == 200
@@ -129,18 +129,17 @@ def test_update_human_user_updates_as_expected(
 def test_update_human_user_new_unit(
     vp_client, ssm_client, boto_client, username, user_headers, user, client
 ):
-    Unit.objects.create(
-        unit_id="new_unit",
+    new_unit = Unit.objects.create(
         name_de="Neue Einheit",
         name_en="New Unit",
         name_fr="Nouvelle unité",
         organization=user.organization,
     )
     response = client.put(
-        f"/api/v1/organizations/{user.organization.organization_id}/users/{user.sub}",
+        f"/api/v1/organizations/{user.organization.sgid}/users/{user.sub}",
         content_type="application/json",
         headers=user_headers[username],
-        data={"unit_id": "new_unit", "roles": [VPRole.ORG_ADMIN.value]},
+        data={"unit_sgid": new_unit.sgid, "roles": [VPRole.ORG_ADMIN.value]},
     )
 
     assert response.status_code == 200
@@ -157,14 +156,14 @@ def test_update_human_user_new_unit(
             },
         ],
         "unit": {
-            "id": "new_unit",
+            "sgid": new_unit.sgid,
             "name": "New Unit",
             "name_translations": {
                 "de": "Neue Einheit",
                 "en": "New Unit",
                 "fr": "Nouvelle unité",
             },
-            "organization_id": user.organization.organization_id,
+            "organization_sgid": user.organization.sgid,
         },
     }
 
@@ -183,7 +182,7 @@ def test_delete_human_user_unauthorized(
 ):
     vp_client.return_value.is_authorized.return_value = False
     response = client.delete(
-        f"/api/v1/organizations/{user.organization.organization_id}/users/{user.sub}",
+        f"/api/v1/organizations/{user.organization.sgid}/users/{user.sub}",
         headers=user_headers[username],
     )
 
@@ -194,7 +193,7 @@ def test_delete_human_user_unauthorized(
 @pytest.mark.parametrize("username", ["superuser", "organization_admin"])
 def test_delete_human_user_deletes_as_expected(boto_client, username, user_headers, user, client):
     response = client.delete(
-        f"/api/v1/organizations/{user.organization.organization_id}/users/{user.sub}",
+        f"/api/v1/organizations/{user.organization.sgid}/users/{user.sub}",
         headers=user_headers[username],
     )
 

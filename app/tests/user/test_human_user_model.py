@@ -109,7 +109,6 @@ def test_user_organization_change(client, vp_client, organization, unit, user):
     )
     user.organization = Organization.objects.create(
         sgid="org_other-id",
-        organization_id="other_id",
         abbreviation_de="Other",
         abbreviation_fr="Other",
         abbreviation_en="Other",
@@ -120,23 +119,22 @@ def test_user_organization_change(client, vp_client, organization, unit, user):
     user.unit = None
     user.save()
 
-    assert user.organization.organization_id == "other_id"
+    assert user.organization.sgid == "org_other-id"
     calls = client.return_value.remove_user_from_group.call_args_list
     assert len(calls) == 2
     assert calls[0].args[0] == user.cognito_username
     assert calls[1].args[0] == user.cognito_username
     groups = [c.args[1] for c in client.return_value.remove_user_from_group.call_args_list]
-    assert any(isinstance(g, UnitGroup) and g.resource_id == unit.unit_id for g in groups)
+    assert any(isinstance(g, UnitGroup) and g.resource_id == unit.sgid for g in groups)
     assert any(
-        isinstance(g, OrganizationGroup) and g.resource_id == organization.organization_id
-        for g in groups
+        isinstance(g, OrganizationGroup) and g.resource_id == organization.sgid for g in groups
     )
 
     assert client.return_value.add_user_to_group.called
     assert client.return_value.add_user_to_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.add_user_to_group.call_args[0][1]
     assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "other_id"
+    assert group_arg.resource_id == "org_other-id"
 
 
 @patch("organization.models.VPClient")
@@ -148,23 +146,23 @@ def test_user_unit_change(client, vp_client, unit, user):
         "mock-contributor-policy-id"
     )
 
-    user.unit = Unit.objects.create(
-        unit_id="other_unit_id",
+    other_unit = Unit.objects.create(
         organization=unit.organization,
         name_de="Other Unit",
         name_fr="Other Unit",
         name_en="Other Unit",
     )
+    user.unit = other_unit
     user.save()
 
-    assert user.unit.unit_id == "other_unit_id"
+    assert user.unit.sgid == other_unit.sgid
     assert client.return_value.remove_user_from_group.called
     assert client.return_value.remove_user_from_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.remove_user_from_group.call_args[0][1]
     assert isinstance(group_arg, UnitGroup)
-    assert group_arg.resource_id == unit.unit_id
+    assert group_arg.resource_id == unit.sgid
     assert client.return_value.add_user_to_group.called
     assert client.return_value.add_user_to_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.add_user_to_group.call_args[0][1]
     assert isinstance(group_arg, UnitGroup)
-    assert group_arg.resource_id == "other_unit_id"
+    assert group_arg.resource_id == other_unit.sgid

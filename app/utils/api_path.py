@@ -46,8 +46,12 @@ class Parameter(BaseModel):
         }
 
 
-Organization = Parameter(parameter_name="organization_id", vp_entity_type=VPEntityType.ORGANIZATION)
-Unit = Parameter(parameter_name="unit_id", vp_entity_type=VPEntityType.UNIT, parents=[Organization])
+Organization = Parameter(
+    parameter_name="organization_sgid", vp_entity_type=VPEntityType.ORGANIZATION
+)
+Unit = Parameter(
+    parameter_name="unit_sgid", vp_entity_type=VPEntityType.UNIT, parents=[Organization]
+)
 Machine_user = Parameter(
     parameter_name="machine_user_id",
     vp_entity_type=VPEntityType.MACHINE_USER,

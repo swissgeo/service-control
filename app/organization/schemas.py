@@ -6,7 +6,7 @@ from utils.language import get_language
 
 
 class OrganizationSchema(Schema):
-    id: str = Field(alias="organization_id")
+    sgid: str
     name: str
     name_translations: TranslationsSchema
     abbreviation: str
@@ -46,7 +46,6 @@ class OrganizationListSchema(Schema):
 
 
 class CreateOrganizationSchema(Schema):
-    id: str
     name_translations: TranslationsSchema
     abbreviation_translations: TranslationsSchema
 
@@ -57,10 +56,10 @@ class UpdateOrganizationSchema(Schema):
 
 
 class UnitSchema(Schema):
-    id: str = Field(alias="unit_id")
+    sgid: str
     name: str
     name_translations: TranslationsSchema
-    organization_id: str = Field(alias="organization.organization_id")
+    organization_sgid: str = Field(alias="organization.sgid")
 
     @staticmethod
     def resolve_name(obj: Unit, context: ResolverContext) -> str:
@@ -82,9 +81,7 @@ class UnitListSchema(Schema):
 
 
 class CreateUnitSchema(Schema):
-    id: str
     name_translations: TranslationsSchema
-    organization_id: str
 
 
 class UpdateUnitSchema(Schema):
