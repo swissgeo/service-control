@@ -6,6 +6,10 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P3D"
+
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
@@ -1957,15 +1961,15 @@ wheels = [
 
 [[package]]
 name = "types-gevent"
-version = "26.9.0.20261220"
+version = "26.9.0.20261216"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "types-greenlet" },
     { name = "types-psutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/36/62/dcfa191bb44c033995abdfafe755a7cd5278e13af7e8f4dbd33043f4400e/types_gevent-26.9.0.20261220.tar.gz", hash = "sha256:0b2774be8d2349c4b1fc575538a74325fad8974a969e7bd5a96973a71a46dc49", size = 40060, upload-time = "2026-12-20T07:18:41.12Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/58/b1f99e07984f3c969d5b7cc312173130194a976c7a06383af2fa3b0c23f9/types_gevent-26.9.0.20261216.tar.gz", hash = "sha256:d211c2c44fbce946353a5a54a8d136ee7a5ba0e561be8dac14fb86cdd0aea8c7", size = 39521, upload-time = "2026-12-16T12:58:35.177Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/2c/46b6cb3478682fab9ce78762f41112b14ffc65007bb470122497eee85d95/types_gevent-26.9.0.20261220-py3-none-any.whl", hash = "sha256:221e15471aee9e1d088f67b50f2d38d9462b927c9a5b5bbe4daf019d3add614f", size = 56413, upload-time = "2026-12-20T07:18:40.086Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/5e/7349d392e8aa7fe44cbc477bd814c16b5db1cfda0a1c438126d032887fcd/types_gevent-26.9.0.20261216-py3-none-any.whl", hash = "sha256:05bb16652aa8039e06133127fca3b6879834cb8a947ff7b4660511a68d057851", size = 55899, upload-time = "2026-12-16T12:58:34.414Z" },
 ]
 
 [[package]]
@@ -1979,11 +1983,11 @@ wheels = [
 
 [[package]]
 name = "types-gunicorn"
-version = "27.0.1.20261220"
+version = "27.0.1.20261206"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4c/f9/af2eb6a44cf79e4136fa79672ea32ec210e1994bf7e6be8dee20c3443980/types_gunicorn-27.0.1.20261220.tar.gz", hash = "sha256:53146099ec710663986481d4333b3e2b83f3fea94ceb673017db66bbce52a958", size = 37587, upload-time = "2026-12-20T07:17:05.308Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/43/61d91c813e61d9efed44f8aaa7326c0152e079c49a2f64e401f10476919c/types_gunicorn-27.0.1.20261206.tar.gz", hash = "sha256:d49a16e6251866789124e349b8eeafbf89f3a01b5c57c6a4570ec5467536a08d", size = 37524, upload-time = "2026-12-06T09:35:48.044Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/c7/e1e6243d0eb62be1a7d78deca48f131cf1958fbfcf39d893e76a184314e7/types_gunicorn-27.0.1.20261220-py3-none-any.whl", hash = "sha256:f4b9c10a489ccf11ffff90ce5b5f5c4b3ea7d85356d2544fe792107a9c534162", size = 56412, upload-time = "2026-12-20T07:17:04.211Z" },
+    { url = "https://files.pythonhosted.org/packages/de/4d/95dd8b98d3a427faea94ed7ef8e6894b4e458d8c1e5a32e5e6f26e4737f1/types_gunicorn-27.0.1.20261206-py3-none-any.whl", hash = "sha256:b08ce6692dc3d13f678934151f637b799757227c58c03a876986bed1f9dfb641", size = 56353, upload-time = "2026-12-06T09:35:47.104Z" },
 ]
 
 [[package]]
@@ -1997,11 +2001,11 @@ wheels = [
 
 [[package]]
 name = "types-pyyaml"
-version = "6.0.12.20261220"
+version = "6.0.12.20261217"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a8/15/2448ba21f33c8a1b1eef7fdc2626dee3064bf46c0d285def28b110db4b8e/types_pyyaml-6.0.12.20261220.tar.gz", hash = "sha256:3b04312cb013424b07765f8ab386cd26b5e2b7f22026afe2ea74e3992726067e", size = 19436, upload-time = "2026-12-20T07:17:30.204Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/37/1e224390143c8abdfba444586e5f393b237aea10ae2811316d02ee108b7d/types_pyyaml-6.0.12.20261217.tar.gz", hash = "sha256:34474947c7dde601b2afef65857add97b9abd5a3f22b84b57202aa5449db892f", size = 19390, upload-time = "2026-12-17T07:51:55.656Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/36/78/3c3a46c49bddee9391e86f327088e5a052f188d47f92b5e1b91a7f82ab3f/types_pyyaml-6.0.12.20261220-py3-none-any.whl", hash = "sha256:d64bf06d1c034cfbf3c9abebefdb3df3432511e21703a2225322b1d7f973feee", size = 21498, upload-time = "2026-12-20T07:17:29.359Z" },
+    { url = "https://files.pythonhosted.org/packages/94/59/bbfe6fc3205ac9bdd33ccf4814ad076e756aedd603bb9bf3454db4c32cfe/types_pyyaml-6.0.12.20261217-py3-none-any.whl", hash = "sha256:046572601c2bbc19561b8dbc9f9c1fdc3e8c560230f9b36f10c1dcc00e50731d", size = 21488, upload-time = "2026-12-17T07:51:54.898Z" },
 ]
 
 [[package]]

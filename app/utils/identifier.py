@@ -2,6 +2,7 @@ import re
 import secrets
 import string
 import unicodedata
+from urllib.parse import urlparse
 
 ALPHABET = string.ascii_lowercase + string.digits  # [a-z0-9]
 UMLAUTS = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
@@ -91,3 +92,31 @@ def thesaurus_sgid_from_geocat(thesaurus_id: str) -> str:
         return sgid
 
     return f"tsr_unknown-{nanoid(5)}"
+
+
+def concept_sgid_from_concept_id(thesaurus_sgid: str, concept_id: str) -> str:
+    """Create a concept sgid from a thesaurus sgid and the identifier."""
+    thesaurus_body = thesaurus_sgid.removeprefix("tsr_")
+    return f"cpt_{thesaurus_body}-{normalize(concept_id) or nanoid(5)}"
+
+
+def concept_sgid_from_geocat_concept_id(thesaurus_sgid: str, concept_id: str) -> str:
+    """Create a concept sgid from a thesaurus sgid and the external geocat identifier.
+
+    If the identifier is a URL, the suffix is its fragment or, failing that,
+    the last part of its path. In all other cases a random nanoid is used.
+    """
+    thesaurus_body = thesaurus_sgid.removeprefix("tsr_")
+
+    part = None
+    try:
+        url = urlparse(concept_id)
+    except ValueError:
+        url = None
+
+    if url and url.scheme and url.netloc:
+        parts = [url.fragment, url.path.rstrip("/").rsplit("/", 1)[-1]]
+        parts = [normalized for part in parts if (normalized := normalize(part))]
+        part = parts[0] if parts else None
+
+    return f"cpt_{thesaurus_body}-{part or nanoid(5)}"

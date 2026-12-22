@@ -2,6 +2,8 @@ import pytest
 
 from utils.identifier import (
     ALPHABET,
+    concept_sgid_from_concept_id,
+    concept_sgid_from_geocat_concept_id,
     dataset_sgid_from_dataset_id,
     distribution_sgid_from_dataset_sgid,
     nanoid,
@@ -91,3 +93,53 @@ def test_thesaurus_sgid_from_geocat():
     sgid = thesaurus_sgid_from_geocat("foo.bar")
     assert sgid.startswith("tsr_unknown-")
     assert len(sgid) == 17
+
+
+@pytest.mark.parametrize(
+    ("concept_id", "expected"),
+    [
+        ("national", "national"),
+        ("foo/bar", "foo-bar"),
+        # invalid, also nanoid
+        ("", None),
+    ],
+)
+def test_concept_sgid_from_concept_id(concept_id, expected):
+    sgid = concept_sgid_from_concept_id("tsr_foo", concept_id)
+    if expected:
+        assert sgid == f"cpt_foo-{expected}"
+    else:
+        assert sgid.startswith("cpt_foo-")
+        assert len(sgid) == 13
+
+
+@pytest.mark.parametrize(
+    ("concept_id", "expected"),
+    [
+        # url path
+        ("https://example.org/concepts/national", "national"),
+        # trailing slash is ignored
+        ("https://example.org/concepts/national/", "national"),
+        # fragment
+        ("https://example.org/concepts/national/#foo", "foo"),
+        # empty fragment falls back to the path
+        ("https://example.org/concepts/national#", "national"),
+        # query string is not part of the suffix
+        ("https://example.org/concepts/national?lang=de", "national"),
+        # not URLs, so nanoid
+        ("national", None),
+        ("foo/bar", None),
+        ("urn:isbn:12345", None),
+        # malformed URL, also nanid
+        ("http://[abc", None),
+        # invalid, also nanoid
+        ("", None),
+    ],
+)
+def test_concept_sgid_from_geocat_concept_id(concept_id, expected):
+    sgid = concept_sgid_from_geocat_concept_id("tsr_foo", concept_id)
+    if expected:
+        assert sgid == f"cpt_foo-{expected}"
+    else:
+        assert sgid.startswith("cpt_foo-")
+        assert len(sgid) == 13

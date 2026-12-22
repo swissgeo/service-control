@@ -31,6 +31,7 @@ from organization.models import Organization
 from thesaurus.models import ECH0166_THESAURUS_SGID, EXPORT_EXCLUDED_CONCEPT_IDS, ROOT_CONCEPT_ID
 from thesaurus.models import Concept as ConceptModel
 from thesaurus.models import Thesaurus as ThesaurusModel
+from utils.identifier import concept_sgid_from_concept_id
 
 
 def featureinfo_distribution(dataset: Dataset, dist: Distribution) -> Distribution | None:
@@ -202,7 +203,7 @@ class OARDataset(OARRecord):
                 preferred_distribution.sgid if preferred_distribution else None
             ),
             "concepts": [
-                concept.concept_id
+                concept.sgid
                 for concept in ds.concepts.filter(thesaurus__sgid=ECH0166_THESAURUS_SGID)
             ],
             "title": getattr(ds, f"title_{lang}", None) or ds.title_en or ds.title_de,
@@ -760,19 +761,23 @@ class OARThesaurus(OARRecord):
 
 
 class Concept(BaseModel):
-    concept_id: str
+    id: str
     label: str
     children: list[Concept]
 
     @classmethod
     def from_concept(cls, concept: ConceptModel, lang: str) -> Concept:
+        exclude = [
+            concept_sgid_from_concept_id(concept.thesaurus.sgid, concept_id)
+            for concept_id in EXPORT_EXCLUDED_CONCEPT_IDS
+        ]
         return cls(
-            concept_id=concept.concept_id,
+            id=concept.sgid,
             label=getattr(concept, f"label_{lang}"),
             children=[
                 cls.from_concept(child, lang)
                 for child in concept.children.exclude(  # ty: ignore[missing-attribute]
-                    concept_id__in=EXPORT_EXCLUDED_CONCEPT_IDS
+                    sgid__in=exclude
                 )
             ],
         )
@@ -784,10 +789,14 @@ class Thesaurus(BaseModel):
 
     @classmethod
     def from_thesaurus(cls, thesaurus: ThesaurusModel, lang: str) -> Thesaurus:
+        exclude = [
+            concept_sgid_from_concept_id(thesaurus.sgid, concept_id)
+            for concept_id in EXPORT_EXCLUDED_CONCEPT_IDS
+        ]
         roots = ConceptModel.objects.filter(
             thesaurus=thesaurus,
-            parent__concept_id=ROOT_CONCEPT_ID,
-        ).exclude(concept_id__in=EXPORT_EXCLUDED_CONCEPT_IDS)
+            parent__sgid=concept_sgid_from_concept_id(thesaurus.sgid, ROOT_CONCEPT_ID),
+        ).exclude(sgid__in=exclude)
         return cls(
             id=thesaurus.sgid,
             concepts=[Concept.from_concept(c, lang) for c in roots],

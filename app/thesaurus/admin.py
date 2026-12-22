@@ -23,19 +23,25 @@ class ConceptAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
     """Admin View for Concept"""
 
     list_display = (
-        "concept_id",
+        "sgid",
         "label_en",
         "thesaurus",
         "parent__label_en",
     )
     list_filter = ("thesaurus",)
     readonly_fields = ("created_at", "updated_at")
-    search_fields = ("concept_id", "label_en", "label_de")
+    search_fields = ("sgid", "label_en", "label_de")
     save_on_top = True
     fieldsets = (
         (
             "Identification",
-            {"fields": (("thesaurus", "concept_id"), ("parent", "order"))},
+            {
+                "fields": (
+                    ("thesaurus", "sgid"),
+                    ("data_source", "external_ids"),
+                    ("parent", "order"),
+                )
+            },
         ),
         ("Labels", {"fields": ("label_de", "label_fr", "label_en", "label_it", "label_rm")}),
         ("Metadata", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
