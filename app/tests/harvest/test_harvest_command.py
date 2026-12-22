@@ -141,7 +141,6 @@ def test_command_creates_organizations(client, dynamodb, db):
         }
     ]
     assert org_out.sgid == "org_bafu"
-    assert org_out.organization_id == "ch.bafu"
     assert org_out.name_de == "Bundesamt für Umwelt"
     assert org_out.name_fr == "Office fédéral de l'environnement"
     assert org_out.name_en == "Federal Office for the Environment"
@@ -238,7 +237,6 @@ def test_command_federal_geopolitical_entity_not_existing(client, dynamodb, db):
 def test_command_updates_organizations(client, dynamodb, db):
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -250,7 +248,9 @@ def test_command_updates_organizations(client, dynamodb, db):
         abbreviation_it="x",
         abbreviation_rm="x",
         data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
-        external_ids=[],
+        external_ids=[
+            {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "ch.bafu"}
+        ],
     )
     org.save()
     org.attribution_set.create(
@@ -331,7 +331,6 @@ def test_command_updates_organizations(client, dynamodb, db):
 
     org_out = Organization.objects.get()
     assert org_out
-    assert org_out.organization_id == "ch.bafu"
     assert org_out.name_de == "Bundesamt für Umwelt"
     assert org_out.name_fr == "Office fédéral de l'environnement"
     assert org_out.name_en == "Federal Office for the Environment"
@@ -372,7 +371,6 @@ def test_command_updates_organizations(client, dynamodb, db):
 def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
     org_1 = Organization(
         sgid="org_bafu1",
-        organization_id="ch.bafu1",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -411,7 +409,6 @@ def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
 
     org_2 = Organization(
         sgid="org_bafu2",
-        organization_id="ch.bafu2",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -466,7 +463,7 @@ def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
     )
 
     OrganizationMapping(
-        provider_id_prefix="ch.bafu", organization_id="ch.bafu1", update=True
+        provider_id_prefix="ch.bafu", organization_sgid="org_bafu1", update=True
     ).save()
 
     dynamodb.get_paginator().paginate.return_value = [{"Items": [org_in.as_dynamodb_item()]}]
@@ -479,7 +476,6 @@ def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
     assert "Obsolete organizations found: org_bafu2" in out
 
     org_1.refresh_from_db()
-    assert org_1.organization_id == "ch.bafu1"
     assert org_1.name_de == "Bundesamt für Umwelt"
     assert org_1.name_fr == "Office fédéral de l'environnement"
     assert org_1.name_en == "Federal Office for the Environment"
@@ -521,7 +517,6 @@ def test_command_uses_one_to_one_organization_mapping(client, dynamodb, db):
 def test_command_uses_one_to_many_organization_mapping(client, dynamodb, db):
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -609,10 +604,10 @@ def test_command_uses_one_to_many_organization_mapping(client, dynamodb, db):
     )
 
     OrganizationMapping(
-        provider_id_prefix="ch.bafu1", organization_id="ch.bafu", update=False
+        provider_id_prefix="ch.bafu1", organization_sgid="org_bafu", update=False
     ).save()
     OrganizationMapping(
-        provider_id_prefix="ch.bafu2", organization_id="ch.bafu", update=True
+        provider_id_prefix="ch.bafu2", organization_sgid="org_bafu", update=True
     ).save()
 
     dynamodb.get_paginator().paginate.return_value = [
@@ -627,7 +622,6 @@ def test_command_uses_one_to_many_organization_mapping(client, dynamodb, db):
     assert "Mapping found for provider_id ch.bafu2 : org_bafu" in out
 
     org.refresh_from_db()
-    assert org.organization_id == "ch.bafu"
     assert org.name_de == "Bundesamt für Umwelt"
     assert org.name_fr == "Office fédéral de l'environnement"
     assert org.name_en == "Federal Office for the Environment"
@@ -668,7 +662,6 @@ def test_command_uses_one_to_many_organization_mapping(client, dynamodb, db):
 def test_command_cleans_organizations(client, dynamodb, db):
     Organization(
         sgid="org_unused",
-        organization_id="ch.unused",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -686,7 +679,6 @@ def test_command_cleans_organizations(client, dynamodb, db):
     ).save()
     Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -704,7 +696,6 @@ def test_command_cleans_organizations(client, dynamodb, db):
     ).save()
     Organization(
         sgid="org_bafu-copy",
-        organization_id="ch.bafu-copy",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -716,9 +707,7 @@ def test_command_cleans_organizations(client, dynamodb, db):
         abbreviation_it="x",
         abbreviation_rm="x",
         data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
-        external_ids=[
-            {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "ch.bafu"}
-        ],
+        external_ids=[],
     ).save()
 
     org_in = OrganizationImport(
@@ -758,14 +747,13 @@ def test_command_cleans_organizations(client, dynamodb, db):
     assert "Removing obsolete organization org_unused" in out
 
     assert Organization.objects.count() == 1
-    assert Organization.objects.filter(organization_id="ch.bafu").first()
+    assert Organization.objects.filter(sgid="org_bafu").first()
 
 
 @patch("organization.models.Client")
 def test_command_cleans_attributions(client, dynamodb, db):
     organization = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -1346,7 +1334,6 @@ def test_command_cleans_datasets(dynamodb, db):
 def test_command_matches_existing_dataset_provider(client, dynamodb, db):
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -1357,10 +1344,13 @@ def test_command_matches_existing_dataset_provider(client, dynamodb, db):
         abbreviation_en="FOEN",
         abbreviation_it="UFAM",
         abbreviation_rm="UFAM",
+        external_ids=[
+            {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "ch.bafu"}
+        ],
     )
     org.save()
 
-    unit = Unit(organization=org, unit_id="ch.bafu.unit", name_de="x", name_fr="x", name_en="x")
+    unit = Unit(organization=org, sgid="unt_bafu-unit", name_de="x", name_fr="x", name_en="x")
     unit.save()
 
     ds = Dataset(
@@ -1417,11 +1407,11 @@ def test_command_matches_existing_dataset_provider(client, dynamodb, db):
     assert ds.data_source == Dataset.DataSource.BOD_DATASET
     assert ds.external_ids == [{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}]
     assert {
-        ds_unit.role: (ds_unit.unit.organization.organization_id, ds_unit.unit.unit_id)
+        ds_unit.role: (ds_unit.unit.organization.sgid, ds_unit.unit.sgid)
         for ds_unit in ds.dataset_units.all()
     } == {
-        "maintainer": ("ch.bafu", "ch.bafu.unit"),
-        DatasetToUnit.Role.OWNER: ("ch.bafu", Unit.DEFAULT_UNIT_ID),
+        "maintainer": ("org_bafu", "unt_bafu-unit"),
+        DatasetToUnit.Role.OWNER: ("org_bafu", "unt_bafu-default"),
     }
 
 
@@ -1429,7 +1419,6 @@ def test_command_matches_existing_dataset_provider(client, dynamodb, db):
 def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -1443,7 +1432,7 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
     )
     org.save()
 
-    unit = Unit(organization=org, unit_id="ch.bafu.unit", name_de="x", name_fr="x", name_en="x")
+    unit = Unit(organization=org, sgid="unt_bafu-unit", name_de="x", name_fr="x", name_en="x")
     unit.save()
 
     ds = Dataset(
@@ -1466,8 +1455,8 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
 
     DatasetToUnitMapping(
         prefix="ch.bafu",
-        organization_id="ch.bafu",
-        unit_id="ch.bafu.unit",
+        organization_sgid="org_bafu",
+        unit_sgid="unt_bafu-unit",
         role=DatasetToUnit.Role.OWNER,
     ).save()
 
@@ -1504,9 +1493,9 @@ def test_command_uses_dataset_unit_mapping(client, dynamodb, db):
     assert ds.data_source == Dataset.DataSource.BOD_DATASET
     assert ds.external_ids == [{"source": Dataset.DataSource.BOD_DATASET, "id": "ch.bafu.moose"}]
     assert {
-        ds_unit.role: (ds_unit.unit.organization.organization_id, ds_unit.unit.unit_id)
+        ds_unit.role: (ds_unit.unit.organization.sgid, ds_unit.unit.sgid)
         for ds_unit in ds.dataset_units.all()
-    } == {DatasetToUnit.Role.OWNER: ("ch.bafu", "ch.bafu.unit")}
+    } == {DatasetToUnit.Role.OWNER: ("org_bafu", "unt_bafu-unit")}
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2199,7 +2188,6 @@ def test_command_creates_and_updates_contact(client, dynamodb, db):
 
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -2401,7 +2389,6 @@ def test_command_uses_contact_mapping(client, dynamodb, db):
 
     org = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -2420,7 +2407,7 @@ def test_command_uses_contact_mapping(client, dynamodb, db):
     DatasetToContactMapping(
         prefix="ch.bafu.moo",
         role=DatasetToContact.Role.POINT_OF_CONTACT,
-        organization_id="ch.bafu",
+        organization_sgid="org_bafu",
         contact_name_en="contact",
     ).save()
 
