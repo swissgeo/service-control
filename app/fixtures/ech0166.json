@@ -2,7 +2,8 @@
   {
     "model": "thesaurus.thesaurus",
     "fields": {
-      "thesaurus_id": "ech0166",
+      "sgid": "tsr_ech0166",
+      "data_source": "fixture",
       "created_at": "2026-09-09T01:00:00.000Z",
       "updated_at": "2026-09-09T01:00:00.000Z"
     }
@@ -10,7 +11,7 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
+      "thesaurus": ["tsr_ech0166"],
       "parent": null,
       "concept_id": "root",
       "label_de": "root",
@@ -25,8 +26,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "root"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "root"],
       "concept_id": "baseInformationAndPlanning",
       "label_de": "Grundlagen und Planung",
       "label_fr": "Données de base et planification",
@@ -41,8 +42,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "baseInformationAndPlanning"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "baseInformationAndPlanning"],
       "concept_id": "imageryBaseMapsEarthCover",
       "label_de": "Grundlagen, Bilddaten",
       "label_fr": "Références, images",
@@ -57,8 +58,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "imageryBaseMapsEarthCover"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "imageryBaseMapsEarthCover"],
       "concept_id": "imageryBaseMapsEarthCover_BaseMaps",
       "label_de": "Basiskarten",
       "label_fr": "Cartes de référence",
@@ -73,8 +74,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "imageryBaseMapsEarthCover"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "imageryBaseMapsEarthCover"],
       "concept_id": "imageryBaseMapsEarthCover_EarthCover",
       "label_de": "Bodenbedeckung, -nutzung",
       "label_fr": "Couverture/utilisation sol",
@@ -89,8 +90,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "imageryBaseMapsEarthCover"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "imageryBaseMapsEarthCover"],
       "concept_id": "imageryBaseMapsEarthCover_Imagery",
       "label_de": "Luft-, Satellitenbilder",
       "label_fr": "Images",
@@ -105,8 +106,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "baseInformationAndPlanning"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "baseInformationAndPlanning"],
       "concept_id": "location",
       "label_de": "Ortsangaben",
       "label_fr": "Localisation",
@@ -121,8 +122,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "baseInformationAndPlanning"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "baseInformationAndPlanning"],
       "concept_id": "elevation",
       "label_de": "Höhen",
       "label_fr": "Altimétrie",
@@ -137,8 +138,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "baseInformationAndPlanning"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "baseInformationAndPlanning"],
       "concept_id": "boundaries",
       "label_de": "Grenzen",
       "label_fr": "Limites",
@@ -153,8 +154,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "baseInformationAndPlanning"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "baseInformationAndPlanning"],
       "concept_id": "planningCadastre",
       "label_de": "Raumplanung, Kataster",
       "label_fr": "Dévelop. territorial, cadastre",
@@ -169,8 +170,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "planningCadastre"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "planningCadastre"],
       "concept_id": "planningCadastre_Planning",
       "label_de": "Raumplanung",
       "label_fr": "Développement territorial",
@@ -185,8 +186,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "planningCadastre"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "planningCadastre"],
       "concept_id": "planningCadastre_Cadastre",
       "label_de": "Grundstückskataster",
       "label_fr": "Cadastre foncier",
@@ -201,8 +202,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "root"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "root"],
       "concept_id": "natureAndEnvironment",
       "label_de": "Natur und Umwelt",
       "label_fr": "Nature et environnement",
@@ -217,8 +218,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "geoscientificInformation",
       "label_de": "Geowissenschaften, Risiken",
       "label_fr": "Géosciences, dangers naturels",
@@ -233,8 +234,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "geoscientificInformation"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "geoscientificInformation"],
       "concept_id": "geoscientificInformation_Geology",
       "label_de": "Geologie",
       "label_fr": "Géologie",
@@ -249,8 +250,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "geoscientificInformation"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "geoscientificInformation"],
       "concept_id": "geoscientificInformation_Soils",
       "label_de": "Boden",
       "label_fr": "Sols",
@@ -265,8 +266,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "geoscientificInformation"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "geoscientificInformation"],
       "concept_id": "geoscientificInformation_NaturalHazards",
       "label_de": "Naturbedingte Risiken",
       "label_fr": "Dangers naturels",
@@ -281,8 +282,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "biota",
       "label_de": "Wald, Flora, Fauna",
       "label_fr": "Forêt, flore, faune",
@@ -297,8 +298,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "oceans",
       "label_de": "Meere",
       "label_fr": "Océans",
@@ -313,8 +314,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "inlandWaters",
       "label_de": "Gewässer",
       "label_fr": "Hydrographie",
@@ -329,8 +330,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "climatologyMeteorologyAtmosphere",
       "label_de": "Atmosphäre, Luft, Klima",
       "label_fr": "Atmosphère, climatologie",
@@ -345,8 +346,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "natureAndEnvironment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "natureAndEnvironment"],
       "concept_id": "environment",
       "label_de": "Umwelt-, Naturschutz",
       "label_fr": "Environnement, nature",
@@ -361,8 +362,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "environment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "environment"],
       "concept_id": "environment_EnvironmentalProtection",
       "label_de": "Umweltschutz, Lärm",
       "label_fr": "Protection de l'environnement",
@@ -377,8 +378,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "environment"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "environment"],
       "concept_id": "environment_NatureProtection",
       "label_de": "Natur- und Landschaftsschutz",
       "label_fr": "Protection de la nature",
@@ -393,8 +394,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "root"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "root"],
       "concept_id": "populationAndEconomy",
       "label_de": "Bevölkerung und Wirtschaft",
       "label_fr": "Population et économie",
@@ -409,8 +410,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "society",
       "label_de": "Gesellschaft, Kultur",
       "label_fr": "Société, culture",
@@ -425,8 +426,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "health",
       "label_de": "Gesundheit",
       "label_fr": "Santé",
@@ -441,8 +442,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "structure",
       "label_de": "Gebäude, Anlagen",
       "label_fr": "Edifices, infrastructures",
@@ -457,8 +458,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "transportation",
       "label_de": "Verkehr",
       "label_fr": "Transport",
@@ -473,8 +474,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "utilitiesCommunication",
       "label_de": "Ver-, Entsorgung",
       "label_fr": "Approvisionnement, élimination",
@@ -489,8 +490,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "utilitiesCommunication"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "utilitiesCommunication"],
       "concept_id": "utilitiesCommunication_Energy",
       "label_de": "Energie",
       "label_fr": "Energie",
@@ -505,8 +506,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "utilitiesCommunication"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "utilitiesCommunication"],
       "concept_id": "utilitiesCommunication_Utilities",
       "label_de": "Wasser- und Abfallsysteme",
       "label_fr": "Systèmes eaux et déchets",
@@ -521,8 +522,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "utilitiesCommunication"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "utilitiesCommunication"],
       "concept_id": "utilitiesCommunication_Communication",
       "label_de": "Kommunikation",
       "label_fr": "Communication",
@@ -537,8 +538,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "intelligenceMilitary",
       "label_de": "Militär, Sicherheit",
       "label_fr": "Armée, sécurité",
@@ -553,8 +554,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "farming",
       "label_de": "Landwirtschaft",
       "label_fr": "Agriculture",
@@ -569,8 +570,8 @@
   {
     "model": "thesaurus.concept",
     "fields": {
-      "thesaurus": ["ech0166"],
-      "parent": ["ech0166", "populationAndEconomy"],
+      "thesaurus": ["tsr_ech0166"],
+      "parent": ["tsr_ech0166", "populationAndEconomy"],
       "concept_id": "economy",
       "label_de": "Wirtschaftliche Aktivitäten",
       "label_fr": "Activités économiques",

@@ -28,7 +28,7 @@ from distribution.models import (
     ExternalWMTSDistribution,
 )
 from organization.models import Organization
-from thesaurus.models import ECH0166_THESAURUS_ID, EXPORT_EXCLUDED_CONCEPT_IDS, ROOT_CONCEPT_ID
+from thesaurus.models import ECH0166_THESAURUS_SGID, EXPORT_EXCLUDED_CONCEPT_IDS, ROOT_CONCEPT_ID
 from thesaurus.models import Concept as ConceptModel
 from thesaurus.models import Thesaurus as ThesaurusModel
 
@@ -203,7 +203,7 @@ class OARDataset(OARRecord):
             ),
             "concepts": [
                 concept.concept_id
-                for concept in ds.concepts.filter(thesaurus__thesaurus_id=ECH0166_THESAURUS_ID)
+                for concept in ds.concepts.filter(thesaurus__sgid=ECH0166_THESAURUS_SGID)
             ],
             "title": getattr(ds, f"title_{lang}", None) or ds.title_en or ds.title_de,
             "shortTitle": getattr(ds, f"title_short_{lang}", None)
@@ -735,7 +735,7 @@ class OARThesaurus(OARRecord):
     def from_thesaurus(cls, thesaurus: ThesaurusModel, lang: str) -> OARThesaurus:
 
         # Instantiate record with common properties
-        record = OARThesaurus(id=thesaurus.thesaurus_id)
+        record = OARThesaurus(id=thesaurus.sgid)
 
         record.properties["type"] = "Thesaurus"
         record.links.extend(
@@ -744,14 +744,14 @@ class OARThesaurus(OARRecord):
                     rel="about",
                     title="Thesaurus (custom JSON format)",
                     typ="application/json",
-                    href=f"{settings.THESAURI_PATH_PREFIX}/{thesaurus.thesaurus_id}.{lang}.json",
+                    href=f"{settings.THESAURI_PATH_PREFIX}/{thesaurus.sgid}.{lang}.json",
                     hreflang=lang,
                 ),
                 UnvalidatedLink(
                     rel="about",
                     title="Thesaurus (SKOS JSON-LD)",
                     typ="application/ld+json",
-                    href=f"{settings.THESAURI_PATH_PREFIX}/{thesaurus.thesaurus_id}.json",
+                    href=f"{settings.THESAURI_PATH_PREFIX}/{thesaurus.sgid}.json",
                 ),
             ]
         )
@@ -779,7 +779,7 @@ class Concept(BaseModel):
 
 
 class Thesaurus(BaseModel):
-    thesaurus_id: str
+    id: str
     concepts: list[Concept]
 
     @classmethod
@@ -789,6 +789,6 @@ class Thesaurus(BaseModel):
             parent__concept_id=ROOT_CONCEPT_ID,
         ).exclude(concept_id__in=EXPORT_EXCLUDED_CONCEPT_IDS)
         return cls(
-            thesaurus_id=thesaurus.thesaurus_id,
+            id=thesaurus.sgid,
             concepts=[Concept.from_concept(c, lang) for c in roots],
         )

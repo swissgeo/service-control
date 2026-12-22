@@ -90,18 +90,16 @@ def thesaurus_to_skos_jsonld(thesaurus: Thesaurus) -> str:
     graph.bind("dcterms", DCTERMS)
     graph.bind("schema", SCHEMA)
 
-    scheme_uri = URIRef(f"https://swissgeo.ch/thesaurus/{thesaurus.thesaurus_id}")
+    scheme_uri = URIRef(f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}")
     graph.add((scheme_uri, RDF.type, SKOS.ConceptScheme))
-    graph.add((scheme_uri, DCTERMS.identifier, Literal(thesaurus.thesaurus_id)))
+    graph.add((scheme_uri, DCTERMS.identifier, Literal(thesaurus.sgid)))
 
     concepts = thesaurus.concept_set.select_related("parent").exclude(  # ty: ignore[missing-attribute]
         concept_id__in={ROOT_CONCEPT_ID, *EXPORT_EXCLUDED_CONCEPT_IDS}
     )
 
     for concept in concepts:
-        uri = URIRef(
-            f"https://swissgeo.ch/thesaurus/{thesaurus.thesaurus_id}/concept/{concept.concept_id}"
-        )
+        uri = URIRef(f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.concept_id}")
         graph.add((uri, RDF.type, SKOS.Concept))
         graph.add((uri, DCTERMS.identifier, Literal(concept.concept_id)))
         graph.add((uri, SKOS.inScheme, scheme_uri))
@@ -120,7 +118,7 @@ def thesaurus_to_skos_jsonld(thesaurus: Thesaurus) -> str:
             graph.add((uri, SKOS.topConceptOf, scheme_uri))
         else:
             parent_uri = URIRef(
-                f"https://swissgeo.ch/thesaurus/{thesaurus.thesaurus_id}/concept/{concept.parent.concept_id}"
+                f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.parent.concept_id}"
             )
             graph.add((uri, SKOS.broader, parent_uri))
             graph.add((parent_uri, SKOS.narrower, uri))

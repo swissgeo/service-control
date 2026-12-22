@@ -38,12 +38,13 @@ from harvest.models import (
 from legal.models import GeopoliticalEntity
 from organization.models import Attribution, Contact, Organization, Unit
 from schemas import SUPPORTED_LANGS
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept, Thesaurus
 from utils.command import CustomBaseCommand
 from utils.identifier import (
     dataset_sgid_from_dataset_id,
     distribution_sgid_from_dataset_sgid,
     organization_sgid_from_abbreviation,
+    thesaurus_sgid_from_geocat,
 )
 
 if TYPE_CHECKING:
@@ -1142,7 +1143,14 @@ class Command(CustomBaseCommand):
                     continue
 
                 thesaurus, created = Thesaurus.objects.get_or_create(
-                    thesaurus_id=keyword.thesaurus_id
+                    external_ids__contains=[{"id": keyword.thesaurus_id}],
+                    defaults={
+                        "sgid": thesaurus_sgid_from_geocat(keyword.thesaurus_id),
+                        "data_source": Thesaurus.DataSource.GEOCAT,
+                        "external_ids": [
+                            {"source": Thesaurus.DataSource.GEOCAT, "id": keyword.thesaurus_id}
+                        ],
+                    },
                 )
                 if created:
                     self.print(f"Added thesaurus {thesaurus}")
@@ -1165,7 +1173,7 @@ class Command(CustomBaseCommand):
 
             # Replace dataset concepts, but keep the eCH-0166 concepts (harvested somewhere else)
             concepts = concepts | set(
-                dataset.concepts.filter(thesaurus__thesaurus_id=ECH0166_THESAURUS_ID).all()
+                dataset.concepts.filter(thesaurus__sgid=ECH0166_THESAURUS_SGID).all()
             )
             if set(dataset.concepts.all()) != concepts:
                 dataset.concepts.set(concepts)

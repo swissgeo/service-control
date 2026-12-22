@@ -9,11 +9,11 @@ from .models import Concept, Thesaurus
 class ThesaurusAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
     """Admin View for Thesaurus"""
 
-    list_display = ("thesaurus_id",)
+    list_display = ("sgid",)
     readonly_fields = ("created_at", "updated_at")
-    search_fields = ("thesaurus_id",)
+    search_fields = ("sgid", "external_ids")
     fieldsets = (
-        ("Identification", {"fields": ("thesaurus_id",)}),
+        ("Identification", {"fields": ("sgid", ("data_source", "external_ids"))}),
         ("Metadata", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
     )
 

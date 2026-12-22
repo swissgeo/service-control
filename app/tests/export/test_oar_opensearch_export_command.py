@@ -41,13 +41,13 @@ from export.management.commands.oar_opensearch_export import (
     load_index_definition,
 )
 from organization.models import Organization
-from thesaurus.models import ECH0166_THESAURUS_ID, Concept, Thesaurus
+from thesaurus.models import ECH0166_THESAURUS_SGID, Concept, Thesaurus
 
 MODULE = "export.management.commands.oar_opensearch_export"
 
 
 def _make_thesaurus() -> Thesaurus:
-    thesaurus = Thesaurus(thesaurus_id=ECH0166_THESAURUS_ID)
+    thesaurus = Thesaurus(sgid=ECH0166_THESAURUS_SGID)
     thesaurus.save()
     return thesaurus
 
@@ -1190,19 +1190,19 @@ def test_dump_thesaurus_document(db, tmp_path):
 
     call_command("oar_opensearch_export", types=["thesauri"], dump=str(tmp_path), verbosity=0)
 
-    assert _read_dump(tmp_path, "swissgeo-thesauri", "ech0166") == {
+    assert _read_dump(tmp_path, "swissgeo-thesauri", "tsr_ech0166") == {
         "de": {
-            "id": "ech0166",
+            "id": "tsr_ech0166",
             "links": [
                 {
-                    "href": "/api/thesauri/ech0166.de.json",
+                    "href": "/api/thesauri/tsr_ech0166.de.json",
                     "rel": "about",
                     "title": "Thesaurus (custom JSON format)",
                     "type": "application/json",
                     "hreflang": "de",
                 },
                 {
-                    "href": "/api/thesauri/ech0166.json",
+                    "href": "/api/thesauri/tsr_ech0166.json",
                     "rel": "about",
                     "title": "Thesaurus (SKOS JSON-LD)",
                     "type": "application/ld+json",
@@ -1213,17 +1213,17 @@ def test_dump_thesaurus_document(db, tmp_path):
             "properties": {"type": "Thesaurus"},
         },
         "fr": {
-            "id": "ech0166",
+            "id": "tsr_ech0166",
             "links": [
                 {
-                    "href": "/api/thesauri/ech0166.fr.json",
+                    "href": "/api/thesauri/tsr_ech0166.fr.json",
                     "rel": "about",
                     "title": "Thesaurus (custom JSON format)",
                     "type": "application/json",
                     "hreflang": "fr",
                 },
                 {
-                    "href": "/api/thesauri/ech0166.json",
+                    "href": "/api/thesauri/tsr_ech0166.json",
                     "rel": "about",
                     "title": "Thesaurus (SKOS JSON-LD)",
                     "type": "application/ld+json",
@@ -1234,17 +1234,17 @@ def test_dump_thesaurus_document(db, tmp_path):
             "properties": {"type": "Thesaurus"},
         },
         "it": {
-            "id": "ech0166",
+            "id": "tsr_ech0166",
             "links": [
                 {
-                    "href": "/api/thesauri/ech0166.it.json",
+                    "href": "/api/thesauri/tsr_ech0166.it.json",
                     "rel": "about",
                     "title": "Thesaurus (custom JSON format)",
                     "type": "application/json",
                     "hreflang": "it",
                 },
                 {
-                    "href": "/api/thesauri/ech0166.json",
+                    "href": "/api/thesauri/tsr_ech0166.json",
                     "rel": "about",
                     "title": "Thesaurus (SKOS JSON-LD)",
                     "type": "application/ld+json",
@@ -1255,17 +1255,17 @@ def test_dump_thesaurus_document(db, tmp_path):
             "properties": {"type": "Thesaurus"},
         },
         "rm": {
-            "id": "ech0166",
+            "id": "tsr_ech0166",
             "links": [
                 {
-                    "href": "/api/thesauri/ech0166.rm.json",
+                    "href": "/api/thesauri/tsr_ech0166.rm.json",
                     "rel": "about",
                     "title": "Thesaurus (custom JSON format)",
                     "type": "application/json",
                     "hreflang": "rm",
                 },
                 {
-                    "href": "/api/thesauri/ech0166.json",
+                    "href": "/api/thesauri/tsr_ech0166.json",
                     "rel": "about",
                     "title": "Thesaurus (SKOS JSON-LD)",
                     "type": "application/ld+json",
@@ -1276,17 +1276,17 @@ def test_dump_thesaurus_document(db, tmp_path):
             "properties": {"type": "Thesaurus"},
         },
         "en": {
-            "id": "ech0166",
+            "id": "tsr_ech0166",
             "links": [
                 {
-                    "href": "/api/thesauri/ech0166.en.json",
+                    "href": "/api/thesauri/tsr_ech0166.en.json",
                     "rel": "about",
                     "title": "Thesaurus (custom JSON format)",
                     "type": "application/json",
                     "hreflang": "en",
                 },
                 {
-                    "href": "/api/thesauri/ech0166.json",
+                    "href": "/api/thesauri/tsr_ech0166.json",
                     "rel": "about",
                     "title": "Thesaurus (SKOS JSON-LD)",
                     "type": "application/ld+json",
@@ -1296,19 +1296,19 @@ def test_dump_thesaurus_document(db, tmp_path):
             "type": "Feature",
             "properties": {"type": "Thesaurus"},
         },
-        "id": "ech0166",
+        "id": "tsr_ech0166",
         "type": "Feature",
     }
 
 
 def test_dump_thesaurus_skips_non_ech(db, tmp_path):
     thesaurus = _make_thesaurus()
-    thesaurus.thesaurus_id = "foo"
+    thesaurus.sgid = "tsr_foo"
     thesaurus.save()
 
     call_command("oar_opensearch_export", types=["thesauri"], dump=str(tmp_path), verbosity=0)
 
-    assert not (tmp_path / "swissgeo-thesauri" / "foo").exists()
+    assert not (tmp_path / "swissgeo-thesauri" / "tsr_foo").exists()
 
 
 @patch(f"{MODULE}.helpers.bulk", return_value=(0, []))
@@ -1369,7 +1369,7 @@ def test_export_creates_generation_indices_and_bulk_indexes(cognito, get_client,
     assert [a["_id"] for a in indexed["swissgeo-catalog"]] == ["dat_moose"]
     # Distributions are indexed individually, keyed by distribution id.
     assert [a["_id"] for a in indexed["swissgeo-distributions"]] == ["dst_moose-123"]
-    assert [a["_id"] for a in indexed["swissgeo-thesauri"]] == ["ech0166"]
+    assert [a["_id"] for a in indexed["swissgeo-thesauri"]] == ["tsr_ech0166"]
 
 
 @patch(f"{MODULE}.helpers.bulk", return_value=(0, []))

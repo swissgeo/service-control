@@ -5,6 +5,14 @@ import unicodedata
 
 ALPHABET = string.ascii_lowercase + string.digits  # [a-z0-9]
 UMLAUTS = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
+THESAURUS_SGIDS = {
+    "geonetwork.thesaurus.external.theme.gemet": "tsr_gemet",
+    "geonetwork.thesaurus.external.theme.gemet-theme": "tsr_gemet-theme",
+    "geonetwork.thesaurus.external.theme.httpinspireeceuropaeumetadatacodelistSpatialDataServiceType-SpatialDataServiceType": "tsr_inspire-service-type",  # noqa:E501
+    "geonetwork.thesaurus.external.theme.httpinspireeceuropaeumetadatacodelistSpatialScope-SpatialScope": "tsr_inspire-spatial-scope",  # noqa:E501
+    "geonetwork.thesaurus.external.theme.httpinspireeceuropaeutheme-theme": "tsr_inspire-theme",
+    "geonetwork.thesaurus.local.theme.geocat.ch": "tsr_geocat",
+}
 
 
 def nanoid(size: int) -> str:
@@ -65,3 +73,21 @@ def default_unit_sgid_from_organization_sgid(organization_sgid: str) -> str:
     """Create the default unit sgid from an organization sgid."""
     organization_body = organization_sgid.removeprefix("org_")
     return f"unt_{organization_body}-default"
+
+
+def thesaurus_sgid_from_geocat(thesaurus_id: str) -> str:
+    """Create a thesaurus sgid from a geocat.ch thesaurus identifier.
+
+    The identifiers in geocat.ch's eCH-0271 export (e.g. geonetwork.thesaurus.external.theme.gemet)
+    seem to be internal GeoNetwork keys referring to local copies of thesauri. Neither the export
+    nor these copies reliably expose something usable for constructing an identifier (like the
+    concept scheme URI, e.g. http://www.eionet.europa.eu/gemet/gemetThesaurus) originating from the
+    original publisher, so the SGID is taken from a manually maintained lookup table.
+
+    Falls back to constructing a random sgid if the given `thesaurus_id` is unknown.
+    """
+
+    if sgid := THESAURUS_SGIDS.get(thesaurus_id):
+        return sgid
+
+    return f"tsr_unknown-{nanoid(5)}"
