@@ -235,7 +235,7 @@ class DatasetToUnitMapping(models.Model):
     )
     organization_sgid = models.CharField(
         _(_context, "Organization SGID"),
-        max_length=100,
+        max_length=128,
         help_text=_(_context, "The SGID of the organization in this database"),
     )
     unit_sgid = models.CharField(

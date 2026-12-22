@@ -8,6 +8,7 @@ from boto3 import Session
 from django.apps import apps
 from django.conf import settings
 from django.core.management.base import CommandParser
+from django.db import transaction
 from django.db.models import Q
 
 from dataservice.models import GeoadminFeaturesDataservice, WMSDataservice, WMTSDataservice
@@ -265,11 +266,12 @@ class Command(CustomBaseCommand):
                 state = "updated"
                 org.geopolitical_entity = geopolitical_entity
 
-        Organization.objects.remove_external_id(
-            Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id
-        )
-        org.add_external_id(Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id)
-        org.save()
+        with transaction.atomic():
+            Organization.objects.remove_external_id(
+                Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id
+            )
+            org.add_external_id(Organization.DataSource.BOD_CONTACT_ORGANIZATION, provider_id)
+            org.save()
 
         created, updated, processed_attributions = self.import_attributions(
             org, import_org.attributions

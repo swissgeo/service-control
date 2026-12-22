@@ -13,6 +13,7 @@ from requests import get
 from django.conf import settings
 from django.core.management import CommandError
 from django.core.management.base import CommandParser
+from django.db import transaction
 from django.template.defaultfilters import slugify
 
 from dataservice.models import Dataservice, OGCAPIStacDataservice, WMSDataservice
@@ -488,7 +489,6 @@ class Command(CustomBaseCommand):
                     geopolitical_entity=geopolitical_entity,
                     **attributes,
                 )
-                org.save()
 
         if update:
             for key, value in attributes.items():
@@ -501,13 +501,13 @@ class Command(CustomBaseCommand):
                 updated = True
                 org.geopolitical_entity = geopolitical_entity
 
-            if updated:
-                org.save()
-                self.print(f"Organization {org} updated")
+        with transaction.atomic():
+            Organization.objects.remove_external_id(Organization.DataSource.GEODIENSTE, external_id)
+            org.add_external_id(Organization.DataSource.GEODIENSTE, external_id)
+            org.save()
 
-        Organization.objects.remove_external_id(Organization.DataSource.GEODIENSTE, external_id)
-        org.add_external_id(Organization.DataSource.GEODIENSTE, external_id)
-        org.save()
+        if updated:
+            self.print(f"Organization {org} updated")
 
         return org, 1 if created else 0, 1 if updated else 0
 
