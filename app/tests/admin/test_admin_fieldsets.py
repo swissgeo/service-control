@@ -111,7 +111,7 @@ def fixture_admin_objects(organization, unit):
         "thesaurus_thesaurus": thesaurus,
         "thesaurus_concept": Concept.objects.create(
             thesaurus=thesaurus,
-            concept_id="concept",
+            sgid="cpt_test-label",
             label_de="Label",
             label_fr="Label",
             label_en="Label",

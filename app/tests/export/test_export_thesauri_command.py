@@ -6,7 +6,7 @@ from django.core.management import call_command
 
 import pytest
 
-from thesaurus.models import ECH0166_THESAURUS_SGID, ROOT_CONCEPT_ID, Concept, Thesaurus
+from thesaurus.models import Concept, Thesaurus
 
 
 def extract_put_object(session):
@@ -25,12 +25,12 @@ def extract_delete_objects(session):
 
 @pytest.fixture(name="thesaurus")
 def fixture_thesaurus(db):
-    thesaurus = Thesaurus(sgid=ECH0166_THESAURUS_SGID)
+    thesaurus = Thesaurus(sgid="tsr_ech0166")
     thesaurus.save()
 
     root = Concept(
         thesaurus=thesaurus,
-        concept_id=ROOT_CONCEPT_ID,
+        sgid="cpt_ech0166-root",
         label_de="root de",
         label_fr="root fr",
         label_en="root en",
@@ -42,7 +42,7 @@ def fixture_thesaurus(db):
     parent = Concept(
         thesaurus=thesaurus,
         parent=root,
-        concept_id="parent_b",
+        sgid="cpt_ech0166-parent-b",
         label_de="parent b de",
         label_fr="parent b fr",
         label_en="parent b en",
@@ -55,7 +55,7 @@ def fixture_thesaurus(db):
     Concept(
         thesaurus=thesaurus,
         parent=parent,
-        concept_id="child",
+        sgid="cpt_ech0166-child",
         label_de="child de",
         label_fr="child fr",
         label_en="child en",
@@ -66,7 +66,7 @@ def fixture_thesaurus(db):
     Concept(
         thesaurus=thesaurus,
         parent=root,
-        concept_id="parent_a",
+        sgid="cpt_ech0166-parent-a",
         label_de="parent a de",
         label_fr="parent a fr",
         label_en="parent a en",
@@ -100,11 +100,11 @@ def test_command_exports_thesaurus(session, db, thesaurus):
         "Body": {
             "id": "tsr_ech0166",
             "concepts": [
-                {"concept_id": "parent_a", "label": "parent a de", "children": []},
+                {"id": "cpt_ech0166-parent-a", "label": "parent a de", "children": []},
                 {
-                    "concept_id": "parent_b",
+                    "id": "cpt_ech0166-parent-b",
                     "label": "parent b de",
-                    "children": [{"concept_id": "child", "label": "child de", "children": []}],
+                    "children": [{"id": "cpt_ech0166-child", "label": "child de", "children": []}],
                 },
             ],
         },
@@ -116,11 +116,11 @@ def test_command_exports_thesaurus(session, db, thesaurus):
         "Body": {
             "id": "tsr_ech0166",
             "concepts": [
-                {"concept_id": "parent_a", "label": "parent a fr", "children": []},
+                {"id": "cpt_ech0166-parent-a", "label": "parent a fr", "children": []},
                 {
-                    "concept_id": "parent_b",
+                    "id": "cpt_ech0166-parent-b",
                     "label": "parent b fr",
-                    "children": [{"concept_id": "child", "label": "child fr", "children": []}],
+                    "children": [{"id": "cpt_ech0166-child", "label": "child fr", "children": []}],
                 },
             ],
         },
@@ -132,11 +132,11 @@ def test_command_exports_thesaurus(session, db, thesaurus):
         "Body": {
             "id": "tsr_ech0166",
             "concepts": [
-                {"concept_id": "parent_a", "label": "parent a it", "children": []},
+                {"id": "cpt_ech0166-parent-a", "label": "parent a it", "children": []},
                 {
-                    "concept_id": "parent_b",
+                    "id": "cpt_ech0166-parent-b",
                     "label": "parent b it",
-                    "children": [{"concept_id": "child", "label": "child it", "children": []}],
+                    "children": [{"id": "cpt_ech0166-child", "label": "child it", "children": []}],
                 },
             ],
         },
@@ -148,11 +148,11 @@ def test_command_exports_thesaurus(session, db, thesaurus):
         "Body": {
             "id": "tsr_ech0166",
             "concepts": [
-                {"concept_id": "parent_a", "label": "parent a rm", "children": []},
+                {"id": "cpt_ech0166-parent-a", "label": "parent a rm", "children": []},
                 {
-                    "concept_id": "parent_b",
+                    "id": "cpt_ech0166-parent-b",
                     "label": "parent b rm",
-                    "children": [{"concept_id": "child", "label": "child rm", "children": []}],
+                    "children": [{"id": "cpt_ech0166-child", "label": "child rm", "children": []}],
                 },
             ],
         },
@@ -164,11 +164,11 @@ def test_command_exports_thesaurus(session, db, thesaurus):
         "Body": {
             "id": "tsr_ech0166",
             "concepts": [
-                {"concept_id": "parent_a", "label": "parent a en", "children": []},
+                {"id": "cpt_ech0166-parent-a", "label": "parent a en", "children": []},
                 {
-                    "concept_id": "parent_b",
+                    "id": "cpt_ech0166-parent-b",
                     "label": "parent b en",
-                    "children": [{"concept_id": "child", "label": "child en", "children": []}],
+                    "children": [{"id": "cpt_ech0166-child", "label": "child en", "children": []}],
                 },
             ],
         },
@@ -213,12 +213,12 @@ def test_command_skips_non_ech_thesauri(session, db, thesaurus):
 
 
 @patch("export.management.commands.export_thesauri.Session")
-@pytest.mark.parametrize("parent_id", [ROOT_CONCEPT_ID, "parent_a"])
+@pytest.mark.parametrize("parent_id", ["cpt_ech0166-root", "cpt_ech0166-parent-a"])
 def test_command_skips_excluded_concepts(session, db, thesaurus, parent_id):
     Concept(
         thesaurus=thesaurus,
-        parent=Concept.objects.get(thesaurus=thesaurus, concept_id=parent_id),
-        concept_id="oceans",
+        parent=Concept.objects.get(thesaurus=thesaurus, sgid=parent_id),
+        sgid="cpt_ech0166-oceans",
         label_de="oceans de",
         label_fr="oceans fr",
         label_en="oceans en",
@@ -232,7 +232,7 @@ def test_command_skips_excluded_concepts(session, db, thesaurus, parent_id):
     assert len(result) == 6
     for upload in result:
         body = dumps(upload["Body"])
-        assert "parent_a" in body
+        assert "parent-a" in body
         assert "oceans" not in body
 
 

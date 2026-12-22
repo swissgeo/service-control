@@ -5,6 +5,7 @@ from rdflib.namespace import DCTERMS, RDF, SKOS
 from requests import get
 
 from thesaurus.models import EXPORT_EXCLUDED_CONCEPT_IDS, ROOT_CONCEPT_ID, Thesaurus
+from utils.identifier import concept_sgid_from_concept_id
 from utils.language import LanguageCode
 
 TIMEOUT = 30
@@ -94,14 +95,19 @@ def thesaurus_to_skos_jsonld(thesaurus: Thesaurus) -> str:
     graph.add((scheme_uri, RDF.type, SKOS.ConceptScheme))
     graph.add((scheme_uri, DCTERMS.identifier, Literal(thesaurus.sgid)))
 
+    root_concept_sgid = concept_sgid_from_concept_id(thesaurus.sgid, ROOT_CONCEPT_ID)
+    exclude = [
+        concept_sgid_from_concept_id(thesaurus.sgid, concept_id)
+        for concept_id in {ROOT_CONCEPT_ID, *EXPORT_EXCLUDED_CONCEPT_IDS}
+    ]
     concepts = thesaurus.concept_set.select_related("parent").exclude(  # ty: ignore[missing-attribute]
-        concept_id__in={ROOT_CONCEPT_ID, *EXPORT_EXCLUDED_CONCEPT_IDS}
+        sgid__in=exclude
     )
 
     for concept in concepts:
-        uri = URIRef(f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.concept_id}")
+        uri = URIRef(f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.sgid}")
         graph.add((uri, RDF.type, SKOS.Concept))
-        graph.add((uri, DCTERMS.identifier, Literal(concept.concept_id)))
+        graph.add((uri, DCTERMS.identifier, Literal(concept.sgid)))
         graph.add((uri, SKOS.inScheme, scheme_uri))
 
         if concept.order:
@@ -112,13 +118,13 @@ def thesaurus_to_skos_jsonld(thesaurus: Thesaurus) -> str:
             if value:
                 graph.add((uri, SKOS.prefLabel, Literal(value, lang=lang)))
 
-        is_top = concept.parent is None or concept.parent.concept_id == ROOT_CONCEPT_ID
+        is_top = concept.parent is None or concept.parent.sgid == root_concept_sgid
         if is_top:
             graph.add((scheme_uri, SKOS.hasTopConcept, uri))
             graph.add((uri, SKOS.topConceptOf, scheme_uri))
         else:
             parent_uri = URIRef(
-                f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.parent.concept_id}"
+                f"https://swissgeo.ch/thesaurus/{thesaurus.sgid}/concept/{concept.parent.sgid}"
             )
             graph.add((uri, SKOS.broader, parent_uri))
             graph.add((parent_uri, SKOS.narrower, uri))

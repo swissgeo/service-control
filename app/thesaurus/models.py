@@ -13,6 +13,7 @@ ECH0166_THESAURUS_SGID = "tsr_ech0166"
 # Concepts that are part of the thesaurus, but aren't exported because they have no layers
 EXPORT_EXCLUDED_CONCEPT_IDS = {"oceans"}
 THESAURUS_SGID_REGEX = r"^tsr_[a-z0-9]+(-[a-z0-9]+)*$"
+CONCEPT_SGID_REGEX = r"^cpt_[a-z0-9]+(-[a-z0-9]+)*$"
 
 
 class ThesaurusManager(models.Manager):
@@ -81,8 +82,8 @@ class Thesaurus(models.Model):
 
 
 class ConceptManager(models.Manager):
-    def get_by_natural_key(self, thesaurus_sgid: str, concept_id: str) -> Concept:
-        return self.get(thesaurus__sgid=thesaurus_sgid, concept_id=concept_id)
+    def get_by_natural_key(self, thesaurus_sgid: str, sgid: str) -> Concept:
+        return self.get(thesaurus__sgid=thesaurus_sgid, sgid=sgid)
 
     def get_queryset(self) -> QuerySet[Concept]:
         return super().get_queryset().select_related("thesaurus")
@@ -105,7 +106,30 @@ class Concept(models.Model):
         blank=True,
     )
 
-    concept_id = models.CharField(_(_context, "External ID"), max_length=200)
+    sgid = models.CharField(
+        max_length=128,
+        unique=True,
+        validators=[RegexValidator(CONCEPT_SGID_REGEX)],
+    )
+
+    class DataSource(models.TextChoices):
+        USER_INPUT = "user-input", _("Concept DataSource", "User Input (Admin UI/API)")
+        FIXTURE = "fixture", _("Concept DataSource", "Static fixture")
+        GEOCAT = "geocat", _("Concept DataSource", "geocat.ch")
+
+    data_source = models.CharField(
+        _(_context, "Data Source"),
+        choices=DataSource.choices,
+        default=DataSource.USER_INPUT,
+        max_length=255,
+    )
+
+    external_ids = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_(_context, "External IDs"),
+        help_text=_(_context, "List of external IDs with their source"),
+    )
 
     label_de = models.CharField(_(_context, "Label (German)"))
     label_fr = models.CharField(_(_context, "Label (French)"))
@@ -131,16 +155,16 @@ class Concept(models.Model):
     class Meta:
         ordering = ("thesaurus__sgid", "order")
         constraints = (
-            models.UniqueConstraint(
-                fields=("thesaurus", "concept_id"),
-                name="unique_concept_id_per_thesaurus",
+            models.CheckConstraint(
+                condition=models.Q(sgid__regex=CONCEPT_SGID_REGEX),
+                name="concept_sgid_format",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.thesaurus.sgid}: {self.label_en}"
+        return f"{self.sgid}"
 
     def natural_key(self) -> tuple:
-        return (self.thesaurus.sgid, self.concept_id)
+        return (self.thesaurus.sgid, self.sgid)
 
     natural_key.dependencies = ["thesaurus.thesaurus"]  # ty: ignore[missing-attribute]  # noqa: RUF012
