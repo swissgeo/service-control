@@ -32,7 +32,7 @@ class OrganizationAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Mode
             "Identification",
             {
                 "fields": (
-                    ("sgid", "organization_id"),
+                    ("sgid"),
                     ("data_source", "external_ids"),
                     "geopolitical_entity",
                 ),
@@ -55,13 +55,12 @@ class OrganizationAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Mode
         ("Metadata", {"classes": ("collapse",), "fields": ("created", "updated")}),
     )
 
-    list_display = ("sgid", "organization_id", "abbreviation_en", "name_en", "data_source")
+    list_display = ("sgid", "abbreviation_en", "name_en", "data_source")
     list_filter = ("data_source",)
     readonly_fields = ("sgid", "created", "updated")
     search_fields = (
         "sgid",
         "external_ids",
-        "organization_id",
         "abbreviation_en",
         "name_en",
         "abbreviation_de",
@@ -76,7 +75,7 @@ class OrganizationAdmin(HarvestWarningMixin, HideFieldsetsOnAddMixin, admin.Mode
     ) -> list[str] | tuple[Any, ...]:
         if obj:
             # Organization id cannot be updated
-            return (*self.readonly_fields, "sgid", "organization_id")
+            return (*self.readonly_fields, "sgid")
         return self.readonly_fields
 
     def delete_queryset(
@@ -96,7 +95,7 @@ class UnitAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
     save_on_top = True
     hidden_fieldsets_on_add = ("Datasets", "Metadata")
     fieldsets = (
-        ("Identification", {"fields": ("organization", "unit_id")}),
+        ("Identification", {"fields": ("organization", "sgid")}),
         ("Names", {"fields": ("name_de", "name_fr", "name_en", "name_it", "name_rm")}),
         (
             "Permissions",
@@ -109,14 +108,14 @@ class UnitAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
         ("Metadata", {"classes": ("collapse",), "fields": ("created", "updated")}),
     )
 
-    list_display = ("unit_id", "name_en", "get_organization_name", "number_of_datasets")
+    list_display = ("sgid", "name_en", "get_organization_name", "number_of_datasets")
     list_filter = ("organization",)
     readonly_fields = ("created", "updated", "dataset_list")
     search_fields = (
-        "unit_id",
+        "sgid",
         "name_en",
         "name_de",
-        "organization__organization_id",
+        "organization__sgid",
         "organization__name_en",
         "organization__name_de",
     )
@@ -128,7 +127,7 @@ class UnitAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
     ) -> list[str] | tuple[Any, ...]:
         if obj:
             # Organization id cannot be updated
-            return (*self.readonly_fields, "unit_id", "organization")
+            return (*self.readonly_fields, "sgid", "organization")
         return self.readonly_fields
 
     @admin.display(description="Organization", ordering="organization__name_en")
@@ -217,7 +216,7 @@ class ContactAdmin(HideFieldsetsOnAddMixin, admin.ModelAdmin):
         "external_ids",
         "name_en",
         "name_de",
-        "organization__organization_id",
+        "organization__sgid",
         "organization__name_en",
         "organization__name_de",
     )

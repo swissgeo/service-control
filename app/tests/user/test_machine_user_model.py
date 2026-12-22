@@ -84,7 +84,6 @@ def test_machine_user_cannot_change_org(
     actual = MachineUser.objects.first()
     actual.organization = Organization.objects.create(
         sgid="org_other-id",
-        organization_id="other_id",
         abbreviation_de="Other",
         abbreviation_fr="Other",
         abbreviation_en="Other",
@@ -126,7 +125,6 @@ def test_machine_user_cannot_change_unit(
 
     actual = MachineUser.objects.first()
     actual.unit = Unit.objects.create(
-        unit_id="other_id",
         organization=organization,
         name_de="Other",
         name_fr="Other",

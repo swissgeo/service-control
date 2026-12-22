@@ -17,7 +17,6 @@ def test_object_stored_as_expected_for_valid_input(vp_client, client, organizati
     )
     unit_in = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "Fauna",
@@ -51,7 +50,6 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, organ
     )
     unit_in = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "Fauna",
@@ -65,7 +63,7 @@ def test_object_created_in_db_with_optional_fields_null(vp_client, client, organ
     assert len(units) == 2  # the default unit is created when creating an organization
 
     actual = Unit.objects.last()
-    assert actual.unit_id == unit_in["unit_id"]
+    assert actual.sgid.startswith("unt_bafu-")
 
     assert actual.name_de == unit_in["name_de"]
     assert actual.name_fr == unit_in["name_fr"]
@@ -112,7 +110,6 @@ def test_form_invalid_for_blank_mandatory_field(organization):
 
     data = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "",  # empty but mandatory field
@@ -124,35 +121,6 @@ def test_form_invalid_for_blank_mandatory_field(organization):
 
 @patch("organization.models.Client")
 @patch("organization.models.VPClient")
-def test_raises_exception_for_existing_slug(vp_client, client, organization):
-    vp_client.return_value.create_dataset_admin_policy.return_value = "mock-admin-policy-id"
-    vp_client.return_value.create_dataset_contributor_policy.return_value = (
-        "mock-contributor-policy-id"
-    )
-    Unit.objects.create(
-        organization=organization,
-        unit_id="ch.bafu.fauna",
-        name_de="Fauna",
-        name_fr="Faune",
-        name_en="Faune",
-    )
-    with pytest.raises(ValidationError):
-        Unit.objects.create(
-            organization=organization,
-            unit_id="ch.bafu.fauna",
-            name_de="Bundesamt für Umwelt",
-            name_fr="Office fédéral de l'environnement",
-            name_en="Federal Office for the Environment",
-        )
-
-    assert Unit.objects.count() == 2  # the default unit is created when creating an organization
-    assert client.return_value.create_group.call_count == 1
-    assert vp_client.return_value.create_dataset_admin_policy.call_count == 1
-    assert vp_client.return_value.create_dataset_contributor_policy.call_count == 1
-
-
-@patch("organization.models.Client")
-@patch("organization.models.VPClient")
 def test_save_updates_records(vp_client, client, organization):
     vp_client.return_value.create_dataset_admin_policy.return_value = "mock-admin-policy-id"
     vp_client.return_value.create_dataset_contributor_policy.return_value = (
@@ -160,13 +128,12 @@ def test_save_updates_records(vp_client, client, organization):
     )
     model_fields = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fau",
         "name_fr": "Faune",
         "name_en": "Fauna",
     }
-    Unit.objects.create(**model_fields)
-    actual = Unit.objects.filter(unit_id="ch.bafu.fauna").first()
+    created = Unit.objects.create(**model_fields)
+    actual = Unit.objects.filter(pk=created.id).first()
     assert actual.name_de == "Fau"
     assert client.return_value.create_group.called
     assert vp_client.return_value.create_dataset_admin_policy.called
@@ -176,7 +143,7 @@ def test_save_updates_records(vp_client, client, organization):
     vp_client.return_value.reset_mock()
     actual.name_de = "Fauna"
     actual.save()
-    updated = Unit.objects.filter(unit_id="ch.bafu.fauna").first()
+    updated = Unit.objects.filter(pk=created.id).first()
     assert updated.name_de == "Fauna"
     assert client.return_value.mock_calls == []
     assert vp_client.return_value.mock_calls == []
@@ -184,7 +151,7 @@ def test_save_updates_records(vp_client, client, organization):
     with pytest.raises(ValidationError):
         Unit.objects.create(
             organization=organization,
-            unit_id="ch.bafu.fauna",
+            sgid=created.sgid,
             name_de="XXX",
             name_fr="YYY",
             name_en="ZZZ",
@@ -204,14 +171,13 @@ def test_delete_deletes_records(vp_client, client, organization):
     )
     model_fields = {
         "organization": organization,
-        "unit_id": "ch.bafu.fauna",
         "name_de": "Fauna",
         "name_fr": "Faune",
         "name_en": "Fauna",
     }
 
-    Unit.objects.create(**model_fields)
-    actual = Unit.objects.filter(unit_id="ch.bafu.fauna").first()
+    created = Unit.objects.create(**model_fields)
+    actual = Unit.objects.filter(pk=created.id).first()
 
     assert client.return_value.create_group.called
     assert vp_client.return_value.create_dataset_admin_policy.called
@@ -219,6 +185,6 @@ def test_delete_deletes_records(vp_client, client, organization):
 
     actual.delete()
 
-    assert not Unit.objects.filter(unit_id="ch.bafu.fauna").first()
+    assert not Unit.objects.filter(pk=created.id).first()
     assert client.return_value.delete_group.called
     assert vp_client.return_value.delete_policy.call_count == 2

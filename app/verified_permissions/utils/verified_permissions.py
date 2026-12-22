@@ -44,11 +44,11 @@ class Client(BaseClient):
             settings.ROLE_POLICY_TEMPLATE_IDS[VPRole.ORG_ADMIN],
             {
                 "entityType": f"{self.namespace}::UserGroup",
-                "entityId": f"{self.user_pool_id}|{user_group.name}",
+                "entityId": f"{self.user_pool_id}|{user_group}",
             },
             {
                 "entityType": f"{self.namespace}::Organization",
-                "entityId": user_group.resource_id,
+                "entityId": user_group,
             },
         )
 
@@ -62,11 +62,11 @@ class Client(BaseClient):
             settings.ROLE_POLICY_TEMPLATE_IDS[VPRole.DATASET_ADMIN],
             {
                 "entityType": f"{self.namespace}::UserGroup",
-                "entityId": f"{self.user_pool_id}|{user_group.name}",
+                "entityId": f"{self.user_pool_id}|{user_group}",
             },
             {
                 "entityType": f"{self.namespace}::Unit",
-                "entityId": user_group.resource_id,
+                "entityId": user_group,
             },
         )
 
@@ -80,11 +80,11 @@ class Client(BaseClient):
             settings.ROLE_POLICY_TEMPLATE_IDS[VPRole.DATASET_CONTRIBUTOR],
             {
                 "entityType": f"{self.namespace}::UserGroup",
-                "entityId": f"{self.user_pool_id}|{user_group.name}",
+                "entityId": f"{self.user_pool_id}|{user_group}",
             },
             {
                 "entityType": f"{self.namespace}::Unit",
-                "entityId": user_group.resource_id,
+                "entityId": user_group,
             },
         )
 

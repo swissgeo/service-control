@@ -1,10 +1,9 @@
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from django.test import override_settings
 
 import pytest
 
-from cognito.utils.client import OrganizationGroup, UnitGroup
 from config.authorization import VPRole
 from organization.models import Organization, Unit
 from user.models import CustomUser, HumanUser, Role
@@ -80,7 +79,6 @@ def test_user_unit_must_belong_to_same_organization(client, vp_client, organizat
     )
     other_organization = Organization.objects.create(
         sgid="org_other-id",
-        organization_id="other_id",
         abbreviation_de="Other",
         abbreviation_fr="Other",
         abbreviation_en="Other",
@@ -120,21 +118,20 @@ def test_user_organization_change(client, vp_client, organization, unit, user):
     user.save()
 
     assert user.organization.sgid == "org_other-id"
-    calls = client.return_value.remove_user_from_group.call_args_list
-    assert len(calls) == 2
-    assert calls[0].args[0] == user.cognito_username
-    assert calls[1].args[0] == user.cognito_username
-    groups = [c.args[1] for c in client.return_value.remove_user_from_group.call_args_list]
-    assert any(isinstance(g, UnitGroup) and g.resource_id == unit.sgid for g in groups)
-    assert any(
-        isinstance(g, OrganizationGroup) and g.resource_id == organization.sgid for g in groups
+    remove = client.return_value.remove_user_from_group
+    assert remove.call_count == 2
+    remove.assert_has_calls(
+        [
+            call(user.cognito_username, unit.sgid),
+            call(user.cognito_username, organization.sgid),
+        ],
+        any_order=True,
     )
 
     assert client.return_value.add_user_to_group.called
     assert client.return_value.add_user_to_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.add_user_to_group.call_args[0][1]
-    assert isinstance(group_arg, OrganizationGroup)
-    assert group_arg.resource_id == "org_other-id"
+    assert group_arg == "org_other-id"
 
 
 @patch("organization.models.VPClient")
@@ -159,10 +156,8 @@ def test_user_unit_change(client, vp_client, unit, user):
     assert client.return_value.remove_user_from_group.called
     assert client.return_value.remove_user_from_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.remove_user_from_group.call_args[0][1]
-    assert isinstance(group_arg, UnitGroup)
-    assert group_arg.resource_id == unit.sgid
+    assert group_arg == unit.sgid
     assert client.return_value.add_user_to_group.called
     assert client.return_value.add_user_to_group.call_args[0][0] == user.cognito_username
     group_arg = client.return_value.add_user_to_group.call_args[0][1]
-    assert isinstance(group_arg, UnitGroup)
-    assert group_arg.resource_id == other_unit.sgid
+    assert group_arg == other_unit.sgid

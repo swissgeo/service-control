@@ -15,7 +15,6 @@ def test_external_ids(client, db):
     }
     Organization(
         sgid="org_a",
-        organization_id="a",
         data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
         external_ids=[
             {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "1"},
@@ -25,7 +24,6 @@ def test_external_ids(client, db):
     ).save()
     Organization(
         sgid="org_b",
-        organization_id="b",
         data_source=Organization.DataSource.BOD_CONTACT_ORGANIZATION,
         external_ids=[
             {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "2"},
@@ -35,7 +33,6 @@ def test_external_ids(client, db):
     ).save()
     Organization(
         sgid="org_c",
-        organization_id="c",
         data_source=Organization.DataSource.GEODIENSTE,
         external_ids=[
             {"source": Organization.DataSource.BOD_CONTACT_ORGANIZATION, "id": "5"},

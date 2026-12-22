@@ -249,7 +249,7 @@ class Command(CustomBaseCommand):
                             "id": provider_id,
                         }
                     ],
-                    **import_org.model_dump(by_alias=True, exclude={"attributions"}),
+                    **import_org.model_dump(by_alias=True, exclude={"provider_id", "attributions"}),
                 )
 
         if update:

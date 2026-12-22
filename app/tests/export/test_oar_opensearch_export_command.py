@@ -204,7 +204,6 @@ def _make_distribution(
 def _make_organization() -> Organization:
     organization = Organization(
         sgid="org_bafu",
-        organization_id="ch.bafu",
         name_de="Bundesamt für Umwelt",
         name_fr="Office fédéral de l'environnement",
         name_en="Federal Office for the Environment",
@@ -223,7 +222,6 @@ def _make_organization() -> Organization:
 def _make_aggregate_organization() -> Organization:
     organization = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
