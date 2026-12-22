@@ -5,6 +5,7 @@ import pytest
 
 from dataset.models import Dataset, DatasetToUnit
 from utils.admin import HARVEST_WARNING
+from utils.identifier import default_unit_sgid_from_organization_sgid
 
 ADMIN_HEADERS = {
     "HTTP_X_AUTH_REQUEST_USER": "test",
@@ -123,7 +124,9 @@ def test_harvest_warning_not_shown_for_user_input_dataset(client, db):
 
 
 def test_dataset_admin_owner_organization_filter(client, organization, unit):
-    default_unit = organization.unit_set.get(unit_id="default")
+    default_unit = organization.unit_set.get(
+        sgid=default_unit_sgid_from_organization_sgid(organization.sgid)
+    )
     owned = create_dataset("dat_owned", Dataset.Status.PUBLISHED)
     owned_twice = create_dataset("dat_owned-twice", Dataset.Status.PUBLISHED)
     maintained = create_dataset("dat_maintained", Dataset.Status.PUBLISHED)
@@ -175,7 +178,9 @@ def test_dataset_admin_owner_organization_ignores_other_roles(client, unit):
 
 
 def test_dataset_admin_list_shows_owner_abbreviation(client, organization, unit):
-    default_unit = organization.unit_set.get(unit_id="default")
+    default_unit = organization.unit_set.get(
+        sgid=default_unit_sgid_from_organization_sgid(organization.sgid)
+    )
     owned = create_dataset("dat_owned", Dataset.Status.PUBLISHED)
     maintained = create_dataset("dat_maintained", Dataset.Status.PUBLISHED)
     unowned = create_dataset("dat_unowned", Dataset.Status.PUBLISHED)

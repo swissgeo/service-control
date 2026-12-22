@@ -86,10 +86,10 @@ def test_command_creates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk does not exist yet, creating a new one" in out
+    assert "Organization with external_id KGK / source geodienste does not exist yet" in out
     assert "Attribution with attribution_id ch.kgk does not exist yet, creating a new one" in out
 
-    org = Organization.objects.get(organization_id="ch.kgk")
+    org = Organization.objects.get(sgid="org_kgk")
     assert org.sgid == "org_kgk"
     assert org.name_de == "Konferenz der kantonalen Geoinformations- und Katasterstellen"
     assert org.name_fr == "Conférence des services cantonaux de la Géoinformation et du Cadastre"
@@ -126,7 +126,7 @@ def test_command_creates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Attribution with attribution_id ch.kgk already exists" in out
 
 
@@ -141,10 +141,10 @@ def test_command_aggregate_organization_federal_political_entity_not_existing(mo
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk does not exist yet, creating a new one" in out
+    assert "Organization with external_id KGK / source geodienste does not exist yet" in out
     assert "Federal geopolitical entity is None! Import geopolitical entities first" in out
 
-    org = Organization.objects.get(organization_id="ch.kgk")
+    org = Organization.objects.get(sgid="org_kgk")
     assert org.name_de == "Konferenz der kantonalen Geoinformations- und Katasterstellen"
     assert org.name_fr == "Conférence des services cantonaux de la Géoinformation et du Cadastre"
     assert org.name_en == "Conference of Cantonal Geoinformation and Surveying Offices"
@@ -165,7 +165,6 @@ def test_command_aggregate_organization_federal_political_entity_not_existing(mo
 def test_command_updates_aggregate_organization(mock, client, db):
     org = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -223,7 +222,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Organization org_kgk updated" in out
     assert "Attribution with attribution_id ch.kgk already exists" in out
     assert "Attribution ch.kgk updated" in out
@@ -264,7 +263,7 @@ def test_command_updates_aggregate_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk already exists" in out
+    assert "Organization with external_id KGK / source geodienste already exists" in out
     assert "Organization org_kgk updated" not in out
 
 
@@ -273,7 +272,6 @@ def test_command_updates_aggregate_organization(mock, client, db):
 def test_command_uses_aggregate_organization_mapping(mock, client, db):
     org = Organization(
         sgid="org_kgk-cgc",
-        organization_id="ch.kgk-cgc",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -290,7 +288,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     org.save()
 
     mapping = OrganizationMapping(
-        provider_id_prefix="KGK", organization_id="ch.kgk-cgc", update=False
+        provider_id_prefix="KGK", organization_sgid="org_kgk-cgc", update=False
     )
     mapping.save()
 
@@ -305,7 +303,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
     assert "Organization org_kgk-cgc updated" not in out
 
     org.refresh_from_db()
@@ -321,7 +319,7 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
     assert "Organization org_kgk-cgc updated" in out
 
     org.refresh_from_db()
@@ -340,8 +338,8 @@ def test_command_uses_aggregate_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id KGK: org_kgk-cgc" in out
-    assert "Organization with organization_id ch.kgk updated" not in out
+    assert "Mapping found for external_id KGK: org_kgk-cgc" in out
+    assert "Organization org_kgk-cgc updated" not in out
 
 
 @patch("organization.models.Client")
@@ -366,12 +364,9 @@ def test_command_creates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert (
-        "Organization with organization_id ch.geodienste-lu does not exist yet, creating a new one"
-        in out
-    )
+    assert "Organization with external_id LU / source geodienste does not exist yet" in out
 
-    org = Organization.objects.filter(organization_id="ch.geodienste-lu").first()
+    org = Organization.objects.filter(sgid="org_geodienste-lu").first()
     assert org.sgid == "org_geodienste-lu"
     assert org.name_de == "geodienste Luzern"
     assert org.name_en == "geodienste Lucerne"
@@ -391,7 +386,7 @@ def test_command_creates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -399,7 +394,6 @@ def test_command_creates_cantonal_organization(mock, client, db):
 def test_command_updates_cantonal_organization(mock, client, db):
     org = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -434,7 +428,7 @@ def test_command_updates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
     assert "Organization org_geodienste-lu updated" in out
 
     org.refresh_from_db()
@@ -456,7 +450,7 @@ def test_command_updates_cantonal_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.geodienste-lu already exists" in out
+    assert "Organization with external_id LU / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -470,9 +464,9 @@ def test_command_creates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.bfe does not exist yet, creating a new one" in out
+    assert "Organization with external_id BFE / source geodienste does not exist yet" in out
 
-    org = Organization.objects.filter(organization_id="ch.bfe").first()
+    org = Organization.objects.filter(sgid="org_bfe").first()
     assert org.name_de == "BFE"
     assert org.name_en == "BFE"
     assert org.name_fr == "BFE"
@@ -493,7 +487,6 @@ def test_command_creates_broker_organization(mock, client, db):
 def test_command_updates_broker_organization(mock, client, db):
     org = Organization(
         sgid="org_bfe",
-        organization_id="ch.bfe",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -517,7 +510,7 @@ def test_command_updates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.bfe already exists" in out
+    assert "Organization with external_id BFE / source geodienste already exists" in out
     assert "Organization org_bfe updated" in out
 
     org.refresh_from_db()
@@ -539,7 +532,7 @@ def test_command_updates_broker_organization(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.bfe already exists" in out
+    assert "Organization with external_id BFE / source geodienste already exists" in out
 
 
 @patch("organization.models.Client")
@@ -564,7 +557,7 @@ def test_command_creates_organization_from_file(client, db, tmp_path):
     )
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.bfe does not exist yet, creating a new one" in out
+    assert "Organization with external_id BFE / source geodienste does not exist yet" in out
 
 
 @patch("organization.models.Client")
@@ -572,7 +565,6 @@ def test_command_creates_organization_from_file(client, db, tmp_path):
 def test_command_uses_organization_mapping(mock, client, db):
     org_1 = Organization(
         sgid="org_geodienste-lu-new",
-        organization_id="ch.geodienste-lu-new",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -589,7 +581,6 @@ def test_command_uses_organization_mapping(mock, client, db):
     org_1.save()
     org_2 = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -613,7 +604,7 @@ def test_command_uses_organization_mapping(mock, client, db):
     # No update
     # ---------
     mapping = OrganizationMapping(
-        provider_id_prefix="LU", organization_id="ch.geodienste-lu-new", update=False
+        provider_id_prefix="LU", organization_sgid="org_geodienste-lu-new", update=False
     )
     mapping.save()
 
@@ -621,11 +612,11 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Mapping found for external_id LU: org_geodienste-lu-new" in out
     assert "Organization org_geodienste-lu-new updated" not in out
 
     org_1.refresh_from_db()
-    assert org_1.organization_id == "ch.geodienste-lu-new"
+    assert org_1.sgid == "org_geodienste-lu-new"
     assert org_1.name_de == "x"
     assert org_1.external_ids == [{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}]
 
@@ -642,11 +633,11 @@ def test_command_uses_organization_mapping(mock, client, db):
     call_command("import_geodienste", organizations=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Mapping found for provider_id LU: org_geodienste-lu-new" in out
+    assert "Mapping found for external_id LU: org_geodienste-lu-new" in out
     assert "Organization org_geodienste-lu-new updated" in out
 
     org_1.refresh_from_db()
-    assert org_1.organization_id == "ch.geodienste-lu-new"
+    assert org_1.sgid == "org_geodienste-lu-new"
     assert org_1.name_de == "geodienste Luzern"
     assert org_1.name_en == "geodienste Lucerne"
     assert org_1.name_fr == "geodienste Lucerne"
@@ -666,7 +657,6 @@ def test_command_uses_organization_mapping(mock, client, db):
 def test_command_cleans_organizations(mock, client, db):
     Organization(
         sgid="org_obsolete",
-        organization_id="obsolete",
         name_de="obsolete",
         name_en="obsolete",
         name_fr="obsolete",
@@ -678,7 +668,6 @@ def test_command_cleans_organizations(mock, client, db):
     ).save()
     Organization(
         sgid="org_removed",
-        organization_id="removed",
         name_de="removed",
         name_en="removed",
         name_fr="removed",
@@ -703,8 +692,8 @@ def test_command_cleans_organizations(mock, client, db):
     assert "Organizations with removed external IDs found: removed" in out
     assert "Obsolete organizations found: org_obsolete" in out
 
-    assert Organization.objects.filter(organization_id="obsolete").first()
-    assert Organization.objects.filter(organization_id="removed").first()
+    assert Organization.objects.filter(sgid="org_obsolete").first()
+    assert Organization.objects.filter(sgid="org_removed").first()
 
     # --------
     # Clean
@@ -717,8 +706,8 @@ def test_command_cleans_organizations(mock, client, db):
     assert "Removing obsolete organization org_obsolete" in out
     assert "Removing obsolete organization org_removed" in out
 
-    assert not Organization.objects.filter(organization_id="obsolete").first()
-    assert not Organization.objects.filter(organization_id="removed").first()
+    assert not Organization.objects.filter(sgid="org_obsolete").first()
+    assert not Organization.objects.filter(sgid="org_removed").first()
 
 
 # --------------------------------------------------------------------------------------------------
@@ -745,7 +734,7 @@ def test_command_skips_aggregate_contact_if_no_org(mock, client, db):
     call_command("import_geodienste", contacts=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk does not exist, skipping" in out
+    assert "Organization with provider_id KGK / source geodienste does not exist, skipping" in out
 
 
 @patch("organization.models.Client")
@@ -767,7 +756,6 @@ def test_command_creates_aggregate_contact(mock, client, db):
 
     org = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -843,7 +831,6 @@ def test_command_updates_aggregate_contact(mock, client, db):
 
     org = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -927,7 +914,6 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
 
     org = Organization(
         sgid="org_kgk-cgc",
-        organization_id="ch.kgk-cgc",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -944,7 +930,7 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
     org.save()
 
     mapping = OrganizationMapping(
-        provider_id_prefix="KGK", organization_id="ch.kgk-cgc", update=False
+        provider_id_prefix="KGK", organization_sgid="org_kgk-cgc", update=False
     )
     mapping.save()
 
@@ -1026,7 +1012,6 @@ def test_command_uses_aggregate_contact_mapping(mock, client, db):
 def test_command_creates_updates_cleans_contact(mock, client, db):
     org = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="geodienste Luzern",
         name_en="geodienste Lucerne",
         name_fr="geodienste Lucerne",
@@ -1038,6 +1023,7 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org.save()
     Contact(
@@ -1098,7 +1084,9 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
         in out
     )
     assert "Contact LU for organization org_geodienste-lu already exists" in out
-    assert "Organization with organization_id ch.missing does not exist, skipping" in out
+    assert (
+        "Organization with provider_id missing / source geodienste does not exist, skipping" in out
+    )
 
     assert "Contacts with removed external IDs found: removed" in out
     assert "Obsolete contacts found: org_geodienste-lu (obsolete)" in out
@@ -1197,7 +1185,6 @@ def test_command_creates_updates_cleans_contact(mock, client, db):
 def test_command_organization_mapping_for_contact(mock, client, db):
     org = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="geodienste Luzern",
         name_en="geodienste Lucerne",
         name_fr="geodienste Lucerne",
@@ -1213,7 +1200,7 @@ def test_command_organization_mapping_for_contact(mock, client, db):
     org.save()
 
     OrganizationMapping(
-        provider_id_prefix="LU", organization_id="ch.geodienste-lu", update=True
+        provider_id_prefix="LU", organization_sgid="org_geodienste-lu", update=True
     ).save()
 
     mock.side_effect = api_response(
@@ -1257,7 +1244,6 @@ def test_command_organization_mapping_for_contact(mock, client, db):
 def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
     org = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -1268,6 +1254,8 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
         abbreviation_en="KGK",
         abbreviation_it="CGC",
         abbreviation_rm="CGC",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "KGK"}],
     )
     org.save()
 
@@ -1472,7 +1460,6 @@ def test_command_creates_datasets(mock, client, db):  # noqa: PLR0915
 def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
     org = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -1483,6 +1470,8 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
         abbreviation_en="KGK",
         abbreviation_it="CGC",
         abbreviation_rm="CGC",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "KGK"}],
     )
     org.save()
 
@@ -1501,13 +1490,14 @@ def test_command_creates_broker_dataset(mock, client, db):  # noqa: PLR0915
 
     broker = Organization(
         sgid="org_bfe",
-        organization_id="ch.bfe",
         name_de="BFE",
         name_fr="BFE",
         name_en="BFE",
         abbreviation_de="BFE",
         abbreviation_fr="BFE",
         abbreviation_en="BFE",
+        data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "BFE"}],
     )
     broker.save()
 
@@ -2113,15 +2103,14 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
     out = out.getvalue()
 
-    assert "Organization with organization_id ch.kgk does not exist" in out
-    assert "Organization with organization_id ch.geodienste-lu does not exist" in out
+    assert "Organization with provider_id KGK / source geodienste does not exist" in out
+    assert "Organization with provider_id LU / source geodienste does not exist" in out
 
     # ------
     # Create
     # ------
     org_aggregate = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -2139,7 +2128,6 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
 
     org_part = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="Kanton Luzern",
         name_en="Canton of Lucerne",
         name_fr="Canton de Lucerne",
@@ -2151,6 +2139,7 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org_part.save()
 
@@ -2201,7 +2190,6 @@ def test_command_creates_removes_dataset_unit(mock, client, db):
 def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
     org_aggregate = Organization(
         sgid="org_kgk-cgc",
-        organization_id="ch.kgk-cgc",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -2217,7 +2205,6 @@ def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
 
     org_part = Organization(
         sgid="org_rawi",
-        organization_id="ch.rawi",
         name_de="Raum und Wirtschaft",
         name_en="Raum und Wirtschaft",
         name_fr="Raum und Wirtschaft",
@@ -2277,8 +2264,8 @@ def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
         }
     )
 
-    OrganizationMapping(provider_id_prefix="KGK", organization_id="ch.kgk-cgc").save()
-    OrganizationMapping(provider_id_prefix="LU", organization_id="ch.rawi").save()
+    OrganizationMapping(provider_id_prefix="KGK", organization_sgid="org_kgk-cgc").save()
+    OrganizationMapping(provider_id_prefix="LU", organization_sgid="org_rawi").save()
 
     out = StringIO()
     call_command("import_geodienste", datasets=True, verbosity=2, stdout=out)
@@ -2303,7 +2290,6 @@ def test_command_uses_org_mapping_for_dataset_unit(mock, client, db):
 def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     org_aggregate = Organization(
         sgid="org_kgk-cgc",
-        organization_id="ch.kgk-cgc",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -2319,7 +2305,6 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     unit_aggregate = Unit(
         organization=org_aggregate,
         sgid="unt_kgk-cgc-aggregate",
-        unit_id="aggregate",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -2328,7 +2313,6 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
 
     org_part = Organization(
         sgid="org_rawi",
-        organization_id="ch.rawi",
         name_de="Raum und Wirtschaft",
         name_en="Raum und Wirtschaft",
         name_fr="Raum und Wirtschaft",
@@ -2340,7 +2324,6 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
     unit_part = Unit(
         organization=org_part,
         sgid="unt_rawi-part",
-        unit_id="part",
         name_de="x",
         name_fr="x",
         name_en="x",
@@ -2426,27 +2409,27 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
 
     DatasetToUnitMapping(
         prefix="KGK.av",
-        organization_id="ch.kgk-cgc",
-        unit_id="aggregate",
+        organization_sgid="org_kgk-cgc",
+        unit_sgid="unt_kgk-cgc-aggregate",
         role=DatasetToUnit.Role.OWNER,
     ).save()
     DatasetToUnitMapping(
         prefix="LU.av",
-        organization_id="ch.rawi",
-        unit_id="part",
+        organization_sgid="org_rawi",
+        unit_sgid="unt_rawi-part",
         role=DatasetToUnit.Role.MAINTAINER,
     ).save()
 
     DatasetToUnitMapping(
         prefix="BFE.thermische_netze",
-        organization_id="ch.kgk-cgc",
-        unit_id="aggregate",
+        organization_sgid="org_kgk-cgc",
+        unit_sgid="unt_kgk-cgc-aggregate",
         role=DatasetToUnit.Role.OWNER,
     ).save()
     DatasetToUnitMapping(
         prefix="BFE.thermische_netze",
-        organization_id="ch.rawi",
-        unit_id="part",
+        organization_sgid="org_rawi",
+        unit_sgid="unt_rawi-part",
         role=DatasetToUnit.Role.MAINTAINER,
     ).save()
 
@@ -2481,7 +2464,6 @@ def test_command_uses_mapping_for_dataset_unit(mock, client, db):
 def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
     org_aggregate = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -2506,7 +2488,6 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
 
     org_part = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="Kanton Luzern",
         name_en="Canton of Lucerne",
         name_fr="Canton de Lucerne",
@@ -2518,6 +2499,7 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
         abbreviation_it="LU",
         abbreviation_rm="LU",
         data_source=Organization.DataSource.GEODIENSTE,
+        external_ids=[{"source": Organization.DataSource.GEODIENSTE, "id": "LU"}],
     )
     org_part.save()
     contact_part_org = Contact(
@@ -2651,7 +2633,6 @@ def test_command_creates_updates_cleans_dataset_contacts(mock, client, db):
 def test_command_uses_contact_mappings(mock, client, db):
     org_aggregate = Organization(
         sgid="org_kgk",
-        organization_id="ch.kgk",
         name_de="Konferenz der kantonalen Geoinformations- und Katasterstellen",
         name_fr="Conférence des services cantonaux de la Géoinformation et du Cadastre",
         name_en="Konferenz der kantonalen Geoinformations- und Katasterstellen",
@@ -2673,7 +2654,6 @@ def test_command_uses_contact_mappings(mock, client, db):
 
     org_part = Organization(
         sgid="org_geodienste-lu",
-        organization_id="ch.geodienste-lu",
         name_de="Kanton Luzern",
         name_en="Canton of Lucerne",
         name_fr="Canton de Lucerne",
@@ -2700,19 +2680,19 @@ def test_command_uses_contact_mappings(mock, client, db):
     DatasetToContactMapping(
         prefix="KGK.av",
         role=DatasetToContact.Role.POINT_OF_CONTACT,
-        organization_id="ch.kgk",
+        organization_sgid="org_kgk",
         contact_name_en="KGK",
     ).save()
     DatasetToContactMapping(
         prefix="LU.av",
         role=DatasetToContact.Role.CUSTODIAN,
-        organization_id="ch.geodienste-lu",
+        organization_sgid="org_geodienste-lu",
         contact_name_en="LU",
     ).save()
     DatasetToContactMapping(
         prefix="LU.av",
         role=DatasetToContact.Role.OWNER,
-        organization_id="ch.geodienste-lu",
+        organization_sgid="org_geodienste-lu",
         contact_name_en="LU.av",
     ).save()
 

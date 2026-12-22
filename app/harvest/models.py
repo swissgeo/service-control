@@ -26,11 +26,11 @@ class PrefixLookupTable[T, M]:
 
 class OrganizationMappingManager(models.Manager):
     def get_by_natural_key(
-        self, provider_id_prefix: str, organization_id: str
+        self, provider_id_prefix: str, organization_sgid: str
     ) -> OrganizationMapping:
         return self.get(
             provider_id_prefix=provider_id_prefix,
-            organization_id=organization_id,
+            organization_sgid=organization_sgid,
         )
 
 
@@ -51,10 +51,10 @@ class OrganizationMapping(models.Model):
             ),
         ),
     )
-    organization_id = models.CharField(
-        _(_context, "Organization ID"),
-        max_length=100,
-        help_text=_(_context, "The ID of the organization in this database"),
+    organization_sgid = models.CharField(
+        _(_context, "Organization SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the organization in this database"),
     )
     update = models.BooleanField(
         _(_context, "Update"),
@@ -68,16 +68,16 @@ class OrganizationMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["provider_id_prefix", "organization_id"],
+                fields=["provider_id_prefix", "organization_sgid"],
                 name="unique_organizationmapping_prefix_org",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.provider_id_prefix} -> {self.organization_id}"
+        return f"{self.provider_id_prefix} -> {self.organization_sgid}"
 
     def natural_key(self) -> tuple[str, str]:
-        return (self.provider_id_prefix, self.organization_id)
+        return (self.provider_id_prefix, self.organization_sgid)
 
     @classmethod
     def table(cls) -> PrefixLookupTable[Organization, OrganizationMapping]:
@@ -91,7 +91,7 @@ class OrganizationMapping(models.Model):
                 for mapping in OrganizationMapping.objects.all()
                 if (
                     organization := Organization.objects.filter(
-                        organization_id=mapping.organization_id,
+                        sgid=mapping.organization_sgid,
                     ).first()
                 )
             }
@@ -206,12 +206,12 @@ class DatasetMapping(models.Model):
 
 class DatasetToUnitMappingManager(models.Manager):
     def get_by_natural_key(
-        self, prefix: str, organization_id: str, unit_id: str, role: str
+        self, prefix: str, organization_sgid: str, unit_sgid: str, role: str
     ) -> DatasetToUnitMapping:
         return self.get(
             prefix=prefix,
-            organization_id=organization_id,
-            unit_id=unit_id,
+            organization_sgid=organization_sgid,
+            unit_sgid=unit_sgid,
             role=role,
         )
 
@@ -233,16 +233,15 @@ class DatasetToUnitMapping(models.Model):
             ),
         ),
     )
-    organization_id = models.CharField(
-        _(_context, "Organization ID"),
-        max_length=100,
-        help_text=_(_context, "The ID of the organization in this database"),
+    organization_sgid = models.CharField(
+        _(_context, "Organization SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the organization in this database"),
     )
-    unit_id = models.CharField(
-        _(_context, "Unit ID"),
-        default=Unit.DEFAULT_UNIT_ID,
-        max_length=100,
-        help_text=_(_context, "The ID of the organization unit in this database"),
+    unit_sgid = models.CharField(
+        _(_context, "Unit SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the organization unit in this database"),
     )
     role = models.CharField(
         max_length=100,
@@ -260,16 +259,16 @@ class DatasetToUnitMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["prefix", "organization_id", "unit_id", "role"],
+                fields=["prefix", "organization_sgid", "unit_sgid", "role"],
                 name="unique_datasettounitmapping",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.prefix}-{self.role} -> {self.organization_id}: {self.unit_id}"
+        return f"{self.prefix}-{self.role} -> {self.organization_sgid}: {self.unit_sgid}"
 
     def natural_key(self) -> tuple[str, str, str, str]:
-        return (self.prefix, self.organization_id, self.unit_id, self.role)
+        return (self.prefix, self.organization_sgid, self.unit_sgid, self.role)
 
     @classmethod
     def table(cls) -> dict[str, PrefixLookupTable[Unit, DatasetToUnitMapping]]:
@@ -280,8 +279,8 @@ class DatasetToUnitMapping(models.Model):
         mappings = {}
         for mapping in DatasetToUnitMapping.objects.all():
             if unit := Unit.objects.filter(
-                unit_id=mapping.unit_id,
-                organization__organization_id=mapping.organization_id,
+                sgid=mapping.unit_sgid,
+                organization__sgid=mapping.organization_sgid,
             ).first():
                 mappings.setdefault(mapping.role, {})
                 mappings[mapping.role][mapping.prefix] = (unit, mapping)
@@ -291,12 +290,12 @@ class DatasetToUnitMapping(models.Model):
 
 class DatasetToContactMappingManager(models.Manager):
     def get_by_natural_key(
-        self, prefix: str, role: str, organization_id: str, contact_name_en: str
+        self, prefix: str, role: str, organization_sgid: str, contact_name_en: str
     ) -> DatasetToContactMapping:
         return self.get(
             prefix=prefix,
             role=role,
-            organization_id=organization_id,
+            organization_sgid=organization_sgid,
             contact_name_en=contact_name_en,
         )
 
@@ -326,10 +325,10 @@ class DatasetToContactMapping(models.Model):
             "Role used for matching during import of datasets from harvest/geocat",
         ),
     )
-    organization_id = models.CharField(
-        _(_context, "Organization ID"),
-        max_length=100,
-        help_text=_(_context, "The ID of the organization in this database"),
+    organization_sgid = models.CharField(
+        _(_context, "Organization SGID"),
+        max_length=128,
+        help_text=_(_context, "The SGID of the organization in this database"),
     )
     contact_name_en = models.CharField(
         _(_context, "Contact Name (EN)"),
@@ -344,16 +343,16 @@ class DatasetToContactMapping(models.Model):
     class Meta:
         constraints = (
             models.UniqueConstraint(
-                fields=["prefix", "role", "organization_id", "contact_name_en"],
+                fields=["prefix", "role", "organization_sgid", "contact_name_en"],
                 name="unique_datasettocontactmapping",
             ),
         )
 
     def __str__(self) -> str:
-        return f"{self.prefix}: {self.role} -> {self.organization_id}: {self.contact_name_en}"
+        return f"{self.prefix}: {self.role} -> {self.organization_sgid}: {self.contact_name_en}"
 
     def natural_key(self) -> tuple[str, str, str, str | None]:
-        return (self.prefix, self.role, self.organization_id, self.contact_name_en)
+        return (self.prefix, self.role, self.organization_sgid, self.contact_name_en)
 
     @classmethod
     def table(cls) -> dict[str, PrefixLookupTable[Contact, DatasetToContactMapping]]:
@@ -365,7 +364,7 @@ class DatasetToContactMapping(models.Model):
         for mapping in DatasetToContactMapping.objects.all():
             if contact := Contact.objects.filter(
                 name_en=mapping.contact_name_en,
-                organization__organization_id=mapping.organization_id,
+                organization__sgid=mapping.organization_sgid,
             ).first():
                 mappings.setdefault(mapping.role, {})
                 mappings[mapping.role][mapping.prefix] = (contact, mapping)

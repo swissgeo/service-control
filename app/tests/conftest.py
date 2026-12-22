@@ -22,7 +22,6 @@ def fixture_organization(db):
         )
         yield Organization.objects.create(
             sgid="org_bafu",
-            organization_id="ch.bafu",
             abbreviation_de="BAFU",
             abbreviation_fr="OFEV",
             abbreviation_en="FOEN",
@@ -46,7 +45,6 @@ def fixture_unit(db, organization):
         yield Unit.objects.create(
             organization=organization,
             sgid="unt_bafu-fauna",
-            unit_id="ch.bafu.fauna",
             name_de="Fauna",
             name_fr="Faune",
             name_en="Fauna",

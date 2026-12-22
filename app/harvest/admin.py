@@ -12,7 +12,7 @@ from harvest.models import (
 class OrganizationMappingAdmin(admin.ModelAdmin):
     """Admin View for OrganizationMapping"""
 
-    list_display = ("provider_id_prefix", "organization_id", "update")
+    list_display = ("provider_id_prefix", "organization_sgid", "update")
 
 
 @admin.register(DatasetMapping)
@@ -26,11 +26,11 @@ class DatasetMappingAdmin(admin.ModelAdmin):
 class DatasetToUnitMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetToUnitMapping"""
 
-    list_display = ("prefix", "organization_id", "unit_id")
+    list_display = ("prefix", "organization_sgid", "unit_sgid")
 
 
 @admin.register(DatasetToContactMapping)
 class DatasetToContactMappingAdmin(admin.ModelAdmin):
     """Admin View for DatasetToUnitMapping"""
 
-    list_display = ("prefix", "role", "organization_id", "contact_name_en")
+    list_display = ("prefix", "role", "organization_sgid", "contact_name_en")

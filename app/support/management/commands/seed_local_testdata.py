@@ -13,7 +13,6 @@ from utils.command import CustomBaseCommand
 
 class OrganizationSeed(TypedDict):
     sgid: str
-    organization_id: str
     name_de: str
     name_fr: str
     name_en: str
@@ -39,7 +38,6 @@ class UserSeed(TypedDict):
 ORGANIZATIONS: list[OrganizationSeed] = [
     {
         "sgid": "org_bafu",
-        "organization_id": "ch.bafu",
         "name_de": "Bundesamt für Umwelt",
         "name_fr": "Office fédéral de l'environnement",
         "name_en": "Federal Office for the Environment",
@@ -53,7 +51,6 @@ ORGANIZATIONS: list[OrganizationSeed] = [
     },
     {
         "sgid": "org_swisstopo",
-        "organization_id": "ch.swisstopo",
         "name_de": "Bundesamt für Landestopografie swisstopo",
         "name_fr": "Office fédéral de topographie swisstopo",
         "name_en": "Federal Office of Topography swisstopo",
@@ -216,7 +213,6 @@ class Command(CustomBaseCommand):
         for org_data in ORGANIZATIONS:
             organization, created = Organization.objects.update_or_create(
                 sgid=org_data["sgid"],
-                organization_id=org_data["organization_id"],
                 defaults={
                     "name_de": org_data["name_de"],
                     "name_fr": org_data["name_fr"],
@@ -297,9 +293,9 @@ class Command(CustomBaseCommand):
     ) -> None:
         group = OrganizationGroup(organization_sgid)
         if cognito_client.create_group(group):
-            self.print("Created cognito group %s", group.name)
+            self.print("Created cognito group %s", group)
         cognito_client.add_user_to_group(username=username, group=group)
-        self.print("Ensured cognito group membership %s -> %s", username, group.name)
+        self.print("Ensured cognito group membership %s -> %s", username, group)
 
     def _ensure_human_user(
         self,
